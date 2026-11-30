@@ -174,6 +174,19 @@ body{
 .nav-item[data-view="dashboard"] .num{ background:rgba(74,144,217,0.15); color:#7db3ee; }
 .nav-item[data-view="database"] .num{ background:rgba(255,140,66,0.15); color:#ffab6b; }
 .nav-item[data-view="accounts"] .num{ background:rgba(76,175,109,0.15); color:#7ed99a; }
+/* Menu Setting dibuka lewat tombol gear di pojok kanan bawah; item sidebar disembunyikan */
+#main-nav .nav-item[data-view="accounts"]{ display:none !important; }
+.settings-fab{
+  position:fixed; right:calc(18px + env(safe-area-inset-right, 0px)); bottom:calc(18px + env(safe-area-inset-bottom, 0px)); z-index:54;
+  width:48px; height:48px; border-radius:50%; padding:0; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  background:#1b1e23; color:#FFC72C; border:1px solid rgba(255,199,44,0.55); box-shadow:0 6px 18px rgba(0,0,0,0.45);
+}
+.settings-fab[hidden]{ display:none; }
+.settings-fab svg{ width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:transform .25s ease; }
+.settings-fab:hover svg{ transform:rotate(45deg); }
+.settings-fab:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+@media print{ .settings-fab{ display:none; } }
 .nav-item[data-view="preinspection"] .num{ background:rgba(168,120,255,0.15); color:#c3a6ff; }
 .nav-item[data-view="daily"] .num{ background:rgba(229,72,77,0.15); color:#f28b8e; }
 .nav-item[data-view="plan"] .num{ background:rgba(64,196,196,0.15); color:#7fe0e0; }
@@ -4215,6 +4228,7 @@ button.wa-green:hover, button.wa-sync-only-fahmi:hover{
 
 <div class="app" style="display:none;">
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <button type="button" class="settings-fab" id="settings-fab" title="Setting" aria-label="Setting" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
 
   <aside class="sidebar diamond-plate">
     <div class="brand">
@@ -4225,7 +4239,7 @@ button.wa-green:hover, button.wa-sync-only-fahmi:hover{
     <nav class="nav" id="main-nav">
       <div class="nav-item active" data-view="dashboard"><span class="nav-drag-handle" title="Geser untuk mengubah urutan menu"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg></span><span class="num"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg></span><span class="label">Dashboard</span></div>
       <div class="nav-item" data-view="database"><span class="nav-drag-handle" title="Geser untuk mengubah urutan menu"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg></span><span class="num"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg></span><span class="label">Performance</span></div>
-      <div class="nav-item" data-view="accounts"><span class="nav-drag-handle" title="Geser untuk mengubah urutan menu"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg></span><span class="num"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle><path d="M16 3.13a4 4 0 0 1 0 7.75"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path></svg></span><span class="label">Database Akun</span></div>
+      <div class="nav-item" data-view="accounts"><span class="nav-drag-handle" title="Geser untuk mengubah urutan menu"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg></span><span class="num"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle><path d="M16 3.13a4 4 0 0 1 0 7.75"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path></svg></span><span class="label">Setting</span></div>
       <div class="nav-item" data-view="preinspection"><span class="nav-drag-handle" title="Geser untuk mengubah urutan menu"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg></span><span class="num"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span><span class="label">Pre Inspection</span><span id="nav-preins-badge" class="nav-badge" style="display:none;"></span></div>
       <div class="nav-item" data-view="daily"><span class="nav-drag-handle" title="Geser untuk mengubah urutan menu"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg></span><span class="num"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span><span class="label">Daily Maintenance</span></div>
       <div class="nav-item" data-view="plan"><span class="nav-drag-handle" title="Geser untuk mengubah urutan menu"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg></span><span class="num"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span><span class="label">Plan Service</span></div>
@@ -4605,7 +4619,6 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
 
 
 
-        <div class="panel" id="openbd-note-dash" style="display:none;margin-bottom:16px;font-size:12px;line-height:1.7;border-left:3px solid var(--red);"></div>
         <!-- kpi-grid gauge cards dihapus — diganti tabel detail di chart monthly/quarterly -->
         <div class="grid grid-3" id="kpi-grid" style="display:none;"></div>
 
@@ -4645,8 +4658,6 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
         </div>
         </div><!-- /perf-sticky -->
 
-        <div class="panel" id="openbd-note-perf" style="display:none;margin-bottom:16px;font-size:12px;line-height:1.7;border-left:3px solid var(--red);"></div>
-
         <!-- TABEL REKAP PERFORMANCE — mengikuti isi filter periode di atas -->
         <div class="panel perf-tbl-panel" id="unit-perf-table-panel">
           <div class="perf-tbl-head">
@@ -4657,7 +4668,6 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
             </div>
           </div>
           <div class="perf-tbl-wrap"><table class="perf-tbl" id="unit-perf-table"><tbody></tbody></table></div>
-          <div class="perf-tbl-note">Tabel mengikuti filter periode di atas. Jam dari Monitoring HM (T = hari × 18 jam). PA = (W+S)/T · MA = W/(W+R) · UA = W/(W+S) · EU = W/T. Warna: hijau ≥ 90%, kuning ≥ 75%, merah &lt; 75%. Panah ▲ hijau = naik, ▼ merah = turun dibanding periode sebelumnya (panjang sama); pada All Periods = 30 hari terakhir vs 30 hari sebelumnya. Arahkan kursor ke panah untuk melihat selisihnya.</div>
         </div>
 
         <div class="grid grid-2" id="unit-cards"></div>
@@ -4667,7 +4677,7 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
 
       <!-- DATABASE AKUN — khusus Supervisor / PJO -->
       <section class="view" id="view-accounts">
-        <div class="banner">⛭ <b>Database Akun</b> — daftar seluruh user yang terdaftar di sistem (akun bawaan + hasil registrasi mandiri). Menu ini hanya tersedia untuk <b>Supervisor Fahmi Fanani</b>.</div>
+        <div class="banner">⛭ <b>Setting — Database Akun</b> · daftar seluruh user yang terdaftar di sistem (akun bawaan + hasil registrasi mandiri). Menu ini hanya tersedia untuk <b>Supervisor Fahmi Fanani</b>.</div>
 
         <!-- ================= SYNC SEMUA DATABASE WEBSITE → SPREADSHEET KHUSUS =================
              Backup 1x klik: menyalin SELURUH data aplikasi (semua modul) ke 1 spreadsheet
@@ -9946,7 +9956,7 @@ async function saveBreakdownReports(){
 const views = document.querySelectorAll('.view');
 const navItems = document.querySelectorAll('#main-nav .nav-item');
 const titleMap = {
-  dashboard:'Dashboard', database:'Performance', accounts:'Database Akun', preinspection:'Pre Inspection', daily:'Daily Maintenance',
+  dashboard:'Dashboard', database:'Performance', accounts:'Setting', preinspection:'Pre Inspection', daily:'Daily Maintenance',
   plan:'Plan Service', planningsystem:'Plan Schedule Maintenance', summary:'Mechanic Activity Report',
   bdreport:'Laporan Breakdown Unit', cbm:'CBM — Component Monitoring', sparepart:'Plan Budgeting', meeting:'Meeting Presentation'
 };
@@ -10331,7 +10341,7 @@ function resolveUserPassword(u){
 const PANEL_DEFS = [
   { key:'dashboard',      label:'Dashboard' },
   { key:'database',       label:'Performance' },
-  { key:'accounts',       label:'Database Akun' },
+  { key:'accounts',       label:'Setting' },
   { key:'preinspection',  label:'Pre Inspection' },
   { key:'daily',          label:'Daily Maintenance' },
   { key:'plan',           label:'Plan Service' },
@@ -11613,24 +11623,6 @@ function hasOngoingBdInRange(startStr, endStr){
   return UNITS.filter(u=>kpiScopeOk(u.code))
     .some(u=> openBdHours(u.code, openBdForUnit(u.code, startStr, endStr), startStr, endStr) > 0);
 }
-function renderOpenBdNotes(){
-  const boxes = ['openbd-note-perf','openbd-note-dash'].map(id=>document.getElementById(id)).filter(Boolean);
-  if(!boxes.length) return;
-  const esc = v=> String(v==null?'':v).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const rows = (dailyRecords||[]).filter(isOngoingBreakdown)
-    .map(r=>({ r, st: openBdStart(r) })).filter(x=>x.st && x.st.ms < kpiNowWitaMs())
-    .sort((a,b)=>a.st.ms-b.st.ms);
-  const html = rows.map(x=>{
-    const days = (kpiNowWitaMs()-x.st.ms)/86400000;
-    const hrs = openBdHours(x.r.unitCode, [{ rec:x.r, start:x.st }], null, null);
-    const appr = x.r.approvalStatus==='Approved' ? 'Approved' : 'belum di-approve';
-    return `<div>• <b>${esc(x.r.unitCode)}</b> ${esc(x.r.codeBD||'')} (${esc(categoryLabel(x.r.category))}) — sejak ${x.st.date.split('-').reverse().join('-')} ${x.st.time} WITA (${days.toFixed(1)} hari) · R berjalan <b>${hrs.toFixed(1)} jam</b> · ${appr}${days>14?' · <span style="color:var(--yellow)">lebih dari 14 hari, pastikan memang belum selesai</span>':''}</div>`;
-  }).join('');
-  boxes.forEach(b=>{
-    b.style.display = rows.length ? '' : 'none';
-    b.innerHTML = rows.length ? `<div style="font-weight:700;margin-bottom:6px">⏱ Maintenance masih berjalan — jamnya ikut menghitung MA &amp; PA (maks ${MINE_WORK_HOURS_PER_DAY} jam/hari)</div>${html}` : '';
-  });
-}
 
 let _wsrC = null;
 function hmWSRForUnit(unitCode, startStr, endStr){
@@ -12805,7 +12797,6 @@ function perfTrendArrow(cur, prev, mode){
 function renderUnitPerfTable(weekPeriod, rangeStart, rangeEnd, weekPeriodLabel){
   const tbl = document.getElementById('unit-perf-table');
   if(!tbl) return;
-  renderOpenBdNotes();
   const lbl = document.getElementById('unit-perf-table-period');
   if(lbl) lbl.textContent = weekPeriod ? ('PERIODE ' + weekPeriodLabel) : 'ALL PERIODS';
   const rows = buildUnitPerfRows(weekPeriod, rangeStart, rangeEnd);
@@ -25787,7 +25778,6 @@ function renderDashboard(){
   const k = computeKPIsFor(kpiMonthlyChartPeriodValue);
   const globalStats = computeKPIs(); // overdue plan & pending approval selalu snapshot terkini, tidak tergantung filter periode
   renderKPIChartDashboard(k, globalStats);
-  renderOpenBdNotes();
   // Auto-push KPI Dashboard ke sheet "dashboard" (silent, TTL-limited)
   // Kartu gauge KPI individual dihapus — detail % sudah ada di tabel KPI Report Monthly & Rekap Triwulan
   const grid = document.getElementById('kpi-grid');
@@ -35661,7 +35651,7 @@ function subscribeDailyRealtime(){
   function appEl(){ return document.querySelector('.app'); }
   function items(){
     return Array.prototype.filter.call(document.querySelectorAll('#main-nav .nav-item'),
-      function(el){ return el.dataset.view && !el.classList.contains('role-hidden'); });
+      function(el){ return el.dataset.view && el.dataset.view!=='accounts' && !el.classList.contains('role-hidden'); });
   }
   function navBadge(it){
     var b=it.querySelector('.nav-badge');
@@ -35818,6 +35808,26 @@ function subscribeDailyRealtime(){
   setInterval(function(){ if(document.hidden) return; var app=appEl(); if(app&&app.classList.contains('launcher-mode')) updateBadges(); },3000);
   window.addEventListener('resize',layout);
   window.addEventListener('orientationchange',function(){ setTimeout(layout,150); });
+})();
+</script>
+<script id="settings-fab-js">
+/* Tombol Setting: hanya di Menu Utama, mengikuti hak akses menu 'accounts' (class role-hidden) */
+(function(){
+  var fab=document.getElementById('settings-fab'), item=document.querySelector('#main-nav .nav-item[data-view="accounts"]');
+  if(!fab || !item) return;
+  function sync(){
+    var app=document.querySelector('.app');
+    var allowed=false;
+    try{ allowed = !item.classList.contains('role-hidden') && canViewPanel('accounts'); }catch(e){}
+    // tombol hanya tampil di Menu Utama, tidak di halaman menu mana pun
+    fab.hidden = !(allowed && app && app.classList.contains('launcher-mode'));
+  }
+  fab.addEventListener('click', function(){ if(!fab.hidden){ item.click(); sync(); } });
+  var mo=new MutationObserver(sync);
+  mo.observe(item,{attributes:true,attributeFilter:['class']});
+  var app=document.querySelector('.app');
+  if(app) mo.observe(app,{attributes:true,attributeFilter:['class','style']});
+  sync();
 })();
 </script>
 <script id="sen-home-logout-v59">
