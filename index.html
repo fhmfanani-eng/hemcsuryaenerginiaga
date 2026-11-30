@@ -11533,8 +11533,8 @@ function _dailyIndexByUnit(){
   }
   return _dailyIdxC.map;
 }
-/* ================= BREAKDOWN MASIH BERJALAN (OPEN / ON PROGRESS) =================
-   Laporan Breakdown berstatus Open/On Progress yang belum diisi Repair End belum punya durasi.
+/* ================= MAINTENANCE MASIH BERJALAN (OPEN / ON PROGRESS) =================
+   Laporan semua kategori (Breakdown, Periodical, Daily) berstatus Open/On Progress yang belum diisi Repair End belum punya durasi.
    Jam downtime-nya dihitung berjalan dari waktu breakdown s/d SEKARANG (WITA) lalu ditambahkan
    ke R (Repair) untuk MA & PA:
    - dipotong sesuai periode filter, maksimal 18 jam per hari (sama dengan Total Jam Kerja);
@@ -11555,13 +11555,20 @@ function openBdStart(r){
   return isNaN(ms) ? null : { date, time: t ? t[0] : '00:00', ms };
 }
 function isOngoingBreakdown(r){
-  if(!r || r.category!=='Breakdown') return false;
+  if(!r) return false; // semua kategori: Breakdown, Periodical, Daily
   if(!/^(open|progress|on ?progress)$/i.test(String(r.status||'').trim())) return false;
   if(r.approvalStatus==='Rejected') return false;
   if(!KPI_OPEN_BD_INCLUDE_PENDING && r.approvalStatus!=='Approved') return false;
   if(Number(r.duration)>0 || (r.endDate && r.end)) return false;
   if(typeof lvCanonical==='function' && lvCanonical(r.unitCode)) return false;
   return true;
+}
+/* Tanggal record maintenance Approved yang berdurasi (tanggal masa depan diabaikan) */
+function approvedMaintDates(canon){
+  const today = kpiTodayWita();
+  return (_dailyIndexByUnit().get(canon) || [])
+    .filter(r=>r.approvalStatus==='Approved' && (Number(r.duration)||0)>0 && /^\d{4}-\d{2}-\d{2}$/.test(r.tanggal||'') && r.tanggal<=today)
+    .map(r=>r.tanggal);
 }
 /* Laporan Open milik satu unit yang bersinggungan dengan periode */
 function openBdForUnit(unitCode, startStr, endStr){
@@ -11593,6 +11600,14 @@ function openBdHours(unitCode, open, rangeStart, rangeEnd){
   }
   return total;
 }
+/* Ada jam maintenance di aplikasi (semua kategori: selesai & Approved, atau masih berjalan)
+   pada unit KPI sesuai grup aktif di periode ini? */
+function hasAppMaintInRange(startStr, endStr){
+  return hasOngoingBdInRange(startStr, endStr) || (dailyRecords||[]).some(r=>
+    r.approvalStatus==='Approved' && (Number(r.duration)||0)>0 && r.tanggal
+    && r.tanggal>=startStr && r.tanggal<=endStr && kpiScopeOk(r.unitCode)
+    && UNITS.some(u=>u.code===resolveUnitCode(r.unitCode)));
+}
 /* Ada breakdown berjalan pada unit KPI (sesuai grup aktif) di periode ini? */
 function hasOngoingBdInRange(startStr, endStr){
   return UNITS.filter(u=>kpiScopeOk(u.code))
@@ -11609,11 +11624,11 @@ function renderOpenBdNotes(){
     const days = (kpiNowWitaMs()-x.st.ms)/86400000;
     const hrs = openBdHours(x.r.unitCode, [{ rec:x.r, start:x.st }], null, null);
     const appr = x.r.approvalStatus==='Approved' ? 'Approved' : 'belum di-approve';
-    return `<div>• <b>${esc(x.r.unitCode)}</b> ${esc(x.r.codeBD||'')} — sejak ${x.st.date.split('-').reverse().join('-')} ${x.st.time} WITA (${days.toFixed(1)} hari) · R berjalan <b>${hrs.toFixed(1)} jam</b> · ${appr}${days>14?' · <span style="color:var(--yellow)">lebih dari 14 hari, pastikan memang masih rusak</span>':''}</div>`;
+    return `<div>• <b>${esc(x.r.unitCode)}</b> ${esc(x.r.codeBD||'')} (${esc(categoryLabel(x.r.category))}) — sejak ${x.st.date.split('-').reverse().join('-')} ${x.st.time} WITA (${days.toFixed(1)} hari) · R berjalan <b>${hrs.toFixed(1)} jam</b> · ${appr}${days>14?' · <span style="color:var(--yellow)">lebih dari 14 hari, pastikan memang belum selesai</span>':''}</div>`;
   }).join('');
   boxes.forEach(b=>{
     b.style.display = rows.length ? '' : 'none';
-    b.innerHTML = rows.length ? `<div style="font-weight:700;margin-bottom:6px">⏱ Breakdown masih berjalan — jamnya ikut menghitung MA &amp; PA (maks ${MINE_WORK_HOURS_PER_DAY} jam/hari)</div>${html}` : '';
+    b.innerHTML = rows.length ? `<div style="font-weight:700;margin-bottom:6px">⏱ Maintenance masih berjalan — jamnya ikut menghitung MA &amp; PA (maks ${MINE_WORK_HOURS_PER_DAY} jam/hari)</div>${html}` : '';
   });
 }
 
@@ -11645,7 +11660,9 @@ function _hmWSRForUnitRaw(unitCode, startStr, endStr){
   let rangeStart = startStr, rangeEnd = endStr;
   if(!rangeStart || !rangeEnd){
     const dates = recs.map(r=>r.tanggal).filter(Boolean);
-    // Breakdown berjalan memperpanjang rentang s/d hari ini walau HM sudah tidak diinput lagi
+    // Tanggal semua maintenance Approved ikut menentukan rentang, supaya pekerjaan di luar tanggal HM tidak terbuang
+    dates.push(...approvedMaintDates(_canonU));
+    // Maintenance berjalan memperpanjang rentang s/d hari ini walau HM sudah tidak diinput lagi
     if(open.length) dates.push(kpiTodayWita(), ...open.map(o=>o.start.date));
     dates.sort();
     rangeStart = rangeStart || dates[0];
@@ -11723,6 +11740,7 @@ function hmWSRGlobal(startStr, endStr){
   let rangeStart = startStr, rangeEnd = endStr;
   if(!rangeStart || !rangeEnd){
     const dates = recs.map(r=>r.tanggal).filter(Boolean);
+    units.forEach(u=>dates.push(...approvedMaintDates(resolveUnitCode(u))));
     if(openByUnit.length) dates.push(kpiTodayWita());
     dates.sort();
     rangeStart = rangeStart || dates[0];
@@ -25418,10 +25436,12 @@ function computeKPIsForRange(startStr, endStr){
   try{
     let mp = officialMaPaForRange(startStr, endStr);   // angka resmi per bulan (Juli 80.0 / 82.8) — prioritas tertinggi
     const monthKey = (startStr || '').slice(0, 7); // YYYY-MM
-    // Ada breakdown berjalan pada periode ini → snapshot sheet belum memuat jam berjalan,
-    // jadi MA/PA dihitung dari Monitoring HM + jam breakdown berjalan.
-    if(!mp && startStr && endStr && hasOngoingBdInRange(startStr, endStr)){
-      mp = resolveMaPaFromHmOnly(null, startStr, endStr);
+    // Ada jam maintenance di aplikasi pada periode ini → snapshot sheet tidak memuatnya,
+    // jadi MA/PA dihitung dari Monitoring HM + jam maintenance (semua kategori).
+    // Bila HM periode tsb kosong (hasil 0), tetap jatuh ke snapshot di bawah.
+    if(!mp && startStr && endStr && hasAppMaintInRange(startStr, endStr)){
+      const live = resolveMaPaFromHmOnly(null, startStr, endStr);
+      if(live && (live.ma>0 || live.pa>0)) mp = live;
     }
     // 1) Snapshot history bulan tsb
     if(mp){ /* angka resmi / hitungan breakdown berjalan dipakai */ }
@@ -26154,7 +26174,7 @@ function buildMaintenanceKpiItems(startStr, endStr){
 function resolveMaPaForSyncWeek(startStr, endStr){
   const run = ()=>{
     try{
-      if(!hasOngoingBdInRange(startStr, endStr)
+      if(!hasAppMaintInRange(startStr, endStr)
          && mapaData && mapaData.fromPerformance && mapaData.rows && mapaData.rows.length
          && _normYmd(mapaData.periodStart) === _normYmd(startStr)
          && _normYmd(mapaData.periodEnd) === _normYmd(endStr)){
