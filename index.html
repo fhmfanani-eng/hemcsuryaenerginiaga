@@ -13790,7 +13790,76 @@ async function syncCodeBDChronological(){
 /* POST ke Apps Script. Bila browser memblokir pembacaan respons ("Failed to fetch" — umum saat halaman dibuka
    dari file lokal D:/... atau Apps Script mengembalikan respons tanpa header CORS), kirim ulang sebagai no-cors:
    request tetap diproses Apps Script, hanya isi respons yang tidak bisa dibaca. Kalau benar-benar offline, tetap error. */
-async function sheetsPostFetch(url, init){
+/* ===== ANTREAN TULIS KE SPREADSHEET UTAMA =====
+   Kiriman yang bertumpuk membuat spreadsheet terus ditulis ulang sehingga berat dibuka. Aturannya:
+   - hanya SATU kiriman berjalan pada satu waktu, diberi jeda antar kiriman;
+   - kiriman ke tab/blok yang sama yang masih menunggu digabung (cukup data terbaru);
+   - kiriman OTOMATIS yang datanya persis sama dengan kiriman terakhir yang berhasil dilewati (6 jam).
+     Tombol Sync manual selalu mengirim.
+   Perintah baca (getPerformance dll.) tidak ikut antre. */
+const SHEETS_QUEUE = { gapMs: 2500, timeoutMs: 120000, sameTtlMs: 6*3600*1000 };
+let _sheetsTail = Promise.resolve();
+const _sheetsPending = new Map();
+function sheetsPayloadSig(p){
+  const copy = Object.assign({}, p); delete copy.syncedAt;
+  const t = JSON.stringify(copy);
+  let h = 2166136261;
+  for(let i=0;i<t.length;i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return t.length+':'+(h>>>0).toString(36);
+}
+function sheetsSkippedResponse(){
+  const body = { ok:true, skipped:true, written:0 };
+  return { ok:true, skipped:true, status:200, json: async ()=>body, text: async ()=>JSON.stringify(body) };
+}
+function sheetsPostFetch(url, init){
+  let payload = null;
+  try{ payload = JSON.parse(init && init.body); }catch(_e){}
+  const action = payload && payload.action;
+  if(url !== BACKEND_CONFIG.sheetsWebAppUrl || (action!=='sync' && action!=='syncMaintenanceKPI'))
+    return sheetsSendNow(url, init);
+  const key = action==='sync' ? 'sync|'+payload.sheet+'|'+(payload.block||'') : null;
+  const waiting = key && _sheetsPending.get(key);
+  if(waiting){ // belum terkirim → ganti dengan data terbaru
+    waiting.init = init;
+    waiting.manual = waiting.manual || !init.skipIfSame;
+    waiting.fullReset = waiting.fullReset || !!payload.fullReset;
+    return waiting.promise;
+  }
+  const job = { init, manual: !init.skipIfSame, fullReset: !!payload.fullReset };
+  job.promise = _sheetsTail.then(async ()=>{
+    if(key) _sheetsPending.delete(key);
+    const send = Object.assign({}, job.init); delete send.skipIfSame;
+    const body = JSON.parse(send.body);
+    if(job.fullReset){ body.fullReset = true; send.body = JSON.stringify(body); }
+    const storeKey = key && 'hemc_sheetsig|'+key, sig = key && sheetsPayloadSig(body);
+    if(key && !job.manual){
+      try{
+        const last = JSON.parse(localStorage.getItem(storeKey)||'null');
+        if(last && last.sig===sig && Date.now()-last.at < SHEETS_QUEUE.sameTtlMs) return sheetsSkippedResponse();
+      }catch(_e){}
+    }
+    let timer;
+    const res = await Promise.race([
+      sheetsSendNow(url, send),
+      new Promise((_, reject)=>{ timer = setTimeout(()=>reject(new Error('Spreadsheet tidak merespons dalam 2 menit')), SHEETS_QUEUE.timeoutMs); })
+    ]).finally(()=>clearTimeout(timer));
+    if(key){
+      // simpan tanda hanya bila kiriman berhasil, supaya yang gagal dikirim ulang
+      let ok = !!res.opaque;
+      if(!ok && res.ok){ try{ const d = await res.clone().json(); ok = !!(d && d.ok); }catch(_e){} }
+      try{ if(ok) localStorage.setItem(storeKey, JSON.stringify({ sig, at:Date.now() })); else localStorage.removeItem(storeKey); }catch(_e){}
+    }
+    return res;
+  });
+  if(key) _sheetsPending.set(key, job);
+  // jeda hanya setelah kiriman yang benar-benar terkirim; error tidak memutus antrean
+  _sheetsTail = job.promise.then(
+    r=> r.skipped ? null : new Promise(done=>setTimeout(done, SHEETS_QUEUE.gapMs)),
+    ()=> new Promise(done=>setTimeout(done, SHEETS_QUEUE.gapMs)));
+  return job.promise;
+}
+
+async function sheetsSendNow(url, init){
   try{
     return await fetch(url, init);
   }catch(e){
@@ -13822,7 +13891,7 @@ async function syncDailyToSheets(opts){
   }
   try{
     const res = await sheetsPostFetch(BACKEND_CONFIG.sheetsWebAppUrl, {
-      method: 'POST',
+      method: 'POST', skipIfSame: !opts.manual,
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         action: 'sync',
@@ -13895,7 +13964,7 @@ async function syncPlanServiceToSheets(opts){
   const closed = (planRecords||[]).filter(r=> typeof isPlanClosed==='function' ? isPlanClosed(r) : false);
   try{
     const res = await sheetsPostFetch(BACKEND_CONFIG.sheetsWebAppUrl, {
-      method: 'POST',
+      method: 'POST', skipIfSame: !opts.manual,
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         action: 'sync',
@@ -13983,7 +14052,7 @@ async function syncBreakdownHistoryToSheets(opts){
   });
   try{
     const res = await sheetsPostFetch(BACKEND_CONFIG.sheetsWebAppUrl, {
-      method: 'POST',
+      method: 'POST', skipIfSame: !opts.manual,
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         action: 'sync',
@@ -14077,7 +14146,7 @@ async function syncRcaToSheets(opts){
   const list = (rcaRecords||[]).slice();
   try{
     const res = await sheetsPostFetch(BACKEND_CONFIG.sheetsWebAppUrl, {
-      method: 'POST',
+      method: 'POST', skipIfSame: !opts.manual,
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         action: 'sync',
@@ -14199,7 +14268,7 @@ async function syncCbmBacklogToSheets(opts){
 
   try{
     const res = await sheetsPostFetch(BACKEND_CONFIG.sheetsWebAppUrl, {
-      method: 'POST',
+      method: 'POST', skipIfSame: !opts.manual,
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         action: 'sync',
@@ -22121,7 +22190,7 @@ async function syncBreakdownCategoryToSheets(opts){
   }
   try{
     const res = await sheetsPostFetch(BACKEND_CONFIG.sheetsWebAppUrl, {
-      method: 'POST',
+      method: 'POST', skipIfSame: !opts.manual,
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         action: 'sync',
@@ -22169,6 +22238,7 @@ async function syncBreakdownCategoryToSheets(opts){
 function autoSyncBreakdownCategoryDashboard(){
   try{
     if(!BACKEND_CONFIG.sheetsWebAppUrl) return;
+    if(typeof isFahmiFanani!=='function' || !isFahmiFanani()) return; // satu sumber saja, agar tab Dashboard tidak ditulis dari banyak perangkat
     if(_bcatSyncInFlight) return;
     const age = Date.now() - (_bcatLastSyncAt || 0);
     if(age < BCAT_SYNC_TTL_MS) return;
@@ -22232,7 +22302,7 @@ async function syncMonthlyKpiAchievementToSheets(trendMonths, monthlyKpiDefs, op
   const statusEl = document.getElementById('mkpi-sync-status');
   try{
     const res = await sheetsPostFetch(BACKEND_CONFIG.sheetsWebAppUrl, {
-      method: 'POST',
+      method: 'POST', skipIfSame: !opts.manual,
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         action: 'sync',
@@ -22274,6 +22344,7 @@ async function syncMonthlyKpiAchievementToSheets(trendMonths, monthlyKpiDefs, op
 function autoSyncMonthlyKpiAchievementDashboard(trendMonths, monthlyKpiDefs){
   try{
     if(!BACKEND_CONFIG.sheetsWebAppUrl) return;
+    if(typeof isFahmiFanani!=='function' || !isFahmiFanani()) return; // satu sumber saja, agar tab Dashboard tidak ditulis dari banyak perangkat
     if(_mkpiSyncInFlight) return;
     const age = Date.now() - (_mkpiLastSyncAt || 0);
     if(age < MKPI_SYNC_TTL_MS) return;
@@ -35666,78 +35737,8 @@ function subscribeDailyRealtime(){
       var t=navBadge(it); bd.textContent=t; bd.style.display=t?'':'none';
     });
   }
-  /* Hitung tinggi tile yang BENAR-BENAR dibutuhkan (bukan cuma kira-kira persegi),
-     supaya ikon + label (sampai 3 baris) + padding pasti muat — mencegah teks
-     bawah terpotong. */
-  function neededTh(tw){
-    var ico=Math.max(18,Math.min(tw*0.30,46));
-    var fs=Math.max(8,Math.min(tw*0.105,14.5));
-    var lineH=fs*1.16;
-    var labelH=lineH*3; // asumsikan skenario terburuk: label 3 baris
-    var padTop=5, padBottom=7, midGap=4;
-    var fixedSum=padTop+padBottom+ico+midGap+labelH;
-    return {th:fixedSum, ico:ico, fs:fs};
-  }
-  function layout(){
-    var home=$('menu-home'), grid=$('mh-grid');
-    if(!home||!grid||!grid.children.length) return;
-    grid.style.zoom=1;
-    var n=grid.children.length, vw=window.innerWidth, vh=window.innerHeight;
-    var tb=document.querySelector('.topbar'), tbh=tb?tb.offsetHeight:62;
-    var hd=home.querySelector('.mh-head'), hh=hd?hd.offsetHeight+10:56;
-    var tips=home.querySelector('.sen-maint-tips'), tipsH=(tips&&!(hd&&hd.contains(tips)))?tips.offsetHeight+8:0;
-    var ft=home.querySelector('.mh-foot'), fh=ft?ft.offsetHeight:0;
-    var isMobile=vw<640;
-    var padX=isMobile?10:(vw<900?18:28);
-    var W=isMobile?(vw-2*padX):Math.min(vw-2*padX, 1100);
-    var H=vh-tbh-hh-tipsH-fh-24;
-    var gap=isMobile?8:(vw<900?12:14);
-    var best=null;
-    var maxCols=isMobile?Math.min(n,3):Math.min(n,6);
-    for(var c=1;c<=maxCols;c++){
-      var rows=Math.ceil(n/c);
-      var tw=Math.min((W-(c-1)*gap)/c, isMobile?160:190);
-      if(tw<48) continue;
-      var nt=neededTh(tw), th=nt.th;
-      var totalH=rows*th+(rows-1)*gap;
-      if(totalH>H+4) continue;
-      var cells=c*rows, fill=n/cells, empty=cells-n;
-      var balance=fill*fill;
-      if(n%c===0) balance*=1.35;
-      if(!isMobile && rows===2 && n>=8) balance*=1.25;
-      if(!isMobile && c===5 && n===10) balance*=1.45;
-      if(!isMobile && c===4 && n===10) balance*=0.5;
-      if(!isMobile && c>=6 && n===10) balance*=0.45;
-      if(empty>0) balance*=1/(1+empty*0.35);
-      if(rows>=3 && !isMobile) balance*=0.72;
-      var score=tw*th*balance;
-      if(!best||score>best.score) best={c:c,tw:tw,th:th,ico:nt.ico,fs:nt.fs,score:score};
-    }
-    if(!best){
-      var c2=(!isMobile && n===10)?5:Math.min(n, isMobile?2:5);
-      var tw2=Math.max(48,Math.min((W-(c2-1)*gap)/c2, isMobile?160:190));
-      var nt2=neededTh(tw2);
-      best={c:c2,tw:tw2,th:nt2.th,ico:nt2.ico,fs:nt2.fs};
-    }
-    var rowsF=Math.ceil(n/best.c);
-    var needH=rowsF*best.th+(rowsF-1)*gap;
-    if(needH>H && H>0){
-      /* v100: tinggi kartu TIDAK dipaksa lebih pendek dari isinya (teks tidak terpotong); kelebihan tinggi diatasi dengan zoom di bawah */
-    }
-    var st=grid.style;
-    st.setProperty('--cols',best.c); st.setProperty('--tw',Math.floor(best.tw)+'px');
-    st.setProperty('--th',Math.ceil(best.th)+'px'); st.setProperty('--gap',gap+'px');
-    st.setProperty('--ico',Math.round(best.ico)+'px');
-    st.setProperty('--fs',best.fs.toFixed(1)+'px');
-    requestAnimationFrame(function(){
-      grid.style.zoom=1;
-      var gh=grid.scrollHeight, gw=grid.scrollWidth, z=1;
-      var Hr=H; if(grid.clientHeight>40) Hr=(H>0)?Math.min(H,grid.clientHeight-12):(grid.clientHeight-12); /* v100: pakai tinggi ruang yang benar-benar tersedia */
-      if(gh>Hr && Hr>0) z=Math.min(z,Hr/gh);
-      if(gw>W && W>0) z=Math.min(z,W/gw);
-      if(z<0.995) grid.style.zoom=Math.max(0.55,z*0.98);
-    });
-  }
+  /* Menu Utama berbentuk daftar sidebar (diatur CSS #hemc-home-sidebar), tanpa hitung kolom/zoom. */
+  function layout(){}
   function build(){
     var grid=$('mh-grid'); if(!grid) return;
     grid.innerHTML='';
@@ -37093,6 +37094,7 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
           u.n++; u.h += hours||0;
           u.comps[c] = (u.comps[c]||0)+1;
           u.events.push({
+            id:r.id,
             date:String(r.tanggal||'').slice(0,10),
             comp: comps || c,
             issue:String(r.jobDesc||'').trim(),
@@ -37120,6 +37122,29 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
           units
         };
       }, null);
+
+      /* Breakdown yang masih open (termasuk yang mulai sebelum periode tetapi masih berjalan) → slide Top Hot Issue */
+      if(d.bd) d.bd.openHot = safe(()=>dailyRecords.reduce((list,r)=>{
+        if(!r || r.category!=='Breakdown' || r.approvalStatus==='Rejected' || !kpiScopeOk(r.unitCode)) return list;
+        if(/^(close|closed|done)$/i.test(String(r.status||'').trim())) return list;
+        let hours = null, since = '', running = false;
+        if(isOngoingBreakdown(r)){
+          const st = openBdStart(r);
+          if(!st) return list;
+          hours = openBdHours(r.unitCode, [{ rec:r, start:st }], p.start, p.end);
+          if(!(hours>0)) return list;
+          since = st.date; running = true;
+        } else {
+          if(!inRange(r.tanggal,p)) return list;
+          if(r.duration!==null && r.duration!==undefined && r.duration!=='') hours = Number(r.duration);
+        }
+        list.push({
+          id:r.id, unit:r.unitCode||'—', date:String(r.tanggal||'').slice(0,10),
+          comp:bdCatList(r).join(' + '), issue:String(r.jobDesc||'').trim(), action:String(r.repairAction||'').trim(),
+          hours, since, running, status:String(r.status||'').trim() || 'Open', pending:r.approvalStatus!=='Approved'
+        });
+        return list;
+      }, []), []);
 
       d.issues = safe(()=>{
         const byUnit = {};
@@ -37566,13 +37591,20 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
     }
     if(key==='actions' && page && page.mode==='hot'){
       if(!d.bd) return card('Top hot issue','—','Data could not be calculated');
-      const hot = hotIssues(d);
-      const rows = hot.map((x,i)=>{
+      const hot = hotIssues(d), from = page.offset||0;
+      const openCount = ((d.bd.openHot)||[]).length;
+      const rows = hot.slice(from, from+HOT_MAX).map((x,i)=>{
         const g = (typeof kpiUnitIsSen==='function' && kpiUnitIsSen(x.unit)) ? 'SEN' : 'DTJ';
-        return [`<span class="mp-rank">${i+1}</span>`, `${gTag(g)} <b>${e(x.unit)}</b><br><small>${e(shortDate(x.date))}</small>`, `<span class="mp-clip">${e(x.comp||'—')}</span>`, `<span class="mp-clip">${e(x.issue||'—')}</span>`, `<span class="mp-clip">${e(x.action||'—')}</span>`, `<b class="mp-dur">${x.hours===null?'—':num(x.hours)+' h'}</b>`, /^close/i.test(x.status||'')?chip('ok','✓ Closed'):chip('warn','! '+(x.status||'Open'))];
+        const isClosed = /^(close|closed|done)$/i.test(x.status||'');
+        const dur = `<b class="mp-dur">${x.hours===null?'—':num(x.hours)+' h'}</b>` + (x.running?`<br><small>running since ${e(shortDate(x.since))}</small>`:'');
+        const st = (isClosed ? chip('ok','✓ Closed') : chip(x.running?'bad':'warn', (x.running?'● ':'! ')+(x.status||'Open'))) + (!isClosed && x.pending ? '<br><small>Not approved</small>' : '');
+        return [`<span class="mp-rank">${from+i+1}</span>`, `${gTag(g)} <b>${e(x.unit)}</b><br><small>${e(shortDate(x.date))}</small>`, `<span class="mp-clip">${e(x.comp||'—')}</span>`, `<span class="mp-clip">${e(x.issue||'—')}</span>`, `<span class="mp-clip">${e(x.action||'—')}</span>`, dur, st];
       });
-      return `<div><div style="font-size:18px;font-weight:700;color:#0f1f38">Top Hot Issue — longest breakdown duration</div><div class="mp-sub">Top ${HOT_MAX} approved breakdown events in this period, ranked by repair duration</div></div>
-        <div class="mp-hot">${table(['Rank','Unit / date','Component','Issue','Repair action','Duration','Status'], rows, 'No approved breakdown events in this period.')}</div>`;
+      const sub = openCount
+        ? `${openCount} open breakdown(s) always listed (running hours in this period, max ${MINE_WORK_HOURS_PER_DAY} h/day) plus the longest approved closed events, ranked by duration`
+        : `Top ${HOT_MAX} approved breakdown events in this period, ranked by repair duration`;
+      return `<div><div style="font-size:18px;font-weight:700;color:#0f1f38">Top Hot Issue — longest breakdown duration</div><div class="mp-sub">${sub}</div></div>
+        <div class="mp-hot">${table(['Rank','Unit / date','Component','Issue','Repair action','Duration','Status'], rows, 'No breakdown events in this period.')}</div>`;
     }
     if(key==='actions'){
       const edit = live && canEdit() && !v.saved;
@@ -37658,10 +37690,14 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
   }
 
   const HOT_MAX = 5;
+  /* Semua breakdown open selalu tampil; sisa baris diisi kejadian selesai dengan durasi terlama. */
   function hotIssues(d){
-    return (((d.bd && d.bd.units) || []).flatMap(u=>(u.events||[]).map(ev=>Object.assign({ unit:u.code }, ev))))
-      .sort((a,b)=>(b.hours||0)-(a.hours||0) || String(b.date||'').localeCompare(String(a.date||'')) || a.unit.localeCompare(b.unit))
-      .slice(0, HOT_MAX);
+    const rank = (a,b)=>(b.hours||0)-(a.hours||0) || String(b.date||'').localeCompare(String(a.date||'')) || a.unit.localeCompare(b.unit);
+    const open = (d.bd && d.bd.openHot) || [], openIds = new Set(open.map(x=>x.id));
+    const done = (((d.bd && d.bd.units) || []).flatMap(u=>(u.events||[]).map(ev=>Object.assign({ unit:u.code }, ev))))
+      .filter(x=>!openIds.has(x.id)).sort(rank)
+      .slice(0, Math.max(0, HOT_MAX-open.length));
+    return open.concat(done).sort(rank);
   }
 
   /* Build the deck: long tables continue on extra pages */
@@ -37674,9 +37710,10 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
         pageBd(v.data).forEach((pg,i,a)=>deck.push(Object.assign(pg, { part: a.length>1?(i+1)+'/'+a.length:'' })));
       } else if(k==='actions'){
         /* halaman Top Hot Issue dulu, lalu action plan & notulen */
-        const n = Math.max(1, Math.ceil(v.actions.length/6)), total = n+1;
-        deck.push({ key:k, mode:'hot', part:'1/'+total });
-        for(let i=0;i<n;i++) deck.push({ key:k, rows:v.actions.slice(i*6,(i+1)*6), offset:i*6, part:(i+2)+'/'+total, last:i===n-1 });
+        const hotPages = Math.max(1, Math.ceil(hotIssues(v.data).length/HOT_MAX));
+        const n = Math.max(1, Math.ceil(v.actions.length/6)), total = n+hotPages;
+        for(let i=0;i<hotPages;i++) deck.push({ key:k, mode:'hot', offset:i*HOT_MAX, part:(i+1)+'/'+total });
+        for(let i=0;i<n;i++) deck.push({ key:k, rows:v.actions.slice(i*6,(i+1)*6), offset:i*6, part:(i+1+hotPages)+'/'+total, last:i===n-1 });
       } else if(k==='units' || k==='mechanic'){
         const list = k==='units' ? (v.data.units||[]) : k==='mechanic' ? ((v.data.mech&&v.data.mech.rows)||[]) : v.actions;
         const size = k==='units' ? 10 : k==='mechanic' ? 10 : 6;
@@ -37933,5 +37970,82 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
   });
 })();
 </script>
+<style id="hemc-home-sidebar">
+/* ===== MENU UTAMA bergaya SIDEBAR ===== */
+.app.launcher-mode #menu-home{
+  position:relative; display:flex; flex-direction:column; align-items:stretch;
+  padding:max(10px, env(safe-area-inset-top, 0px)) 0 max(10px, env(safe-area-inset-bottom, 0px)) !important;
+}
+#menu-home .mh-head, #menu-home .mh-foot{ display:contents !important; }
+/* kepala sidebar */
+#menu-home .mh-logo{ order:1; align-self:center; height:44px; margin:2px auto 8px; flex:0 0 auto; }
+#menu-home .mh-title{ order:2; text-align:center; font-size:16px; letter-spacing:3px; flex:0 0 auto; }
+#menu-home .mh-sub{ order:3; text-align:center; white-space:normal; font-size:10px; line-height:1.4; padding:0 14px; margin:2px auto 0; flex:0 0 auto; }
+#menu-home .sen-maint-tips{ order:4; align-self:center; width:calc(100% - 20px) !important; }
+/* daftar menu */
+.app.launcher-mode #menu-home .mh-grid{
+  order:5; position:relative; z-index:2; display:flex !important; flex-direction:column; flex-wrap:nowrap; justify-content:flex-start; gap:3px;
+  flex:1 1 auto; min-height:0; width:100%; margin-top:10px; padding:10px 10px 8px; zoom:1 !important; box-sizing:border-box;
+  overflow-y:auto; border-top:1px solid rgba(255,199,44,.22);
+}
+#menu-home .mh-tile{
+  display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:12px;
+  flex:0 0 auto; width:100%; min-height:44px; padding:5px 12px 5px 10px; text-align:left; overflow:hidden;
+  background:transparent !important; border:1px solid transparent !important; border-radius:9px !important; box-shadow:none !important;
+}
+#menu-home .mh-tile::after{ content:'›'; margin-left:auto; padding-left:6px; font-size:18px; line-height:1; color:#5f6b7a; }
+#menu-home .mh-tile:hover, #menu-home .mh-tile:focus-visible{
+  transform:none; background:linear-gradient(90deg, rgba(var(--c),.18), rgba(var(--c),.04)) !important;
+  border-color:rgba(var(--c),.40) !important;
+}
+#menu-home .mh-tile:hover::after, #menu-home .mh-tile:focus-visible::after{ color:rgb(var(--c)); }
+#menu-home .mh-tile:focus-visible{ outline:2px solid var(--yellow); outline-offset:-2px; }
+#menu-home .mh-tile:active{ transform:scale(.985); }
+#menu-home .mh-ico{ width:32px; height:32px; border-radius:8px; }
+#menu-home .mh-ico svg{ width:17px; height:17px; }
+#menu-home .mh-label{ display:block; flex:0 1 auto; min-width:0; font-size:13px; letter-spacing:.6px; line-height:1.2; overflow:visible; }
+#menu-home .mh-badge{ position:static; order:2; flex:0 0 auto; margin-left:auto; }
+#menu-home .mh-tile:has(.mh-badge:not([style*="none"]))::after{ order:3; margin-left:0; }
+#menu-home .mh-tile::after{ order:3; }
+/* kaki sidebar */
+#menu-home .mh-userbar{ order:6; position:relative; z-index:2; align-self:center; margin:8px auto 0; flex:0 0 auto; }
+#menu-home .mh-maintbar{ order:7; position:relative; z-index:2; margin:8px auto 0; flex:0 0 auto; }
+#menu-home .mh-brand{ order:8; align-self:center; margin:8px auto 0; --bw:min(52vw, 260px); }
+
+/* layar lebar (desktop / tablet / HP landscape): sidebar di kiri, identitas HEMC di kanan */
+@media (min-width:861px), (min-width:640px) and (orientation:landscape){
+  .app.launcher-mode #menu-home{ --side:300px; align-items:flex-start; }
+  #menu-home::before{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:var(--side); z-index:0;
+    background:linear-gradient(180deg, #14171c 0%, #0e1014 100%);
+    border-right:1px solid rgba(255,255,255,.08); box-shadow:4px 0 24px rgba(0,0,0,.35);
+  }
+  #menu-home .mh-logo, #menu-home .sen-maint-tips{ position:relative; z-index:2; }
+  #menu-home .mh-logo{ align-self:flex-start; margin-left:calc(var(--side) / 2); transform:translateX(-50%); margin-right:0; }
+  #menu-home .sen-maint-tips{ align-self:flex-start; width:calc(var(--side) - 20px) !important; margin-left:10px !important; }
+  .app.launcher-mode #menu-home .mh-grid{ width:var(--side); margin-top:4px; }
+  #menu-home .mh-userbar, #menu-home .mh-maintbar{ align-self:flex-start; width:max-content; max-width:calc(var(--side) - 16px); margin-left:calc(var(--side) / 2); margin-right:0; transform:translateX(-50%); }
+  /* area kanan */
+  #menu-home .mh-title, #menu-home .mh-sub, #menu-home .mh-brand{
+    position:absolute; z-index:1; left:calc(var(--side) + (100% - var(--side)) / 2); transform:translateX(-50%); margin:0; text-align:center;
+  }
+  #menu-home .mh-brand{ --bw:min(calc((100vw - 300px) * .72), 520px); top:50%; }
+  #menu-home .mh-title{ bottom:calc(50% + 44px); font-size:28px; letter-spacing:5px; white-space:nowrap; }
+  #menu-home .mh-sub{ bottom:calc(50% + 14px); width:calc(100% - var(--side) - 30px); font-size:11.5px; padding:0; }
+}
+/* layar pendek: ringkas supaya daftar menu tetap lapang */
+@media (min-width:640px) and (orientation:landscape) and (max-height:520px){
+  .app.launcher-mode #menu-home{ --side:270px; }
+  #menu-home .mh-logo{ height:32px; margin-bottom:2px; }
+  #menu-home .sen-maint-tips{ display:none !important; }
+  #menu-home .mh-tile{ min-height:38px; padding-top:3px; padding-bottom:3px; }
+  #menu-home .mh-ico{ width:28px; height:28px; }
+  #menu-home .mh-brand{ --bw:min(calc((100vw - 270px) * .66), 360px); }
+  #menu-home .mh-title{ font-size:20px; bottom:calc(50% + 36px); }
+  #menu-home .mh-userbar, #menu-home .mh-maintbar{ position:absolute; left:calc(var(--side) + (100% - var(--side)) / 2); max-width:calc(100% - var(--side) - 20px); margin:0; }
+  #menu-home .mh-userbar{ bottom:52px; }
+  #menu-home .mh-maintbar{ bottom:14px; }
+}
+</style>
 </body>
 </html>
