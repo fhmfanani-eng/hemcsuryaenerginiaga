@@ -4972,8 +4972,13 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
                   <option value="Shift 2">Shift 2</option>
                 </select>
               </div>
-              <div class="field"><label>Equipment Code</label>
+              <div class="field"><label>Equipment Code (Unit A2B)</label>
                 <select id="d-unitcode" required></select>
+              </div>
+            </div>
+            <div class="grid grid-2">
+              <div class="field"><label>Unit LV</label>
+                <select id="d-unitlv"><option value=""></option></select>
               </div>
             </div>
             <div class="grid grid-2">
@@ -5183,7 +5188,8 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
         </div>
 
         <div class="panel">
-          <div class="panel-head"><h2>Record Daily Maintenance</h2><div class="toolbar"><button type="button" class="btn secondary" id="daily-import-service-btn">⤓ Import Service Report (Historis)</button><button type="button" class="btn secondary" id="daily-refresh-btn" title="Ambil ulang data terbaru dari database">⟲ Refresh Data</button><button type="button" class="btn small sync-gold" id="daily-sync-sheets-btn"  title="Kirim semua record Daily Maintenance ke Google Sheets tab data">☁ Sync ke Sheet data</button><button type="button" class="btn danger" id="daily-bulk-delete-btn" title="Hapus banyak record sekaligus berdasarkan rentang Code BD, mis. 363-371">🗑 Hapus by Code BD</button></div></div>
+          <div class="panel-head"><h2>Record Daily Maintenance</h2><div class="toolbar"><button type="button" class="btn secondary" id="lv-check-btn">🔍 Periksa Data Unit LV</button><button type="button" class="btn secondary" id="daily-import-service-btn">⤓ Import Service Report (Historis)</button><button type="button" class="btn secondary" id="daily-refresh-btn" title="Ambil ulang data terbaru dari database">⟲ Refresh Data</button><button type="button" class="btn small sync-gold" id="daily-sync-sheets-btn"  title="Kirim semua record Daily Maintenance ke Google Sheets tab data">☁ Sync ke Sheet data</button><button type="button" class="btn danger" id="daily-bulk-delete-btn" title="Hapus banyak record sekaligus berdasarkan rentang Code BD, mis. 363-371">🗑 Hapus by Code BD</button></div></div>
+          <div id="lv-check-box" style="display:none; margin-bottom:12px;"></div>
           <div class="scroll-top-track" id="daily-scroll-top" title="Scroll to view other columns"><div class="scroll-top-track-inner" id="daily-scroll-top-inner"></div></div>
           <div class="table-wrap" id="daily-table-wrap">
             <table id="daily-record-table">
@@ -5539,6 +5545,21 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
           <div class="hint" style="margin-top:8px;"><b>Catatan:</b><ul id="pdm-greasing-notes" style="margin:4px 0 0 18px;"></ul></div>
         </div>
 
+        <!-- DATA HM UNIT A2B -->
+        <div class="panel" id="pdm-hm-panel">
+          <div class="panel-head"><h2><span class="tag">HM</span> Data HM Unit A2B</h2><div class="toolbar">
+            <button type="button" class="btn secondary" id="hmwa-refresh-btn">↻ Muat Data HM</button>
+            <button type="button" class="btn" id="hmwa-send-btn">Kirim HM ke Grup WA</button>
+          </div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Unit</th><th>Type</th><th>HM Aktual</th><th>Tanggal HM</th></tr></thead>
+              <tbody id="hmwa-tbody"></tbody>
+            </table>
+          </div>
+          <div class="hint" id="hmwa-status" style="margin-top:8px;">Sumber: Monitoring HM (HM Akhir). Bukan angka proyeksi.</div>
+        </div>
+
         <!-- PLAN DAILY MAINTENANCE -->
         <div class="panel" id="pdm-input-panel">
           <div class="panel-head"><h2><span class="tag">INPUT</span> Plan Daily Maintenance</h2></div>
@@ -5687,6 +5708,7 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
           <div class="panel-head"><h2>Historical Report</h2></div>
           <div class="filters" id="history-filters">
             <select id="h-unit"><option value="">Semua Unit</option></select>
+            <select id="h-unit-lv"><option value="">Unit LV: —</option></select>
             <select id="h-category"><option value="">Semua Kategori</option><option value="Breakdown">Breakdown</option><option value="Daily">Daily Maintenance</option><option value="Periodical">Periodical Maintenance</option></select>
             <select id="h-status"><option value="">Semua Status</option><option value="Open">Open</option><option value="Progress">On Progress</option><option value="Close">Close</option></select>
             <select id="h-approval"><option value="">Semua Approval</option><option value="Pending">Pending Approval</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select>
@@ -6666,6 +6688,31 @@ const UNITS = [
   { type:'Zaxis ZX200-5G', code:'PC-12', category:'HITACHI Excavator', serial:'PC-12' },
   { type:'Zaxis ZX200-5G', code:'PC-17', category:'HITACHI Excavator', serial:'PC-17' },
 ];
+/* ===== UNIT LV (Light Vehicle) =====
+   Sengaja TERPISAH dari UNITS: dipakai untuk Daily Maintenance saja dan
+   TIDAK dihitung dalam Performance, KPI, maupun CBM. */
+const LV_UNITS = [
+  { type:'Hilux', code:'SLV-100', category:'TOYOTA' },
+  { type:'Hilux', code:'SLV-101', category:'TOYOTA' },
+  { type:'Hilux', code:'SLV-102', category:'TOYOTA' },
+  { type:'Strada Triton', code:'DTJ-03', category:'MITSUBISHI' },
+  { type:'Strada Triton', code:'DTJ-04', category:'MITSUBISHI' },
+  { type:'Strada Triton', code:'DTJ-05', category:'MITSUBISHI' },
+];
+/* Kenali variasi penulisan (mis. "slv 100", "LV-101", "DTJ04", "SLV-102 Hilux").
+   Mengembalikan kode baku, atau null bila bukan salah satu unit LV di atas. */
+function lvCanonical(code){
+  const s = String(code==null?'':code).toUpperCase()
+    .replace(/HILUX|TOYOTA|STRADA|TRITON|MITSUBISHI|UNIT/g,'').replace(/[^A-Z0-9]/g,'');
+  let m = s.match(/^(?:LV)?S?LV0*(10[012])(?:DTJ|SEN)?(?:LV)?$/);
+  if(m) return 'SLV-'+m[1];
+  m = s.match(/^(?:LV)?DTJ0*([345])(?:LV)?$/);
+  return m ? 'DTJ-0'+m[1] : null;
+}
+function lvUnitByCode(code){
+  const c = lvCanonical(code);
+  return c ? LV_UNITS.find(u=>u.code===c) : null;
+}
 /* Target KPI resmi — format skor mengikuti spreadsheet KEY PERFORMANCE INDICATOR Maintenance.
    Acv. = nilai aktual | Score = tier 60% / 80% / 100% dari bobot.
    MTBS: >80 jam = 100% | 64–80 jam = 80% | <64 jam = 60%
@@ -12883,11 +12930,89 @@ document.addEventListener('keydown', (e)=>{
   if(e.key==='Escape') closeUnitHistory();
 });
 
+/* ===== Periksa & koreksi data lama unit LV =====
+   Hanya mengubah Equipment Code & Type Unit. Record tidak dihapus atau digabung. */
+function lvAudit(records){
+  const fix = [], manual = [], count = {};
+  (records||[]).forEach(r=>{
+    const u = lvUnitByCode(r.unitCode);
+    if(u){
+      count[u.code] = (count[u.code]||0)+1;
+      if(r.unitCode!==u.code || r.typeUnit!==u.type) fix.push({ r, code:u.code, type:u.type });
+    } else if(!UNITS.some(x=>x.code===resolveUnitCode(r.unitCode)) &&
+      /LV|HILUX|TRITON|STRADA|TOYOTA|MITSUBISHI|^\s*DTJ/i.test((r.unitCode||'')+' '+(r.typeUnit||''))){
+      manual.push(r); // mirip LV tapi kodenya tidak pasti — tidak diubah otomatis
+    }
+  });
+  return { fix, manual, count };
+}
+function lvDownloadBackup(a){
+  const q = v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows = [['id','codeBD','tanggal','unit_lama','type_lama','unit_baru','type_baru']]
+    .concat(a.fix.map(x=>[x.r.id,x.r.codeBD,x.r.tanggal,x.r.unitCode,x.r.typeUnit,x.code,x.type]));
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')], {type:'text/csv'}));
+  link.download = 'cadangan-koreksi-unit-LV-'+Date.now()+'.csv';
+  document.body.appendChild(link); link.click(); link.remove();
+}
+function lvRenderCheck(message){
+  const box = document.getElementById('lv-check-box');
+  const a = lvAudit(dailyRecords);
+  const tbl = (head, rows)=>`<div class="table-wrap"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${escUH(String(c||'—'))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  let html = message ? `<div class="banner">${escUH(message)}</div>` : '';
+  html += '<div class="hint">Jumlah record per unit LV: '+LV_UNITS.map(u=>`<b>${u.code}</b> ${a.count[u.code]||0}`).join(' · ')+'</div>';
+  html += a.fix.length
+    ? `<p><b>${a.fix.length} record perlu dikoreksi:</b></p>`+tbl(['Code BD','Tanggal','Unit lama','Type lama','Unit baru','Type baru'], a.fix.map(x=>[x.r.codeBD,x.r.tanggal,x.r.unitCode,x.r.typeUnit,x.code,x.type]))
+    : '<p>Tidak ada record yang perlu dikoreksi otomatis.</p>';
+  if(a.manual.length) html += `<p><b>${a.manual.length} record perlu dicek manual</b> (tidak diubah, perbaiki lewat Edit):</p>`+tbl(['Code BD','Tanggal','Unit','Type','Job'], a.manual.map(r=>[r.codeBD,r.tanggal,r.unitCode,r.typeUnit,r.jobDesc]));
+  html += '<div class="toolbar">'+(a.fix.length?'<button type="button" class="btn" id="lv-apply-btn">Unduh cadangan &amp; terapkan koreksi</button>':'')+'<button type="button" class="btn secondary" id="lv-close-btn">Tutup</button></div>';
+  box.innerHTML = html; box.style.display = '';
+  document.getElementById('lv-close-btn').onclick = ()=>{ box.style.display='none'; };
+  const apply = document.getElementById('lv-apply-btn');
+  if(apply) apply.onclick = ()=>lvApplyFix(a, apply);
+}
+async function lvApplyFix(a, btn){
+  if(currentRole()!=='Supervisor'){ alert('Koreksi data hanya bisa dilakukan Supervisor.'); return; }
+  if(!confirm(a.fix.length+' record akan diubah Equipment Code & Type Unit-nya di database. Lanjutkan?')) return;
+  btn.disabled = true;
+  lvDownloadBackup(a);
+  let ok = 0, fail = 0;
+  const now = new Date().toISOString();
+  if(usingDailyTable()){
+    for(const x of a.fix){
+      try{
+        const { data, error } = await supabaseRealtimeClient.from('daily_maintenance_records')
+          .update({ unit_code:x.code, type_unit:x.type, updated_at:now }).eq('id', x.r.id).select('id');
+        if(error || !data || !data.length){ fail++; continue; }
+        Object.assign(x.r, { unitCode:x.code, typeUnit:x.type, updatedAt:now }); ok++;
+      }catch(e){ console.error('koreksi LV gagal', e); fail++; }
+    }
+  } else {
+    const old = a.fix.map(x=>({ unitCode:x.r.unitCode, typeUnit:x.r.typeUnit, updatedAt:x.r.updatedAt }));
+    a.fix.forEach(x=>Object.assign(x.r, { unitCode:x.code, typeUnit:x.type, updatedAt:now }));
+    let saved = null;
+    try{ saved = await appStorage.set('daily-records', JSON.stringify(dailyRecords)); }catch(e){ console.error(e); }
+    if(saved) ok = a.fix.length;
+    else { a.fix.forEach((x,i)=>Object.assign(x.r, old[i])); fail = a.fix.length; }
+  }
+  renderAll();
+  try{ if(ok) syncDailyToSheets({ manual:false }); }catch(_e){}
+  lvRenderCheck(`Selesai: ${ok} record dikoreksi, ${fail} gagal.`);
+}
+document.getElementById('lv-check-btn')?.addEventListener('click', async ()=>{
+  if(currentRole()!=='Supervisor'){ alert('Pemeriksaan data unit LV hanya untuk Supervisor.'); return; }
+  await refreshDailyRecords(); // periksa data terbaru dari database
+  lvRenderCheck();
+});
+
 /* ================= DAILY MAINTENANCE ================= */
 const dUnitSelect = document.getElementById('d-unitcode');
 fillUnitSelectCodeOnly(dUnitSelect);
+const dUnitLv = document.getElementById('d-unitlv');
+dUnitLv.insertAdjacentHTML('beforeend', LV_UNITS.map(u=>`<option value="${u.code}">${u.code}</option>`).join(''));
+let lastA2bUnit = dUnitSelect.value;
 function syncTypeFromUnit(selectEl, typeEl){
-  const u = UNITS.find(x=>x.code===selectEl.value);
+  const u = UNITS.find(x=>x.code===selectEl.value) || LV_UNITS.find(x=>x.code===selectEl.value);
   typeEl.value = u ? u.type : '';
 }
 dUnitSelect.addEventListener('change', ()=>syncTypeFromUnit(dUnitSelect, document.getElementById('d-typeunit')));
@@ -12899,12 +13024,28 @@ syncTypeFromUnit(dUnitSelect, document.getElementById('d-typeunit'));
 const dUnitCodeNew = document.getElementById('d-unitcode-new');
 const dTypeUnitNew = document.getElementById('d-typeunit-new');
 function toggleCustomUnitCode(){
-  const useCustom = dUnitCodeNew.value.trim().length > 0;
-  dUnitSelect.disabled = useCustom;
+  const lv = LV_UNITS.find(u=>u.code===dUnitLv.value);
+  const useCustom = !lv && dUnitCodeNew.value.trim().length > 0;
+  // Saat unit LV dipilih, kolom A2B dikosongkan & dikunci; dipulihkan saat LV dibatalkan.
+  if(lv){
+    if(dUnitSelect.value) lastA2bUnit = dUnitSelect.value;
+    dUnitSelect.selectedIndex = -1;
+  } else if(dUnitSelect.selectedIndex < 0){
+    dUnitSelect.value = lastA2bUnit;
+    if(dUnitSelect.selectedIndex < 0) dUnitSelect.selectedIndex = 0;
+  }
+  dUnitSelect.disabled = !!lv || useCustom;
+  dUnitCodeNew.disabled = !!lv;
+  dUnitLv.disabled = useCustom;
   dTypeUnitNew.disabled = !useCustom;
-  if(useCustom){ document.getElementById('d-typeunit').value = dTypeUnitNew.value; }
+  if(lv){ document.getElementById('d-typeunit').value = lv.type; }
+  else if(useCustom){ document.getElementById('d-typeunit').value = dTypeUnitNew.value; }
   else{ syncTypeFromUnit(dUnitSelect, document.getElementById('d-typeunit')); }
 }
+dUnitLv.addEventListener('change', ()=>{
+  if(dUnitLv.value){ dUnitCodeNew.value = ''; dTypeUnitNew.value = ''; }
+  toggleCustomUnitCode();
+});
 dUnitCodeNew.addEventListener('input', toggleCustomUnitCode);
 dTypeUnitNew.addEventListener('input', toggleCustomUnitCode);
 toggleCustomUnitCode();
@@ -13259,8 +13400,13 @@ window.editDaily = function(id){
   editingDailyId = id;
   document.getElementById('d-tanggal').value = r.tanggal || '';
   document.getElementById('d-shift').value = r.shift || 'Shift 1';
+  const isLvRecord = LV_UNITS.some(u=>u.code===r.unitCode);
   const isKnownUnit = UNITS.some(u=>u.code===r.unitCode);
-  if(isKnownUnit){
+  dUnitLv.value = isLvRecord ? r.unitCode : '';
+  if(isLvRecord){
+    document.getElementById('d-unitcode-new').value = '';
+    document.getElementById('d-typeunit-new').value = '';
+  }else if(isKnownUnit){
     dUnitSelect.value = r.unitCode || '';
     document.getElementById('d-unitcode-new').value = '';
     document.getElementById('d-typeunit-new').value = '';
@@ -13355,14 +13501,17 @@ document.getElementById('form-daily').addEventListener('submit', async (e)=>{
     alert('Man Power 3 tidak boleh sama dengan Man Power utama atau Man Power 2. Pilih mekanik lain atau kosongkan.');
     return;
   }
-  const unitCodeNew = document.getElementById('d-unitcode-new').value.trim();
+  const unitLv = dUnitLv.value;
+  const unitCodeNew = unitLv ? '' : document.getElementById('d-unitcode-new').value.trim();
   const typeUnitNew = document.getElementById('d-typeunit-new').value.trim();
   if(unitCodeNew && !typeUnitNew){
     alert('Isi juga "Type Unit Baru" untuk Equipment Code baru tsb, atau kosongkan kedua field ini kalau ingin pakai Equipment Code dari daftar.');
     return;
   }
-  const unitCode = unitCodeNew || document.getElementById('d-unitcode').value;
-  const typeUnit = unitCodeNew ? typeUnitNew : document.getElementById('d-typeunit').value;
+  let unitCode = unitLv || unitCodeNew || document.getElementById('d-unitcode').value;
+  let typeUnit = unitCodeNew ? typeUnitNew : document.getElementById('d-typeunit').value;
+  const lvUnit = lvUnitByCode(unitCode); // unit LV selalu disimpan dengan kode & type baku
+  if(lvUnit){ unitCode = lvUnit.code; typeUnit = lvUnit.type; }
   const duration = calcHoursBetween(startDate, start, endDate, end);
   const totalBreakdown = calcHoursBetween(breakdownDate, breakdownTime, endDate, end);
   const fields = {
@@ -19204,6 +19353,49 @@ function renderGreasingSchedule(){
   if(notes) notes.innerHTML = getGreasingNotes().map(n=>`<li>${n}</li>`).join('');
 }
 
+/* ===== DATA HM UNIT A2B → Grup WA =====
+   HM aktual dari Monitoring HM (HM Akhir), BUKAN proyeksi. Samakan format dengan KirimGreasingWA.gs. */
+function buildHmWaRows(){
+  return UNITS.map(u=>{
+    const a = getActualMonitoringHM(u.code, '', '');
+    return { code:u.code, type:u.type, hm: a ? a.hm : null, tanggal: a ? a.tanggal : '' };
+  });
+}
+function formatHmWaNumber(v){
+  const p = (Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'').split('.');
+  return p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.') + (p[1] ? ','+p[1] : '');
+}
+function buildHmWAMessage(rows, today){
+  const lines = ['*DATA HM UNIT A2B*', 'Update HM aktual unit:', `Periode: ${formatDateDMY(today)}`, `Total: ${rows.length} unit`, ''];
+  rows.forEach(r=>{
+    lines.push(`• *${r.code}* (${r.type}) — HM Unit`);
+    lines.push(`  HM: ${r.hm===null ? '-' : formatHmWaNumber(r.hm)}`);
+    lines.push(`  Tanggal HM: ${r.tanggal ? formatDateDMY(r.tanggal) : '-'}`);
+    lines.push('');
+  });
+  lines.push('Mohon dicek & diupdate bila belum sesuai. (HEMC — Monitoring HM)');
+  return lines.join('\n');
+}
+function renderHmWaPanel(){
+  const tbody = document.getElementById('hmwa-tbody');
+  if(!tbody) return;
+  tbody.innerHTML = buildHmWaRows().map(r=>`<tr><td><b>${r.code}</b></td><td>${r.type}</td><td>${r.hm===null?'—':formatHmWaNumber(r.hm)}</td><td>${r.tanggal?formatDateDMY(r.tanggal):'—'}</td></tr>`).join('');
+}
+document.getElementById('hmwa-refresh-btn')?.addEventListener('click', async e=>{
+  const btn = e.currentTarget, status = document.getElementById('hmwa-status');
+  btn.disabled = true; status.textContent = 'Memuat data HM...';
+  let res = null;
+  try{ res = await ensureHmSynced({ force:true }); }catch(err){ console.warn(err); }
+  renderHmWaPanel();
+  status.textContent = (res && res.ok) ? 'Data HM terbaru sudah dimuat dari sheet Monitoring HM.'
+    : '⚠ Sheet Monitoring HM tidak dapat dimuat. Tabel memakai data yang tersimpan.';
+  btn.disabled = false;
+});
+document.getElementById('hmwa-send-btn')?.addEventListener('click', ()=>{
+  renderHmWaPanel();
+  openPlanningWA(buildHmWAMessage(buildHmWaRows(), getTodayWita()));
+});
+
 let pdmUnitsDraft = []; // unit-unit yang sudah ditambahkan di form, sebelum disimpan
 
 function renderPdmUnitChips(){
@@ -19321,6 +19513,7 @@ function getPdmPicDisplay(r){
 
 function renderPlanDailyTable(){
   renderGreasingSchedule();
+  try{ renderHmWaPanel(); }catch(e){ console.warn('renderHmWaPanel', e); }
   const tbody = document.getElementById('pdm-tbody');
   if(!tbody) return;
   const rows = filterPlanDailyRows();
@@ -20657,24 +20850,28 @@ window.rejectPreInspection = async function(id){
 const hUnitSelect = document.getElementById('h-unit');
 function fillHistoryUnitFilter(){
   hUnitSelect.innerHTML = '<option value="">Semua Unit</option>' + UNITS.map(u=>`<option value="${u.code}">${u.code}</option>`).join('');
+  document.getElementById('h-unit-lv').innerHTML = '<option value="">Unit LV: —</option>' + LV_UNITS.map(u=>`<option value="${u.code}">${u.code}</option>`).join('');
+  // Hanya satu filter unit aktif: memilih A2B mengosongkan LV, dan sebaliknya.
+  document.getElementById('h-unit-lv').addEventListener('change', e=>{ if(e.target.value) hUnitSelect.value = ''; });
+  hUnitSelect.addEventListener('change', ()=>{ if(hUnitSelect.value) document.getElementById('h-unit-lv').value = ''; });
 }
 fillHistoryUnitFilter();
-['h-unit','h-category','h-status','h-approval','h-from','h-to'].forEach(id=>{
+['h-unit','h-unit-lv','h-category','h-status','h-approval','h-from','h-to'].forEach(id=>{
   document.getElementById(id).addEventListener('input', ()=>{ window.__histShowLimit = 200; renderHistory(); });
 });
 document.getElementById('h-clear').addEventListener('click', ()=>{
-  ['h-unit','h-category','h-status','h-approval','h-from','h-to'].forEach(id=>document.getElementById(id).value='');
+  ['h-unit','h-unit-lv','h-category','h-status','h-approval','h-from','h-to'].forEach(id=>document.getElementById(id).value='');
   renderHistory();
 });
 function filterHistoryRows(){
-  const unit = document.getElementById('h-unit').value;
+  const unit = document.getElementById('h-unit-lv').value || document.getElementById('h-unit').value;
   const cat = document.getElementById('h-category').value;
   const status = document.getElementById('h-status').value;
   const approval = document.getElementById('h-approval').value;
   const from = document.getElementById('h-from').value;
   const to = document.getElementById('h-to').value;
   return dailyRecords.filter(r=>{
-    if(unit && r.unitCode!==unit) return false;
+    if(unit && (lvCanonical(r.unitCode) || r.unitCode)!==unit) return false;
     if(cat && r.category!==cat) return false;
     if(status && r.status!==status) return false;
     if(approval && (r.approvalStatus||'Pending')!==approval) return false;
@@ -22775,6 +22972,7 @@ let kpiMonthlyGroup = 'SEN'; // 'SEN' | 'DTJ' — tab Monthly KPI Achievement di
 let kpiScope = null;        // null = semua unit; 'SEN' | 'DTJ' = hitung KPI hanya untuk grup tsb (dipakai sementara lewat kpiWithScope)
 /** Unit (kode apa pun: PC-11 / PC-11 / "DZ-09 DTJ") termasuk scope aktif? */
 function kpiScopeOk(code){
+  if(lvCanonical(code)) return false; // unit LV tidak pernah masuk KPI
   if(!kpiScope) return true;
   const u = (typeof resolveUnitCode==='function') ? resolveUnitCode(code) : String(code||'').trim().toUpperCase();
   return kpiUnitIsSen(u) === (kpiScope === 'SEN');
@@ -28594,7 +28792,7 @@ function cbmBreakdownRecords(){
   const f = cbmGetFilters();
   const list = (typeof dailyRecords!=='undefined' && Array.isArray(dailyRecords)) ? dailyRecords : [];
   return list.filter(r=>{
-    if(r.category !== 'Breakdown') return false;
+    if(r.category !== 'Breakdown' || lvCanonical(r.unitCode)) return false;
     // tampilkan Approved + Pending agar monitoring lengkap; prioritaskan approved di metrik terpisah bila perlu
     if(f.unit && r.unitCode !== f.unit) return false;
     if(f.start && r.tanggal && r.tanggal < f.start) return false;
@@ -30989,7 +31187,7 @@ function pkEventsBase(){
   const f = (typeof cbmGetFilters==='function') ? cbmGetFilters() : {};
   const list = (typeof dailyRecords!=='undefined' && Array.isArray(dailyRecords)) ? dailyRecords : [];
   return list.filter(r=>{
-    if(r.category !== 'Breakdown') return false;
+    if(r.category !== 'Breakdown' || lvCanonical(r.unitCode)) return false;
     const rg = pkGroupOf(r.unitCode);
     if(pkGroup && rg !== pkGroup) return false;
     if(pkUnit && pkNormUnit(r.unitCode) !== pkNormUnit(pkUnit)) return false;
@@ -34408,7 +34606,7 @@ function dpcCellHtml(r){
   const wrap = document.getElementById('dpc-wrap'); if(!wrap) return;
   dpcRenderModelSelect(); dpcRenderSel(); dpcRenderList();
   const refresh = function(){ setTimeout(function(){ dpcRenderModelSelect(); dpcRenderList(); }, 0); };
-  ['d-unitcode','d-unitcode-new','d-typeunit-new'].forEach(function(id){
+  ['d-unitcode','d-unitlv','d-unitcode-new','d-typeunit-new'].forEach(function(id){
     const el = document.getElementById(id); if(!el) return;
     el.addEventListener('change', refresh); el.addEventListener('input', refresh);
   });
