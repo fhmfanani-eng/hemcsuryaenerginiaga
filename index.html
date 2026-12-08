@@ -6771,7 +6771,7 @@ const KPI_INFO = {
   pmr: {
     full: 'Planned Maintenance Ratio (PMR)',
     formula: 'PMR = Planned Maintenance Hours ÷ Total Maintenance Hours × 100%',
-    desc: 'Planned Maintenance Hours ÷ Total Maintenance Hours × 100%. Achievement % of weight: >90% = 100%, 85–90% = 80%, <85% = 60%. Higher is better (target >90%). Calculated from duration hours of Approved Daily Maintenance records in the selected period.',
+    desc: 'Planned Maintenance Hours ÷ Total Maintenance Hours × 100%. Achievement % of weight: >90% = 100%, 85–90% = 80%, <85% = 60%. Higher is better (target >90%). Planned hours = records with status Plan only (Unplan excluded). Calculated from duration hours of Approved Daily Maintenance records in the selected period.',
     unit: '%', higherBetter: true
   },
   sa: {
@@ -11619,12 +11619,56 @@ function isOngoingBreakdown(r){
   if(typeof lvCanonical==='function' && lvCanonical(r.unitCode)) return false;
   return true;
 }
+/* ---- Jam maintenance per HARI KALENDER ----
+   Dulu seluruh durasi satu laporan ditaruh di `tanggal` laporan. Akibatnya breakdown yang berlangsung
+   beberapa hari (mis. 18–30 Nov) hanya terhitung di tanggal 18 — saat filter periode dimulai 22 Nov,
+   downtime-nya (R) hampir hilang. Sekarang laporan yang rentang Repair Start→Repair End-nya
+   >= 18 jam dan melewati pergantian hari disebar sesuai jam yang benar-benar jatuh di tiap hari.
+   Laporan pendek / data tanpa jam lengkap tetap dihitung di `tanggal` seperti sebelumnya. */
+function _recClockMs(dateVal, timeVal){
+  const d = String(_normYmd(dateVal)||'');
+  const t = /^(\d{1,2}):(\d{2})/.exec(String(timeVal||''));
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || !t) return null;
+  const ms = Date.parse(d+'T00:00:00Z') + (Number(t[1])*60+Number(t[2]))*60000;
+  return isNaN(ms) ? null : ms;
+}
+function recMaintDayHours(r){
+  const dur = Number(r && r.duration)||0;
+  if(dur<=0 || !r.tanggal) return [];
+  const a = _recClockMs(r.startDate, r.start), b = _recClockMs(r.endDate, r.end);
+  if(a!==null && b!==null && b>a){
+    const span = (b-a)/3600000;
+    const crossDay = new Date(a).toISOString().slice(0,10) !== new Date(b).toISOString().slice(0,10);
+    /* interval harus konsisten dengan durasi yang tersimpan (toleransi 1 jam) */
+    if(crossDay && span >= MINE_WORK_HOURS_PER_DAY && Math.abs(span-dur) <= 1){
+      const out = [];
+      for(let day = Date.parse(new Date(a).toISOString().slice(0,10)+'T00:00:00Z'); day < b; day += 86400000){
+        const h = (Math.min(b, day+86400000) - Math.max(a, day)) / 3600000;
+        if(h>0) out.push([new Date(day).toISOString().slice(0,10), h]);
+      }
+      return out;
+    }
+  }
+  return [[r.tanggal, dur]];
+}
+function _maintDayMap(canon){
+  const map = {};
+  (_dailyIndexByUnit().get(canon) || []).forEach(r=>{
+    if(r.approvalStatus!=='Approved') return;
+    recMaintDayHours(r).forEach(([d,h])=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(d)) map[d] = (map[d]||0) + h; });
+  });
+  return map;
+}
+/* Jam maintenance Approved satu unit di [a,b]; per hari maksimal 18 jam (standar jam kerja tambang) */
+function maintHoursInRange(canon, a, b){
+  const m = _maintDayMap(canon); let sum = 0;
+  Object.keys(m).forEach(d=>{ if((!a || d>=a) && (!b || d<=b)) sum += Math.min(m[d], MINE_WORK_HOURS_PER_DAY); });
+  return sum;
+}
 /* Tanggal record maintenance Approved yang berdurasi (tanggal masa depan diabaikan) */
 function approvedMaintDates(canon){
   const today = kpiTodayWita();
-  return (_dailyIndexByUnit().get(canon) || [])
-    .filter(r=>r.approvalStatus==='Approved' && (Number(r.duration)||0)>0 && /^\d{4}-\d{2}-\d{2}$/.test(r.tanggal||'') && r.tanggal<=today)
-    .map(r=>r.tanggal);
+  return Object.keys(_maintDayMap(canon)).filter(d=>d<=today);
 }
 /* Laporan Open milik satu unit yang bersinggungan dengan periode */
 function openBdForUnit(unitCode, startStr, endStr){
@@ -11637,24 +11681,26 @@ function openBdForUnit(unitCode, startStr, endStr){
   }, []);
 }
 /* Jam downtime berjalan satu unit di dalam [rangeStart, rangeEnd] */
-function openBdHours(unitCode, open, rangeStart, rangeEnd){
-  if(!open.length) return 0;
+function openBdDayMap(unitCode, open, rangeStart, rangeEnd){
+  const out = {};
+  if(!open.length) return out;
   const now = kpiNowWitaMs(), today = kpiTodayWita();
   const first = open.reduce((a,b)=> b.start.ms < a.start.ms ? b : a).start;
   const from = (rangeStart && rangeStart > first.date) ? rangeStart : first.date;
   const to = (rangeEnd && rangeEnd < today) ? rangeEnd : today;
-  const closedByDay = {};
-  (_dailyIndexByUnit().get(resolveUnitCode(unitCode)) || []).forEach(r=>{
-    if(r.approvalStatus==='Approved' && r.tanggal && (Number(r.duration)||0)>0)
-      closedByDay[r.tanggal] = (closedByDay[r.tanggal]||0) + Number(r.duration);
-  });
-  let total = 0;
+  const closedByDay = _maintDayMap(resolveUnitCode(unitCode));
   for(let ms = Date.parse(from+'T00:00:00Z'); ms <= Date.parse(to+'T00:00:00Z'); ms += 86400000){
+    const day = new Date(ms).toISOString().slice(0,10);
     const down = Math.max(0, Math.min(now, ms+86400000) - Math.max(first.ms, ms)) / 3600000;
-    const room = Math.max(0, MINE_WORK_HOURS_PER_DAY - (closedByDay[new Date(ms).toISOString().slice(0,10)]||0));
-    total += Math.min(down, room);
+    const room = Math.max(0, MINE_WORK_HOURS_PER_DAY - (closedByDay[day]||0));
+    const h = Math.min(down, room);
+    if(h>0) out[day] = h;
   }
-  return total;
+  return out;
+}
+function openBdHours(unitCode, open, rangeStart, rangeEnd){
+  const m = openBdDayMap(unitCode, open, rangeStart, rangeEnd);
+  return Object.keys(m).reduce((t,d)=>t+m[d],0);
 }
 /* Ada jam maintenance di aplikasi (semua kategori: selesai & Approved, atau masih berjalan)
    pada unit KPI sesuai grup aktif di periode ini? */
@@ -11668,6 +11714,34 @@ function hasAppMaintInRange(startStr, endStr){
 function hasOngoingBdInRange(startStr, endStr){
   return UNITS.filter(u=>kpiScopeOk(u.code))
     .some(u=> openBdHours(u.code, openBdForUnit(u.code, startStr, endStr), startStr, endStr) > 0);
+}
+
+/* ---- Inti perhitungan W / R / T PER HARI KALENDER (dipakai satu unit maupun gabungan) ----
+   Tiap hari = 18 jam kerja (T). Per hari:
+     R_d = jam maintenance/downtime hari itu (maks 18)
+     W_d = jam operasi HM hari itu, dibatasi sisa jam hari itu (18 − R_d)
+     S_d = 18 − R_d − W_d
+   Sebelumnya pembatasan W hanya dilakukan SEKALI untuk seluruh periode (W ≤ T − R), sehingga kelebihan jam
+   HM di satu hari (>18 jam) 'menutup' standby di hari lain → Standby = 0 dan UA otomatis 100%, EU ikut naik.
+   Hari yang belum terjadi (setelah hari ini) tidak dihitung sebagai jam kerja/standby. */
+function _wsrDaily(unitCode, recs, open, rangeStart, rangeEnd){
+  const canon = resolveUnitCode(unitCode);
+  const H = MINE_WORK_HOURS_PER_DAY, today = kpiTodayWita();
+  const endEff = (rangeEnd > today) ? today : rangeEnd;
+  if(!rangeStart || !endEff || endEff < rangeStart) return { W:0, R:0, T:0, openH:0 };
+  const closed = _maintDayMap(canon);
+  const openMap = openBdDayMap(unitCode, open, rangeStart, endEff);
+  const hmByDay = {};
+  (recs||[]).forEach(r=>{ if(r.tanggal) hmByDay[r.tanggal] = (hmByDay[r.tanggal]||0) + (Number(r.hmTotal)||0); });
+  let W=0, R=0, T=0, openH=0;
+  for(let ms = Date.parse(rangeStart+'T00:00:00Z'); ms <= Date.parse(endEff+'T00:00:00Z'); ms += 86400000){
+    const d = new Date(ms).toISOString().slice(0,10);
+    const o = openMap[d]||0;
+    const rd = Math.min(H, (closed[d]||0) + o);
+    const wd = Math.min(Math.max(hmByDay[d]||0, 0), H - rd);
+    T += H; R += rd; W += wd; openH += o;
+  }
+  return { W, R, T, openH };
 }
 
 let _wsrC = null;
@@ -11694,7 +11768,6 @@ function _hmWSRForUnitRaw(unitCode, startStr, endStr){
   if(endStr) recs = recs.filter(r=>r.tanggal && r.tanggal<=endStr);
   const open = openBdForUnit(unitCode, startStr, endStr);
   if(!recs.length && !open.length) return null;
-  const Wraw = recs.reduce((s,r)=>s+(Number(r.hmTotal)||0),0);
   let rangeStart = startStr, rangeEnd = endStr;
   if(!rangeStart || !rangeEnd){
     const dates = recs.map(r=>r.tanggal).filter(Boolean);
@@ -11706,23 +11779,13 @@ function _hmWSRForUnitRaw(unitCode, startStr, endStr){
     rangeStart = rangeStart || dates[0];
     rangeEnd = rangeEnd || dates[dates.length-1];
   }
-  const openH = openBdHours(unitCode, open, rangeStart, rangeEnd);
-  if(!recs.length && !(openH>0)) return null;
-  const T = daysBetweenInclusive(rangeStart, rangeEnd) * MINE_WORK_HOURS_PER_DAY;
-  // R = SEMUA jam maintenance Approved (Plan + Unplan): Breakdown, Periodical, Daily, dll.
-  // Sebelumnya hanya category==='Breakdown' — sekarang Plan ikut mempengaruhi MA & PA.
-  const Rraw = (_dailyIndexByUnit().get(_canonU) || [])
-    .filter(r=>{
-      return r.approvalStatus==='Approved'
-        && r.tanggal && r.tanggal>=rangeStart && r.tanggal<=rangeEnd
-        && (Number(r.duration)||0) > 0;
-    })
-    .reduce((s,r)=>s+(Number(r.duration)||0),0);
-  // Standar 18 jam/hari: R tidak boleh melebihi T, dan W tidak boleh melebihi sisa jam terjadwal (T - R).
-  const R = Math.min(Rraw + openH, T);
-  const W = Math.min(Wraw, Math.max(T - R, 0));
-  const S = Math.max(T - W - R, 0);
-  return { W, S, R, T, openH, noHm: !recs.length };
+  // R = SEMUA jam maintenance Approved (Plan + Unplan: Breakdown, Periodical, Daily, dll.) + maintenance berjalan,
+  // W = jam operasi HM — keduanya dibatasi per hari kalender (18 jam/hari), lihat _wsrDaily.
+  const c = _wsrDaily(unitCode, recs, open, rangeStart, rangeEnd);
+  if(!(c.T>0)) return null;
+  if(!recs.length && !(c.openH>0)) return null;
+  const S = Math.max(c.T - c.W - c.R, 0);
+  return { W:c.W, S, R:c.R, T:c.T, openH:c.openH, noHm: !recs.length };
 }
 // PERBAIKAN ANTI-ANOMALI (MTBS meledak jadi ribuan jam, mis. SBD-103 = 3041 jam untuk periode
 // 1–8 September): HM (hour meter) unit secara FISIK tidak mungkin bertambah lebih cepat dari waktu
@@ -11784,17 +11847,16 @@ function hmWSRGlobal(startStr, endStr){
     rangeStart = rangeStart || dates[0];
     rangeEnd = rangeEnd || dates[dates.length-1];
   }
-  const openH = openByUnit.reduce((s,x)=>s+openBdHours(x.u, x.open, rangeStart, rangeEnd),0);
-  const Wraw = recs.reduce((s,r)=>s+(Number(r.hmTotal)||0),0);
-  const T = daysBetweenInclusive(rangeStart, rangeEnd) * MINE_WORK_HOURS_PER_DAY * units.length;
-  // R = SEMUA jam maintenance Approved (Plan + Unplan), bukan hanya Breakdown
-  const Rraw = dailyRecords
-    .filter(r=>units.includes(r.unitCode) && r.approvalStatus==='Approved'
-      && r.tanggal && r.tanggal>=rangeStart && r.tanggal<=rangeEnd
-      && (Number(r.duration)||0) > 0)
-    .reduce((s,r)=>s+(Number(r.duration)||0),0);
-  const R = Math.min(Rraw + openH, T);
-  const W = Math.min(Wraw, Math.max(T - R, 0));
+  /* gabungan semua unit: dihitung per unit per hari (sama dengan hmWSRForUnit), lalu dijumlahkan */
+  const canonUnits = Array.from(new Set(units.map(u=>resolveUnitCode(u))));
+  let W=0, R=0, T=0;
+  canonUnits.forEach(cu=>{
+    const unRaw = units.filter(u=>resolveUnitCode(u)===cu);
+    const urecs = recs.filter(r=>resolveUnitCode(r.unitCode)===cu);
+    const open = openByUnit.filter(x=>resolveUnitCode(x.u)===cu).reduce((a,x)=>a.concat(x.open),[]);
+    const c = _wsrDaily(unRaw[0], urecs, open, rangeStart, rangeEnd);
+    W += c.W; R += c.R; T += c.T;
+  });
   const S = Math.max(T - W - R, 0);
   return { W, S, R, T, units };
 }
@@ -11820,11 +11882,8 @@ function maPaFromWSR(wsr){
    - MA & PA: otomatis dari data Monitoring HM milik unit tsb (fallback ke file jam operasional manual
      kalau unit tsb belum ada data HM). */
 /** PMR = Planned Maintenance Hours ÷ Total Maintenance Hours × 100%
- *  Formula resmi (LOCKED) — samakan di UI & perhitungan:
- *    Planned Maintenance Hours = Σ jam record Approved kategori planned
- *      (Periodical / Daily / Preventive; bukan Breakdown)
- *    Total Maintenance Hours   = Σ jam SEMUA record Approved
- *      (termasuk Breakdown)
+ *    Planned Maintenance Hours = Σ jam record Approved berstatus Plan (Unplan / kosong tidak dihitung)
+ *    Total Maintenance Hours   = Σ jam SEMUA record Approved (Plan + Unplan)
  *  Sumber jam: duration (fallback: totalJam, manHours, jamKerja).
  */
 function recordMaintHours(r){
@@ -11839,12 +11898,9 @@ function recordMaintHours(r){
   return 0;
 }
 function isPlannedMaintCategory(r){
-  const cat = String(r && r.category || '').trim().toLowerCase();
-  // Breakdown / unplanned repair TIDAK termasuk planned
-  if(!cat) return false;
-  if(cat === 'breakdown' || cat === 'bd' || /unplan|corrective|emergency/.test(cat)) return false;
-  // Periodical, Daily, Preventive, Schedule Service, dll. = planned
-  return true;
+  // Planned hanya ditentukan oleh status Plan/Unplan, bukan kategori
+  const v = String((r && (r.planUnplan || r.plan_unplan)) || '').trim().toLowerCase();
+  return /^plan/.test(v);
 }
 function calcPMRFromRecords(records){
   const list = Array.isArray(records) ? records : [];
@@ -12801,7 +12857,9 @@ function perfRatiosCalc(w,s,r,t,k){
   return {
     pa: k && k.pa!=null ? Number(k.pa) : (ok ? div(w+s,t) : null),
     ma: k && k.ma!=null ? Number(k.ma) : (ok ? div(w,w+r) : null),
-    ua: ok ? div(w,w+s) : null,
+    /* UA = W/(W+S) hanya bermakna bila unit cukup tersedia. Jika waktu tersedia (W+S) < 10% dari T
+       (unit praktis down penuh), standby habis dimakan downtime sehingga UA otomatis 100% — menyesatkan. */
+    ua: (ok && (w+s)/t >= 0.10) ? div(w,w+s) : null,
     eu: ok ? div(w,t) : null
   };
 }
@@ -12855,7 +12913,7 @@ function renderUnitPerfTable(weekPeriod, rangeStart, rangeEnd, weekPeriodLabel){
     return {
       pa: k && k.pa!=null ? Number(k.pa) : (ok ? div(w+s,t) : null),
       ma: k && k.ma!=null ? Number(k.ma) : (ok ? div(w,w+r) : null),
-      ua: ok ? div(w,w+s) : null,
+      ua: (ok && (w+s)/t >= 0.10) ? div(w,w+s) : null, /* UA tak bermakna bila unit praktis down penuh (PA < 10%) */
       eu: ok ? div(w,t) : null
     };
   };
@@ -32488,9 +32546,31 @@ function spResolveService(unitCode, hours){
   const lower = priced.find(s=>Number(s.hours)<=Number(hours));
   return lower || exact || null;
 }
-/** Biaya sparepart (with PPN) untuk unit + service type, dari katalog model. */
-function spGetServiceCost(unitCode, serviceType){
-  const hours = spParseServiceHours(serviceType);
+/** Infer interval PS (250/500/1000/2000/4000) dari HM target bila serviceType tidak memuat angka jam. */
+function spInferIntervalHours(targetHm, hmAktual){
+  const t = Number(targetHm)||0;
+  if(t>0){
+    const rem = t % 4000; const r = rem===0 ? 4000 : rem;
+    for(const iv of [4000,2000,1000,500,250]){ if(r%iv===0) return iv; }
+    return 500;
+  }
+  const h = Number(hmAktual)||0;
+  if(h>0){
+    const rem = Math.round(h) % 500;
+    const base = Math.round(h/500)*500;
+    // dekat kelipatan 500 → anggap PS 500; jika residual ~0 di siklus 1000/2000/4000 pakai itu
+    for(const iv of [4000,2000,1000,500]){
+      if(Math.abs((h % iv) - 0) <= 30 || Math.abs((h % iv) - iv) <= 30) return iv;
+    }
+    return 500;
+  }
+  return null;
+}
+/** Biaya sparepart (with PPN) untuk unit + service type, dari katalog model.
+ *  Argumen ke-3 opsional: targetHm (atau hm aktual) untuk inferensi interval bila tipe tidak memuat jam. */
+function spGetServiceCost(unitCode, serviceType, targetHm){
+  let hours = spParseServiceHours(serviceType);
+  if(hours==null) hours = spInferIntervalHours(targetHm, targetHm);
   if(hours==null) return 0;
   const svc = spResolveService(unitCode, hours);
   if(!svc) return 0;
@@ -32586,8 +32666,9 @@ function spBuildBudgetFromPlanRecords(){
     if(!planDate) return;
     const mi = spMonthAbbrFromDate(planDate);
     const serviceType = r.serviceType || '';
-    let cost = spGetServiceCost(unit, serviceType);
     const targetHm = Number(r.hmPlan)||0;
+    let cost = spGetServiceCost(unit, serviceType, targetHm);
+    if(!(cost>0) && targetHm>0) cost = spGetServiceCost(unit, 'PS '+spInferIntervalHours(targetHm)+' Hrs', targetHm);
     let pic = r.mechanic || r.pic || 'SEN';
     // SPC-104: budget disembunyikan (masih warranty Team UT) selama Target HM <= 6000.
     // Setelah lewat HM 6000, budget otomatis tampil kembali dan PIC otomatis pindah ke SEN.
@@ -36812,7 +36893,7 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
 .mp-slide .mp-sub{font-size:15px;color:#4a5872}
 .mp-slide .mp-chip{display:inline-block;padding:3px 10px;border-radius:4px;font-size:15px;font-weight:700;white-space:nowrap;background:#edf1f6;color:#4a5872}
 .mp-slide .mp-chip.ok{background:#e3f3e9;color:#17663a}.mp-slide .mp-chip.warn{background:#fdf0cc;color:#704800}.mp-slide .mp-chip.bad{background:#fbe4e5;color:#9f1f24}
-.mp-slide .mp-gtag{display:inline-block;padding:2px 7px;border-radius:4px;font:700 15px/1.2 'JetBrains Mono',monospace;letter-spacing:.04em;vertical-align:middle;margin-right:4px}
+.mp-slide .mp-gtag{display:inline-block;padding:2px 7px;border-radius:4px;font:700 13px/1.2 'JetBrains Mono',monospace;letter-spacing:.04em;vertical-align:middle;margin-right:4px}
 .mp-slide .mp-gtag.sen{background:#e3eef9;color:#1f5fa8}
 .mp-slide .mp-gtag.dtj{background:#f8ebe0;color:#c26a00}
 .mp-slide table.mp-tb{width:100%;border-collapse:collapse;font-size:17px;table-layout:auto;margin:0;min-width:0!important;background:#fff}
@@ -36870,46 +36951,55 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
 .mp-slide .mp-mech table.mp-tb td{padding:3px 14px!important}
 .mp-slide .mp-mech table.mp-tb th{padding:6px 14px!important}
 .mp-slide .mp-mc .mp-card{padding:8px 18px}
-.mp-slide table.mp-svc{table-layout:fixed;width:100%}
-.mp-slide table.mp-svc td{padding:3px 8px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
-.mp-slide table.mp-svc th:nth-child(1){width:15%}.mp-slide table.mp-svc th:nth-child(2){width:19%}.mp-slide table.mp-svc th:nth-child(3){width:13%}.mp-slide table.mp-svc th:nth-child(4){width:15%}.mp-slide table.mp-svc th:nth-child(5){width:20%}.mp-slide table.mp-svc th:nth-child(6){width:18%}
-.mp-slide table.mp-svc .r{text-align:right!important}
-.mp-slide table.mp-svc tr.mp-tot td{font-weight:700!important;background:#e3ebf6!important;border-top:2px solid #0f1f38!important;color:#0f1f38}
-.mp-slide table.mp-svc td[colspan]{white-space:normal!important}
-.mp-slide table.mp-tb.mp-ev{table-layout:fixed;width:100%}
-.mp-slide table.mp-ev th:nth-child(1){width:12%}.mp-slide table.mp-ev th:nth-child(2){width:25%}.mp-slide table.mp-ev th:nth-child(3){width:31%}.mp-slide table.mp-ev th:nth-child(4){width:13%}.mp-slide table.mp-ev th:nth-child(5){width:19%}
-.mp-slide table.mp-ev th,.mp-slide table.mp-svc th{font-size:13px!important;letter-spacing:.04em!important;white-space:nowrap!important;overflow:hidden}
-.mp-slide table.mp-ev th:nth-child(4),.mp-slide table.mp-ev td:nth-child(4){text-align:right!important;padding-right:14px!important}
-.mp-slide table.mp-ev td:nth-child(5),.mp-slide table.mp-ev th:nth-child(5){text-align:left!important}
-.mp-slide table.mp-svc th{padding:6px 14px!important}
+.mp-slide table.mp-svc td{padding:3px 8px!important;font-size:13px!important;line-height:1.25!important}
+.mp-slide table.mp-svc th{padding:5px 8px!important;font-size:11px!important}
+.mp-slide .mp-svc-duo{align-items:stretch;gap:10px;height:100%;min-height:0}
+.mp-slide .mp-svc-duo > .mp-card{display:flex;flex-direction:column;gap:5px;padding:8px 10px!important;overflow:hidden;min-height:0;height:100%}
+.mp-slide .mp-svc-duo .mp-svc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;flex:0 0 auto;min-height:22px}
+.mp-slide .mp-svc-duo .mp-svc-kpis{gap:6px!important;margin:0!important;flex:0 0 auto}
+.mp-slide .mp-svc-duo .mp-svc-kpis > .mp-card{padding:5px 8px!important}
+.mp-slide .mp-svc-duo .mp-svc-kpis .mp-lbl{font-size:11px!important}
+.mp-slide .mp-svc-duo .mp-svc-kpis .mp-val{font-size:18px!important;line-height:22px!important;margin:0!important}
+.mp-slide .mp-svc-duo .mp-svc-kpis .mp-sub{font-size:10px!important}
+.mp-slide .mp-svc-duo .mp-svc-kpis .mp-card.money .mp-val,
+.mp-slide .mp-svc-duo .mp-svc-kpis .mp-card.mp-sm .mp-val{font-size:14px!important;line-height:20px!important}
+.mp-slide .mp-svc-duo .mp-svc-main{flex:1 1 auto;margin:0;min-height:0}
+.mp-slide .mp-svc-duo .mp-svc-next{flex:0 0 auto;margin-top:auto;padding-top:6px;border-top:1px solid #e2e8f0}
+.mp-slide .mp-svc-duo .mp-svc-next-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px;min-height:18px}
+.mp-slide .mp-svc-duo .mp-svc-next-h b{font-size:12px;color:#0f1f38}
+.mp-slide .mp-svc-duo .mp-svc-next-h span{font-size:11px;color:#4a5872}
+.mp-slide .mp-svc-duo table.mp-svc th{padding:3px 6px!important;font-size:10.5px!important}
+.mp-slide .mp-svc-duo table.mp-svc td{padding:2px 6px!important;font-size:12.5px!important}
+.mp-slide .mp-svc-duo .mp-chip{font-size:11px;padding:1px 5px}
+.mp-slide .mp-svc-duo .mp-svc-main small{font-size:11px;color:#4a5872}
 .mp-slide .mp-mc .mp-val{font-size:30px;line-height:36px;margin:0}
 .mp-slide .mp-tile{padding:10px 12px;border-top:4px solid #8291a8}
 .mp-slide .mp-tile-h{display:flex;justify-content:space-between;align-items:center;gap:4px}
 .mp-slide .mp-tile-h b{font-size:18px;color:#0f1f38}
-.mp-slide .mp-tile .mp-chip{font-size:15px;padding:2px 6px}
-.mp-slide .mp-tile-full{font-size:15px;color:#4a5872;height:30px;line-height:15px;margin-top:4px;overflow:hidden}
+.mp-slide .mp-tile .mp-chip{font-size:13px;padding:2px 6px}
+.mp-slide .mp-tile-full{font-size:14px;color:#4a5872;height:30px;line-height:15px;margin-top:4px;overflow:hidden}
 .mp-slide .mp-tile .mp-val{font-size:34px;line-height:46px;white-space:nowrap}
 .mp-slide .mp-bullet{position:relative;height:9px;background:#e6ebf2;border-radius:2px;margin:2px 0 8px}
 .mp-slide .mp-bullet i{display:block;height:100%;border-radius:2px}
 .mp-slide .mp-bullet s{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:#0f1f38}
-.mp-slide .mp-tile-f{display:flex;justify-content:space-between;gap:4px;font-size:15px;color:#4a5872;white-space:nowrap}
+.mp-slide .mp-tile-f{display:flex;justify-content:space-between;gap:4px;font-size:14px;color:#4a5872;white-space:nowrap}
 .mp-slide .mp-charts{flex:1;min-height:0;grid-template-columns:230px minmax(0,1fr) 356px}
 .mp-slide .mp-charts>.mp-card{padding:12px 12px 8px;overflow:hidden}
 .mp-slide .mp-ct{display:block;font-size:17px;color:#0f1f38}
 .mp-slide .mp-ct-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
-.mp-slide .mp-ct-row .mp-sub{font-size:15px}
+.mp-slide .mp-ct-row .mp-sub{font-size:14px}
 .mp-slide .mp-gauge{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center}
 .mp-slide .mp-hit{font-size:17px;font-weight:700;color:#0f1f38}
 .mp-slide .mp-charts svg{display:block}
-.mp-slide .mp-charts svg .ax{font:14px Inter,sans-serif;fill:#334159}
-.mp-slide .mp-charts svg .vl{font:700 14px Inter,sans-serif;fill:#0f1f38}
-.mp-slide .mp-trow{display:grid;font-size:13px;line-height:23px;border-top:1px solid #e6ebf2;white-space:nowrap}
+.mp-slide .mp-charts svg .ax{font:12px Inter,sans-serif;fill:#334159}
+.mp-slide .mp-charts svg .vl{font:700 12px Inter,sans-serif;fill:#0f1f38}
+.mp-slide .mp-trow{display:grid;font-size:12px;line-height:23px;border-top:1px solid #e6ebf2;white-space:nowrap}
 .mp-slide .mp-trow span{text-align:center}
 .mp-slide .mp-trow span:first-child{text-align:left;font-weight:700;overflow:hidden}
 .mp-slide .mp-trow em{display:inline-block;width:16px;vertical-align:middle;margin-right:5px}
 .mp-slide .mp-trow.hd{font-weight:700;color:#4a5872;border-top:0}
 .mp-slide .mp-mini{margin-top:8px;font-size:15px;color:#0f1f38}
-.mp-slide .mp-mini span{font-size:15px;color:#4a5872}
+.mp-slide .mp-mini span{font-size:14px;color:#4a5872}
 .mp-slide .mp-nodata{font-size:16px;color:#4a5872;padding:40px 10px;text-align:center}
 
 /* ---- Builder redesign ---- */
@@ -36939,7 +37029,7 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
 .mp-slide .mp-comp-units{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px;padding-bottom:5px;border-bottom:1px solid #e6ebf2}
 .mp-slide .mp-uchip{font-size:15px;line-height:21px;padding:0 7px;border:1px solid #cfd8e5;border-radius:4px;background:#f3f6fa;color:#23324d;white-space:nowrap}
 .mp-slide .mp-uchip b{color:#0f1f38}
-.mp-slide table.mp-tb.mp-ev th{padding:5px 8px!important;font-size:15px!important}
+.mp-slide table.mp-tb.mp-ev th{padding:5px 8px!important;font-size:14px!important}
 .mp-slide table.mp-tb.mp-ev td{padding:3px 8px!important;font-size:15px!important;line-height:19px!important;vertical-align:middle!important}
 .mp-slide table.mp-tb.mp-ev td:first-child{white-space:nowrap!important}
 /* tampilan ringkas: slide pratinjau muat utuh di layar pendek */
@@ -36971,7 +37061,6 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
     { key:'cover',   title:'Cover',                       src:'Meeting details' },
     { key:'summary', title:'Executive Summary',           src:'Combined from all menus' },
     { key:'kpi',     title:'Maintenance KPI',             src:'Dashboard › KPI Maintenance' },
-    { key:'perf',    title:'Performance per Unit',        src:'Dashboard › Performance per Unit' },
     { key:'units',   title:'Unit Performance',            src:'Performance · Daily Maintenance' },
     { key:'bd',      title:'Breakdown & Daily',           src:'Daily Maintenance' },
     { key:'issues',  title:'Breakdown Issues by Unit',    src:'Daily Maintenance' },
@@ -37123,53 +37212,6 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
         return { code:u.code, group, ma: hm?k.ma:null, pa: hm?k.pa:null, mttr: bd.length?k.mttr:null, bd:bd.length, hours:bd.reduce((s,r)=>s+(Number(r.duration)||0),0) };
       }).sort((a,b)=> (a.group==='SEN'?0:1)-(b.group==='SEN'?0:1) || (a.pa===null)-(b.pa===null) || (a.pa||0)-(b.pa||0) || b.hours-a.hours), []);
 
-      /* Performance per Unit — sama dengan tabel menu Performance, memakai periode meeting yang aktif */
-      d.perf = safe(()=>{
-        const key = p.start+'_'+p.end;
-        const rows = buildUnitPerfRows(key, p.start, p.end).filter(r=>!scope || r.grp===scope);
-        const win = perfTrendWindows(key, p.start, p.end);
-        const NIL = {pa:null,ma:null,ua:null,eu:null};
-        const dl = (c,pv) => (isNum(c) && isNum(pv)) ? Number(c)-Number(pv) : null;
-        const units = rows.map(r=>{
-          const has = !!(r.hasData && r.wh && r.wh.t!=null);
-          const ratio = r.hasData ? perfRatiosCalc(r.wh.w, r.wh.s, r.wh.r, r.wh.t, r.k) : NIL;
-          let prevW=null, prevHas=false, dt = {pa:null,ma:null,ua:null,eu:null};
-          if(has){
-            try{
-              const pv = perfWindowStats(r.u.code, win.prev[0], win.prev[1]);
-              prevW = pv.wh; prevHas = !!pv.has;
-              if(pv.has) dt = { pa:dl(ratio.pa,pv.ratio.pa), ma:dl(ratio.ma,pv.ratio.ma), ua:dl(ratio.ua,pv.ratio.ua), eu:dl(ratio.eu,pv.ratio.eu) };
-            }catch(_e){}
-          }
-          return { code:r.u.code, type:r.u.type||'', group:r.grp, has, w:r.wh.w, s:r.wh.s, r:r.wh.r, t:r.wh.t,
-                   pa:ratio.pa, ma:ratio.ma, ua:ratio.ua, eu:ratio.eu, d:dt, _pw: prevHas?prevW:null };
-        });
-        const sum = (arr,f) => arr.reduce((a,x)=>a+(Number(f(x))||0),0);
-        const totalOf = (label, list) => {
-          const act = list.filter(x=>x.has);
-          if(!act.length) return { label, n:0, w:null, s:null, r:null, t:null, pa:null, ma:null, ua:null, eu:null, d:{pa:null,ma:null,ua:null,eu:null} };
-          const W=sum(act,x=>x.w), S=sum(act,x=>x.s), R=sum(act,x=>x.r), T=sum(act,x=>x.t);
-          const tot = perfRatiosCalc(W,S,R,T,null);
-          let dt = {pa:null,ma:null,ua:null,eu:null};
-          const pw = act.filter(x=>x._pw);
-          if(pw.length){
-            const pr = perfRatiosCalc(sum(pw,x=>x._pw.w), sum(pw,x=>x._pw.s), sum(pw,x=>x._pw.r), sum(pw,x=>x._pw.t), null);
-            const cw = act.filter(x=>x.t>0);
-            const cr = cw.length ? perfRatiosCalc(sum(cw,x=>x.w), sum(cw,x=>x.s), sum(cw,x=>x.r), sum(cw,x=>x.t), null) : tot;
-            dt = { pa:dl(cr.pa,pr.pa), ma:dl(cr.ma,pr.ma), ua:dl(cr.ua,pr.ua), eu:dl(cr.eu,pr.eu) };
-          }
-          return { label, n:act.length, w:W, s:S, r:R, t:T, pa:tot.pa, ma:tot.ma, ua:tot.ua, eu:tot.eu, d:dt };
-        };
-        const totals = [];
-        if(!scope){
-          const sen = units.filter(x=>x.group==='SEN'), dtj = units.filter(x=>x.group==='DTJ');
-          if(sen.length && dtj.length){ totals.push(totalOf('SEN',sen)); totals.push(totalOf('DTJ',dtj)); }
-        }
-        totals.push(totalOf('TOTAL', units));
-        units.forEach(x=>{ delete x._pw; });
-        return { units, totals, basis: win.mode==='period' ? 'previous period' : 'previous 30 days' };
-      }, null);
-
       const all = dailyRecords.filter(r=>inRange(r.tanggal,p) && kpiScopeOk(r.unitCode));
       d.bd = safe(()=>{
         const ap = all.filter(r=>r.approvalStatus==='Approved'), list = ap.filter(r=>r.category==='Breakdown');
@@ -37296,7 +37338,6 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
       /* Data diambil dari Plan Service: baris, Plan Date, sisa HM, status, dan urutannya memakai perhitungan
          yang sama dengan tabel Schedule Plan Service, dengan filter periode = periode laporan. */
       let svcPlanIds = null;   // plan yang dihitung di bagian Service, dipakai juga oleh Budget
-      let svcExtraRows = [];   // service Close yang hanya tercatat di Daily Maintenance (mis. DTJ), ikut dihitung di Budget
       d.service = safe(()=>{
         const list = (planRecords||[]).filter(r=>r && isPlanServiceAllowedUnit(r.unitCode) && kpiScopeOk(r.unitCode));
         const norm = u=>String(u||'').trim().toUpperCase();
@@ -37368,47 +37409,73 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
             state:'closed' }))
           .sort((a,b)=>a.date.localeCompare(b.date) || String(a.unit).localeCompare(String(b.unit)) || a.target-b.target);
 
-        /* Service Close yang hanya dicatat di Daily Maintenance (kategori Periodical, status Close) — mis. unit DTJ —
-           ikut ditampilkan bila belum ada record Close Plan Service untuk unit & tanggal yang sama (±3 hari). */
+        /* Service Close yang hanya dicatat di Daily Maintenance (Periodical / teks service) — penting untuk DTJ.
+           Cocokkan ke planRecords Close terdekat agar serviceType + HM target terisi (untuk budget). */
         try{
           const dayMs = 86400000, tms = ymd=>Date.parse(ymd+'T00:00:00Z');
           const extra = [];
           (dailyRecords||[]).forEach(r=>{
-            if(!r || r.category!=='Periodical' || r.approvalStatus!=='Approved') return;
+            if(!r || r.approvalStatus==='Rejected') return;
             if(!/^(close|closed|done)$/i.test(String(r.status||'').trim())) return;
-            if(!inRange(r.tanggal,p)) return;
+            const cat = String(r.category||'');
+            const txt = String(r.jobDesc||'')+' '+String(r.repairAction||'')+' '+String(r.serviceType||'');
+            const isSvc = cat==='Periodical' || /service|\bPS\s*\d+/i.test(txt);
+            if(!isSvc) return;
+            if(!dateInPeriod(r.tanggal) && !inRange(r.tanggal,p)) return;
             const u = norm(r.unitCode); if(!u || !kpiScopeOk(u)) return;
-            const txt = String(r.jobDesc||'')+' '+String(r.repairAction||'');
-            if(!/service|\bPS\s*\d+/i.test(txt)) return;
+            if(typeof isPlanServiceAllowedUnit==='function' && !isPlanServiceAllowedUnit(u)) return;
             const date = toYmd(r.tanggal); if(!date) return;
             const dup = closed.concat(extra).some(x=>norm(x.unit)===u && Math.abs(tms(x.date)-tms(date))<=3*dayMs);
             if(dup) return;
+            /* Cari planRecords Close unit yang sama ±7 hari untuk tipe & target */
+            let type = '', target = 0, left = (r.hm===undefined||r.hm===null||r.hm===''||isNaN(Number(r.hm)))?null:Number(r.hm);
+            try{
+              (list||[]).forEach(pr=>{
+                if(!pr || !isPlanClosed(pr) || norm(pr.unitCode)!==u) return;
+                const pd = toYmd(pr.execDate||pr.planDate||'');
+                if(!pd || Math.abs(tms(pd)-tms(date))>7*dayMs) return;
+                type = pr.serviceType || type;
+                target = Number(pr.hmPlan)||target;
+                if(pr.hmAktual!=null && pr.hmAktual!=='' && !isNaN(Number(pr.hmAktual))) left = Number(pr.hmAktual);
+              });
+            }catch(_e){}
             const mt = txt.match(/PS\s*\d+\s*Hrs?/i);
-            const hmN = (r.hm===undefined||r.hm===null||r.hm===''||isNaN(Number(r.hm))) ? null : Number(r.hm);
-            let type = mt ? mt[0].replace(/\s+/g,' ').replace(/hrs?$/i,'Hrs') : '', target = 0;
-            if(mt){ const hh = Number(String(mt[0]).replace(/\D/g,''))||0; target = 0; }
-            if(!mt && hmN && hmN>0){
-              /* Tipe PS tidak tertulis di catatan: turunkan dari HM eksekusi (grid 250 HM) dengan aturan paket yang sama seperti Plan Service */
-              target = Math.max(250, Math.round(hmN/250)*250);
-              try{
-                const tu = r.typeUnit || ((typeof UNITS!=='undefined' && UNITS||[]).find(x=>String(x.code||'').toUpperCase()===u)||{}).type || '';
-                const ps = getPsTypeForTargetHm(tu, target, u);
-                if(ps && ps.label) type = ps.label;
-              }catch(_e){}
-            }
-            extra.push({ id:'dr-'+(r.id||date+u), unit:r.unitCode, type: type || 'Periodical service', date, target, left:hmN, state:'closed' });
+            if(!type) type = mt ? mt[0].replace(/\s+/g,' ').replace(/hrs?$/i,'Hrs') : 'Periodical service';
+            if(!target && left) target = Math.round(Number(left)/250)*250;
+            extra.push({ id:'dr-'+(r.id||date+u), unit:r.unitCode, type, date, target, left, state:'closed' });
           });
-          svcExtraRows = extra.slice();
           if(extra.length) closed = closed.concat(extra).sort((a,b)=>a.date.localeCompare(b.date) || String(a.unit).localeCompare(String(b.unit)) || a.target-b.target);
         }catch(_e){}
 
-        /* Plan Service bulan berikutnya yang masih Open */
+        /* Plan Service bulan berikutnya yang masih Open — dari planRecords + list open */
         const nextMonth = (()=>{
           const y=Number(String(p.end||'').slice(0,4)), mo=Number(String(p.end||'').slice(5,7));
           if(!y||!mo) return { key:'', label:'', rows:[], more:0 };
           const t=new Date(y,mo,1), key=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
-          const list2 = all.filter(x=>x.date && x.date.slice(0,7)===key);
-          return { key, label: MONTHS[t.getMonth()]+' '+t.getFullYear(), rows:list2.slice(0,8), more:Math.max(0,list2.length-8) };
+          const nmSeen = new Set();
+          const nmRows = [];
+          (list||[]).forEach(r=>{
+            if(!r || isPlanClosed(r)) return;
+            const pd = toYmd(r.planDate||''); if(!pd || pd.slice(0,7)!==key) return;
+            const u = norm(r.unitCode); if(!u || !kpiScopeOk(u)) return;
+            const target = Number(r.hmPlan)||0;
+            const k = u+'|'+target+'|'+(r.serviceType||'');
+            if(nmSeen.has(k)) return; nmSeen.add(k);
+            nmRows.push({ id:r.id, unit:r.unitCode, type:r.serviceType||'—', date:pd, target, left:null, state:'ok' });
+          });
+          (all||[]).forEach(x=>{
+            if(!x || !x.date || x.date.slice(0,7)!==key) return;
+            const u = norm(x.unit); if(!u) return;
+            const k = u+'|'+(Number(x.target)||0)+'|'+(x.type||'');
+            if(nmSeen.has(k)){
+              const i = nmRows.findIndex(z=>norm(z.unit)===u && Number(z.target)===Number(x.target));
+              if(i>=0){ nmRows[i].state = x.state||nmRows[i].state; nmRows[i].left = x.left; }
+              return;
+            }
+            nmSeen.add(k); nmRows.push(Object.assign({}, x));
+          });
+          nmRows.sort((a,b)=>a.date.localeCompare(b.date) || String(a.unit).localeCompare(String(b.unit)) || a.target-b.target);
+          return { key, label: MONTHS[t.getMonth()]+' '+t.getFullYear(), rows:nmRows.slice(0,8), more:Math.max(0,nmRows.length-8) };
         })();
 
         const periodEnded = !!(p.end && p.end < today);
@@ -37462,17 +37529,22 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
 
         if(periodEnded){
           const closedOnly = closed;
+          const openStill = open.slice();
           const schedOnly = histRows.filter(x=>x.state!=='closed');
-          const display = (closedOnly.length ? closedOnly : schedOnly).slice(0, ROW_MAX);
+          const openPart = openStill.length ? openStill : schedOnly;
+          const closedKeys = new Set(closedOnly.map(x=>norm(x.unit)+'|'+Number(x.target||0)));
+          const openPart2 = openPart.filter(x=>!closedKeys.has(norm(x.unit)+'|'+Number(x.target||0)));
+          const combined = closedOnly.concat(openPart2);
+          const display = combined.slice(0, ROW_MAX);
           const closedCount = closedOnly.length;
-          svcPlanIds = new Set(display.map(r=>r.id).concat(doneList.map(r=>r.id)));
+          svcPlanIds = new Set(display.map(r=>r.id).concat(doneList.map(r=>r.id)).concat(openStill.map(x=>x.id)));
           return {
             ended:true,
             closedAll: closed.map(x=>({ unit:x.unit, type:x.type, date:x.date })),
             done: closedCount,
-            total: Math.max(closedCount, closedOnly.length ? closedOnly.length : schedOnly.length),
-            overdue:0, earlier:0,
-            more: Math.max(0, (closedOnly.length?closedOnly:schedOnly).length - ROW_MAX),
+            total: closedCount + openPart2.length,
+            overdue: openPart2.filter(x=>x.state==='overdue').length, earlier:0,
+            more: Math.max(0, combined.length - ROW_MAX),
             next: display, nextMonth
           };
         }
@@ -37514,7 +37586,6 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
           if(ym && /^\d{4}-\d{2}$/.test(ym) && d.slice(0,7)===ym) return true;
           return false;
         };
-        /* Jangan andalkan planDate live (bisa bergeser). Bangun daftar budget historis. */
         const items = [];
         const seen = new Set();
         const add = (unit, cost, id, date, targetHm, serviceType)=>{
@@ -37526,20 +37597,44 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
           seen.add(key);
           items.push({ unit:u, cost:Number(cost)||0, id, date:toYmd(date), targetHm:Number(targetHm)||0, serviceType:serviceType||'' });
         };
+        const costOf = (unit, serviceType, targetHm, hmAktual)=>{
+          let c = 0;
+          try{ c = Number(spGetServiceCost(unit, serviceType, targetHm||hmAktual))||0; }catch(_e){}
+          if(c>0) return c;
+          const iv = (typeof spInferIntervalHours==='function') ? spInferIntervalHours(targetHm, hmAktual) : null;
+          if(iv){ try{ c = Number(spGetServiceCost(unit, 'PS '+iv+' Hrs', iv))||0; }catch(_e){} }
+          return c||0;
+        };
 
-        /* Sama dengan menu Plan Budgeting: hanya service yang tampil di bagian Service slide ini
-           (Close pada periode; periode berjalan + jadwal Open), tanpa data seed/statis tambahan. */
+        /* 1) planRecords Open & Close di periode (SEN + DTJ sesuai scope) */
         try{
-          (spGetLiveBudget().budgetPlan||[]).forEach(r=>{
-            if(svcPlanIds ? svcPlanIds.has(r.id) : (dateInPeriod(r.date) || (ym && r.monthKey && String(r.monthKey)===ym)))
-              add(r.unit, r.cost, r.id, r.date, r.targetHm, r.serviceType);
+          (planRecords||[]).forEach(r=>{
+            if(!r) return;
+            const closed = typeof isPlanClosed==='function' ? isPlanClosed(r) : false;
+            const d0 = toYmd(closed ? (r.execDate||r.planDate) : r.planDate);
+            if(!dateInPeriod(d0)) return;
+            const u = String(r.unitCode||'').trim().toUpperCase();
+            const st = r.serviceType||'';
+            const th = Number(r.hmPlan)||0;
+            const hmA = (r.hmAktual!=null && r.hmAktual!=='' && !isNaN(Number(r.hmAktual))) ? Number(r.hmAktual) : null;
+            add(u, costOf(u, st, th, hmA), r.id, d0, th, st);
           });
         }catch(_e){}
-        /* Service Close dari Daily Maintenance (tanpa record Plan Service): biaya dihitung dari katalog sparepart per tipe service */
+
+        /* 2) Live budgetPlan (melengkapi cost katalog) */
         try{
-          (svcExtraRows||[]).forEach(x=>{
-            let c = 0; try{ c = Number(spGetServiceCost(String(x.unit||'').trim().toUpperCase(), x.type))||0; }catch(_e){}
-            add(x.unit, c, x.id, x.date, x.target, x.type);
+          (spGetLiveBudget().budgetPlan||[]).forEach(r=>{
+            if(!(dateInPeriod(r.date) || (ym && r.monthKey && String(r.monthKey)===ym))) return;
+            const c = Number(r.cost)||costOf(r.unit, r.serviceType, r.targetHm, r.targetHm);
+            add(r.unit, c, r.id, r.date, r.targetHm, r.serviceType);
+          });
+        }catch(_e){}
+
+        /* 3) Close dari service.next (Daily Maintenance) — estimasi biaya dari HM */
+        try{
+          ((d.service && d.service.next)||[]).forEach(x=>{
+            if(!x || x.state!=='closed') return;
+            add(x.unit, costOf(x.unit, x.type, x.target, x.left), x.id, x.date, x.target, x.type);
           });
         }catch(_e){}
 
@@ -37559,20 +37654,10 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
         });
       }
       if(d.service && d.service.next){
-        let bpId = {}, bpKey = {};
-        try{ (spGetLiveBudget().budgetPlan||[]).forEach(r=>{ if(r.cost>0){ bpId[r.id]=r.cost; bpKey[String(r.unit).toUpperCase()+'|'+Number(r.targetHm||0)]=r.cost; } }); }catch(_e){}
-        const costOf = x=>{ try{
-          const u0 = String(x.unit||'').trim().toUpperCase();
-          let c = Number(bpId[x.id]) || (Number(x.target)>0 ? Number(bpKey[u0+'|'+Number(x.target)])||0 : 0) || Number(spGetServiceCost(u0, x.type))||0;
-          const hm = Number(x.target)>0 ? Number(x.target) : (Number(x.left)||0);
-          if(String(x.unit||'').trim().toUpperCase()==='SPC-104' && hm>0 && hm<=6000) c = 0;   // warranty Team UT
-          return c; }catch(_e){ return 0; } };
-        const isWarr = x=>{ const hm = Number(x.target)>0 ? Number(x.target) : (Number(x.left)||0); return String(x.unit||'').trim().toUpperCase()==='SPC-104' && hm>0 && hm<=6000; };
         d.service.next = d.service.next.map(x=>{
           const group = (typeof kpiUnitIsSen==='function' && kpiUnitIsSen(x.unit)) ? 'SEN' : 'DTJ';
-          return Object.assign({}, x, { group, cost:costOf(x), warranty:isWarr(x) });
+          return Object.assign({}, x, { group });
         });
-        if(d.service.nextMonth) d.service.nextMonth.rows = d.service.nextMonth.rows.map(x=>Object.assign({}, x, { cost:costOf(x), warranty:isWarr(x) }));
       }
       return d;
     });
@@ -37630,7 +37715,7 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
     const max = Math.max(1, ...rows.map(r=>r.segs.reduce((a,x)=>a+x.v,0)));
     return rows.map(r=>{
       const tot = r.segs.reduce((a,x)=>a+x.v,0);
-      return `<div style="display:flex;align-items:center;gap:8px;height:${rowH}px;font-size:15px"><span style="width:${r.lw||150}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600">${r.label}</span><div style="flex:1;display:flex;height:${Math.round(rowH*0.62)}px;background:#f1f4f8;border-radius:3px;overflow:hidden">${r.segs.filter(x=>x.v>0).map(x=>`<div style="width:${x.v/max*100}%;background:${x.c}"></div>`).join('')}</div><b style="width:30px;text-align:right">${tot}</b>${r.sub?`<span style="width:${r.sw||0}px;color:#4a5872;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.sub}</span>`:''}</div>`;
+      return `<div style="display:flex;align-items:center;gap:8px;height:${rowH}px;font-size:15px"><span style="width:${r.lw||150}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600">${r.label}</span><div style="flex:1;display:flex;height:${Math.round(rowH*0.62)}px;background:#f1f4f8;border-radius:3px;overflow:hidden">${r.segs.filter(x=>x.v>0).map(x=>`<div style="width:${x.v/max*100}%;background:${x.c}"></div>`).join('')}</div><b style="width:30px;text-align:right">${tot}</b>${r.sub?`<span style="width:${r.sw||0}px;color:#4a5872;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.sub}</span>`:''}</div>`;
     }).join('');
   };
   /* kolom per hari: days=[{label, segs:[{v,c}]}] */
@@ -37639,10 +37724,10 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
     const step = days.length>31 ? 5 : 1;
     return `<div style="display:flex;align-items:flex-end;gap:3px;height:${h}px;border-bottom:1px solid #c9d2df">${days.map(x=>{
       const tot = x.segs.reduce((a,y)=>a+y.v,0);
-      return `<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%">${tot?`<span style="font-size:15px;font-weight:700;color:#0f1f38;line-height:12px">${tot}</span>`:''}<div style="width:100%;display:flex;flex-direction:column-reverse;height:${tot/max*(h-16)}px">${x.segs.filter(y=>y.v>0).map(y=>`<div style="height:${y.v/tot*100}%;background:${y.c}"></div>`).join('')}</div></div>`;
-    }).join('')}</div><div style="display:flex;gap:3px;font-size:15px;color:#4a5872;margin-top:3px">${days.map((x,i)=>`<span style="flex:1;min-width:0;text-align:center">${i%step===0?x.label:''}</span>`).join('')}</div>`;
+      return `<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%">${tot?`<span style="font-size:13px;font-weight:700;color:#0f1f38;line-height:12px">${tot}</span>`:''}<div style="width:100%;display:flex;flex-direction:column-reverse;height:${tot/max*(h-16)}px">${x.segs.filter(y=>y.v>0).map(y=>`<div style="height:${y.v/tot*100}%;background:${y.c}"></div>`).join('')}</div></div>`;
+    }).join('')}</div><div style="display:flex;gap:3px;font-size:13px;color:#4a5872;margin-top:3px">${days.map((x,i)=>`<span style="flex:1;min-width:0;text-align:center">${i%step===0?x.label:''}</span>`).join('')}</div>`;
   };
-  const chCard = (title, sub, inner, style) => `<div class="mp-card" style="padding:12px 16px;overflow:hidden;min-height:0;${style||''}"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px"><b style="font-size:17px">${e(title)}</b><span style="font-size:15px;color:#4a5872">${sub||''}</span></div>${inner}</div>`;
+  const chCard = (title, sub, inner, style) => `<div class="mp-card" style="padding:12px 16px;overflow:hidden;min-height:0;${style||''}"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px"><b style="font-size:17px">${e(title)}</b><span style="font-size:14px;color:#4a5872">${sub||''}</span></div>${inner}</div>`;
   const dayList = (from, to) => { const out=[]; const a=new Date(from+'T00:00:00'), b=new Date(to+'T00:00:00'); if(isNaN(a)||isNaN(b)) return out; for(let t=new Date(a); t<=b && out.length<62; t.setDate(t.getDate()+1)){ out.push(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')); } return out; };
   const planPsRank = t => { const m=String(t||'').match(/(\d+)/); return m?Number(m[1]):999999; };
 
@@ -37667,9 +37752,9 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
     }
     const area = d+' L'+pts[pts.length-1][0].toFixed(1)+' '+bx+' L'+pts[0][0].toFixed(1)+' '+bx+' Z';
     const cur = String((per&&(per.key||per.start))||'').slice(0,7);
-    let grid=''; for(let i=0;i<=4;i++){ const v=step*i, y=Y(v); grid+=`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="#cbd4e1" stroke-width="1.5"${i?' stroke-dasharray="3 4"':''}/><text x="${padL-8}" y="${(y+4).toFixed(1)}" text-anchor="end" style="font:15px Inter,sans-serif;fill:#4a5872">${v}</text>`; }
-    const dots = pts.map((q,i)=>{ const on = keys[i]===cur; return `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${on?8:6}" fill="#fff" stroke="#E0A100" stroke-width="${on?4.5:3.5}"/><text x="${q[0].toFixed(1)}" y="${(q[1]-12).toFixed(1)}" text-anchor="middle" style="font:700 ${on?14:12}px Inter,sans-serif;fill:#0f1f38">${vals[i]}</text><text x="${q[0].toFixed(1)}" y="${H-10}" text-anchor="middle" style="font:${on?'700 ':''}13px Inter,sans-serif;fill:${on?'#0f1f38':'#4a5872'}">${e(lab(keys[i]))}</text>`; }).join('');
-    return `<div class="mp-card" style="padding:10px 16px 4px;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:16px;letter-spacing:.04em">MECHANIC ACTIVITY TREND — MONTHLY</b><span style="font-size:15px;color:#4a5872">Total job per month</span></div>
+    let grid=''; for(let i=0;i<=4;i++){ const v=step*i, y=Y(v); grid+=`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="#dbe1ea" stroke-width="1"${i?' stroke-dasharray="3 4"':''}/><text x="${padL-8}" y="${(y+4).toFixed(1)}" text-anchor="end" style="font:14px Inter,sans-serif;fill:#4a5872">${v}</text>`; }
+    const dots = pts.map((q,i)=>{ const on = keys[i]===cur; return `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${on?7:5}" fill="#fff" stroke="#E0A100" stroke-width="${on?4:3}"/><text x="${q[0].toFixed(1)}" y="${(q[1]-12).toFixed(1)}" text-anchor="middle" style="font:700 ${on?14:12}px Inter,sans-serif;fill:#0f1f38">${vals[i]}</text><text x="${q[0].toFixed(1)}" y="${H-10}" text-anchor="middle" style="font:${on?'700 ':''}13px Inter,sans-serif;fill:${on?'#0f1f38':'#4a5872'}">${e(lab(keys[i]))}</text>`; }).join('');
+    return `<div class="mp-card" style="padding:10px 16px 4px;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:16px;letter-spacing:.04em">MECHANIC ACTIVITY TREND — MONTHLY</b><span style="font-size:14px;color:#4a5872">Total job per month</span></div>
       <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block"><defs><linearGradient id="mpTrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC72C" stop-opacity=".35"/><stop offset="1" stop-color="#FFC72C" stop-opacity=".02"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#mpTrG)"/><path d="${d}" fill="none" stroke="#F0B400" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg></div>`;
   }
   function svcChartPage(d){
@@ -37721,15 +37806,15 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
   }
   function gaugeChart(value){
     const r=78, len=2*Math.PI*r, has=isNum(value), f=has?Math.max(0,Math.min(100,value))/100:0;
-    return `<svg viewBox="0 0 200 200" width="170" height="170" role="img" aria-label="KPI achievement ${has?fmt(value,'%'):'no data'}"><circle cx="100" cy="100" r="${r}" fill="none" stroke="#e6ebf2" stroke-width="22"/>${f?`<circle cx="100" cy="100" r="${r}" fill="none" stroke="#1f5fa8" stroke-width="22" stroke-dasharray="${f*len} ${len}" transform="rotate(-90 100 100)"/>`:''}<text x="100" y="106" text-anchor="middle" style="font:600 36px Oswald,Inter,sans-serif;fill:#0f1f38">${has?fmt(value,'%'):'—'}</text><text x="100" y="128" text-anchor="middle" style="font:600 15px Inter,sans-serif;fill:#4a5872;letter-spacing:.1em">ACHIEVEMENT</text></svg>`;
+    return `<svg viewBox="0 0 200 200" width="190" height="190" role="img" aria-label="KPI achievement ${has?fmt(value,'%'):'no data'}"><circle cx="100" cy="100" r="${r}" fill="none" stroke="#e6ebf2" stroke-width="22"/>${f?`<circle cx="100" cy="100" r="${r}" fill="none" stroke="#1f5fa8" stroke-width="22" stroke-dasharray="${f*len} ${len}" transform="rotate(-90 100 100)"/>`:''}<text x="100" y="106" text-anchor="middle" style="font:600 36px Oswald,Inter,sans-serif;fill:#0f1f38">${has?fmt(value,'%'):'—'}</text><text x="100" y="128" text-anchor="middle" style="font:600 14px Inter,sans-serif;fill:#4a5872;letter-spacing:.1em">ACHIEVEMENT</text></svg>`;
   }
   const SERIES = [
-    { name:'Achievement', short:'Ach', color:'#0f1f38', dash:'', width:5, get:t=>t.ach },
-    { name:'MA', short:'MA', color:'#1f7ac2', dash:'', width:3.5, get:t=>t.v.ma },
-    { name:'PA', short:'PA', color:'#c26a00', dash:'8 5', width:3.5, get:t=>t.v.pa }
+    { name:'Achievement', color:'#0f1f38', dash:'', width:4, get:t=>t.ach },
+    { name:'MA', color:'#1f7ac2', dash:'', width:2.5, get:t=>t.v.ma },
+    { name:'PA', color:'#c26a00', dash:'8 5', width:2.5, get:t=>t.v.pa }
   ];
-  function lineChart(trend, compact){
-    const W=compact?430:620, H=compact?112:205, L=compact?60:100, R=8, T=10, B=8, n=trend.length, step=(W-L-R)/n;
+  function lineChart(trend){
+    const W=620, H=205, L=100, R=8, T=10, B=8, n=trend.length, step=(W-L-R)/n;
     const all = trend.flatMap(t=>SERIES.map(s=>s.get(t))).filter(isNum).map(Number);
     if(!all.length) return '<div class="mp-nodata">No KPI data in these periods.</div>';
     const lo = Math.max(0, Math.floor((Math.min(90,...all)-5)/10)*10), hi = Math.max(100, Math.ceil(Math.max(...all)/10)*10);
@@ -37740,13 +37825,13 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
       trend.forEach((t,i)=>{
         const val=s.get(t); if(!isNum(val)){ pen=false; return; }
         path+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(val).toFixed(1); pen=true;
-        dots+=`<circle cx="${X(i)}" cy="${Y(val)}" r="5" fill="#fff" stroke="${s.color}" stroke-width="3"/>`;
+        dots+=`<circle cx="${X(i)}" cy="${Y(val)}" r="4" fill="#fff" stroke="${s.color}" stroke-width="2.5"/>`;
       });
       return `<path d="${path}" fill="none" stroke="${s.color}" stroke-width="${s.width}" stroke-dasharray="${s.dash}" stroke-linejoin="round"/>${dots}`;
     }).join('');
     const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Achievement, MA and PA trend">${grid}<line x1="${L}" x2="${W-R}" y1="${Y(90)}" y2="${Y(90)}" stroke="#1d7a46" stroke-width="1.5" stroke-dasharray="3 4"/>${lines}</svg>`;
     const row = (head, cells, cls) => `<div class="mp-trow ${cls||''}" style="grid-template-columns:${L/W*100}% repeat(${n},minmax(0,1fr)) ${R/W*100}%"><span>${head}</span>${cells.map(c=>`<span>${c}</span>`).join('')}<span></span></div>`;
-    return svg + row('', trend.map(t=>e(t.label)), 'hd') + SERIES.map(s=>row(`<em style="border-top:3px ${s.dash?'dashed':'solid'} ${s.color}"></em>${compact?s.short:s.name}`, trend.map(t=>fmt(isNum(s.get(t))?s.get(t):null,'%')))).join('');
+    return svg + row('', trend.map(t=>e(t.label)), 'hd') + SERIES.map(s=>row(`<em style="border-top:3px ${s.dash?'dashed':'solid'} ${s.color}"></em>${s.name}`, trend.map(t=>fmt(isNum(s.get(t))?s.get(t):null,'%')))).join('');
   }
   function barChart(trend, id, name, rule){
     const W=330, H=122, T=18, B=18, n=trend.length||1, step=W/n, t=TARGET[id];
@@ -37767,13 +37852,6 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
       const miss = KPIS.filter(([id])=>d.kpi.v[id]!==null && kpiState(id,d.kpi.v[id])[0]!=='ok').map(x=>x[1]);
       const none = KPIS.filter(([id])=>d.kpi.v[id]===null).map(x=>x[1]);
       return (miss.length ? 'Not yet on target: '+miss.join(', ')+'.' : 'All KPIs with data are on target.') + (none.length?' No data: '+none.join(', ')+'.':'');
-    }
-    if(key==='perf'){
-      const pf=d.perf; if(!pf) return '';
-      const tot=pf.totals[pf.totals.length-1];
-      if(!tot || !tot.n) return 'No working hour data for this period yet.';
-      const low=(pf.units||[]).filter(u=>u.has && isNum(u.pa) && u.pa<90).sort((a,b)=>a.pa-b.pa);
-      return 'Total PA '+fmt(tot.pa,'%')+' · MA '+fmt(tot.ma,'%')+' · UA '+fmt(tot.ua,'%')+' · EU '+fmt(tot.eu,'%')+'. '+(low.length?'PA below 90%: '+low.slice(0,4).map(u=>u.code+' ('+fmt(u.pa,'%')+')').join(', ')+(low.length>4?' and '+(low.length-4)+' more':'')+'.':'All units with data have PA of 90% or higher.');
     }
     if(key==='units'){
       const low = (d.units||[]).filter(u=>u.pa!==null && u.pa<90).map(u=>u.code);
@@ -37835,17 +37913,17 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
           }).join('');
           const bdComps = (gd.bd && gd.bd.comps) ? gd.bd.comps.slice(0,4) : [];
           const bdMax = Math.max(1, ...bdComps.map(c=>c.n));
-          const bdCompBars = bdComps.length ? bdComps.map((c,i)=>`<div style="display:flex;align-items:center;gap:6px;margin-top:5px;font-size:15px"><span style="width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e(c.name)}</span><div style="flex:1;background:#edf1f6;height:10px;border-radius:3px"><div style="height:100%;width:${c.n/bdMax*100}%;background:${i<2?'#1f5fa8':'#8fa9c9'};border-radius:3px"></div></div><span style="width:56px;text-align:right">${c.n}</span></div>`).join('') : '<div style="color:#4a5872;font-size:15px;margin-top:6px">No BD data</div>';
+          const bdCompBars = bdComps.length ? bdComps.map((c,i)=>`<div style="display:flex;align-items:center;gap:6px;margin-top:5px;font-size:14px"><span style="width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e(c.name)}</span><div style="flex:1;background:#edf1f6;height:10px;border-radius:3px"><div style="height:100%;width:${c.n/bdMax*100}%;background:${i<2?'#1f5fa8':'#8fa9c9'};border-radius:3px"></div></div><span style="width:56px;text-align:right">${c.n}</span></div>`).join('') : '<div style="color:#4a5872;font-size:14px;margin-top:6px">No BD data</div>';
           const bdUnits = (gd.bd && gd.bd.units) ? gd.bd.units.slice(0,4) : [];
           const uMax = Math.max(1, ...bdUnits.map(u=>u.n));
-          const bdUnitBars = bdUnits.length ? bdUnits.map((u,i)=>`<div style="display:flex;align-items:center;gap:6px;margin-top:5px;font-size:15px"><span style="width:56px;font-weight:700">${e(u.code)}</span><div style="flex:1;background:#edf1f6;height:10px;border-radius:3px"><div style="height:100%;width:${u.n/uMax*100}%;background:${i<2?'#b3262c':'#e08a8d'};border-radius:3px"></div></div><span style="width:56px;text-align:right">${u.n}</span></div>`).join('') : '<div style="color:#4a5872;font-size:15px;margin-top:6px">No unit BD</div>';
+          const bdUnitBars = bdUnits.length ? bdUnits.map((u,i)=>`<div style="display:flex;align-items:center;gap:6px;margin-top:5px;font-size:14px"><span style="width:56px;font-weight:700">${e(u.code)}</span><div style="flex:1;background:#edf1f6;height:10px;border-radius:3px"><div style="height:100%;width:${u.n/uMax*100}%;background:${i<2?'#b3262c':'#e08a8d'};border-radius:3px"></div></div><span style="width:56px;text-align:right">${u.n}</span></div>`).join('') : '<div style="color:#4a5872;font-size:14px;margin-top:6px">No unit BD</div>';
           return `<div class="mp-card" style="border-top:4px solid ${name==='SEN'?'#1f5fa8':'#c26a00'};padding:12px 14px">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><b style="font-size:18px">${gTag(name)} ${name}</b><span style="font-size:15px;color:#4a5872">Ach ${k.ach==null?'—':fmt(k.ach,'%')} · PA ${fmt(k.v.pa==null?null:k.v.pa,'%')}</span></div>
             <div class="mp-grid" style="${cols(3)};gap:8px;margin-bottom:8px">${card('BD events', gd.bd?String(gd.bd.count):'—', gd.bd?num(gd.bd.hours)+' h':'')}${card('Service', gd.service?(gd.service.ended?String(gd.service.done):gd.service.done+' / '+gd.service.total):'—', gd.service?(gd.service.ended?'Closed':'Overdue '+gd.service.overdue):'')}${card('Open jobs', gd.bd?String(gd.bd.open):'—', 'Not closed')}</div>
             <div class="mp-grid" style="${cols(3)};gap:8px">
-              <div><div style="font-size:15px;font-weight:700;color:#4a5872;margin-bottom:2px">KPI vs target</div>${bars}</div>
-              <div><div style="font-size:15px;font-weight:700;color:#4a5872;margin-bottom:2px">Top BD components</div>${bdCompBars}</div>
-              <div><div style="font-size:15px;font-weight:700;color:#4a5872;margin-bottom:2px">Units with BD</div>${bdUnitBars}</div>
+              <div><div style="font-size:14px;font-weight:700;color:#4a5872;margin-bottom:2px">KPI vs target</div>${bars}</div>
+              <div><div style="font-size:14px;font-weight:700;color:#4a5872;margin-bottom:2px">Top BD components</div>${bdCompBars}</div>
+              <div><div style="font-size:14px;font-weight:700;color:#4a5872;margin-bottom:2px">Units with BD</div>${bdUnitBars}</div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
               <div><b style="font-size:15px;color:#1d7a46">Achievements</b><ul class="mp-list" style="font-size:15px;margin-top:4px">${(good.length?good:['—']).slice(0,3).map(x=>`<li>${e(x)}</li>`).join('')}</ul></div>
@@ -37898,9 +37976,9 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
           return `<div style="display:flex;flex-direction:column;gap:10px;min-width:0">
             <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">${gTag(name)} ${name}</b><span style="font-size:15px">Ach <b>${k.ach==null?'—':fmt(k.ach,'%')}</b> · ${hit}/${scored.length} on target</span></div>
             <div class="mp-grid" style="${cols(3)};gap:8px">${tiles}</div>
-            <div class="mp-grid" style="grid-template-columns:204px minmax(0,1fr);gap:8px">
+            <div class="mp-grid" style="${cols(2)};gap:8px">
               <div class="mp-card mp-gauge" style="padding:10px"><b class="mp-ct">Achievement</b>${gaugeChart(k.ach)}<div class="mp-hit">${hit} of ${scored.length} on target</div></div>
-              <div class="mp-card" style="padding:10px"><b class="mp-ct">MA / PA / Ach trend</b>${trend.length?lineChart(trend,true):'<div class="mp-nodata">No trend data</div>'}</div>
+              <div class="mp-card" style="padding:10px"><b class="mp-ct">MA / PA / Ach trend</b>${trend.length?lineChart(trend):'<div class="mp-nodata">No trend data</div>'}</div>
             </div>
           </div>`;
         };
@@ -37923,18 +38001,6 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
           <div class="mp-card"><b class="mp-ct">Reliability trend</b>${trend.length?barChart(trend,'mtbs','MTBS','&gt; 80')+barChart(trend,'mttr','MTTR','&lt; 36'):noTrend}</div>
         </div>`;
     }
-    if(key==='perf'){
-      const pf=d.perf;
-      if(!pf) return card('Performance per Unit','—','Data is not included in this saved meeting. Reopen it to use live data.');
-      const h1 = x => (x===null||x===undefined||x===''||isNaN(x)) ? '—' : (typeof fmtHours==='function' ? fmtHours(x) : num(x));
-      const pcl = x => !isNum(x) ? '#8291a8' : x>=90 ? '#1d7a46' : x>=75 ? '#b07800' : '#b3262c';
-      const arrow = (key2, dv) => { if(!isNum(dv)) return ''; if(Math.abs(dv)<0.05) return ' <span style="color:#8291a8" title="Stable vs '+e(pf.basis)+'">▬</span>'; const up=dv>0; return ' <span style="color:'+(up?'#1d7a46':'#b3262c')+'" title="'+(up?'+':'−')+Math.abs(dv).toFixed(1)+' pts vs '+e(pf.basis)+'">'+(up?'▲':'▼')+'</span>'; };
-      const cell = (x, dv) => `<span style="font-weight:700;color:${pcl(x)}">${fmt(x,'%')}</span>${arrow('',dv)}`;
-      const body = (page.rows||[]).map(u=>[gTag(u.group), `<b>${e(u.code)}</b>`, e(u.type||'—'), h1(u.w), h1(u.s), h1(u.r), h1(u.t), cell(u.pa,u.d.pa), cell(u.ma,u.d.ma), cell(u.ua,u.d.ua), cell(u.eu,u.d.eu)]);
-      const foot = page.last ? pf.totals.map(t=>['', `<b>${e(t.label)}</b>`, t.n?e(t.n+' unit(s)'):'', `<b>${h1(t.w)}</b>`, `<b>${h1(t.s)}</b>`, `<b>${h1(t.r)}</b>`, `<b>${h1(t.t)}</b>`, cell(t.pa,t.d.pa), cell(t.ma,t.d.ma), cell(t.ua,t.d.ua), cell(t.eu,t.d.eu)]) : [];
-      return `<style>.mp-perfwrap .mp-tb td{height:33px!important;padding:2px 10px!important;font-size:15px!important}.mp-perfwrap .mp-tb th{padding:5px 10px!important;font-size:14px!important}.mp-perfwrap .mp-gtag{font-size:13px}</style><div class="mp-perfwrap">`+table(['Group','Unit','Type','Operating (h)','Standby (h)','Breakdown (h)','Total hours','PA','MA','UA','EU'], body.concat(foot), 'No units in this scope')
-        + `</div><div style="font-size:15px;color:#4a5872">PA = (W+S)/T · MA = W/(W+R) · UA = W/(W+S) · EU = W/T · arrows compare with the ${e(pf.basis)}</div>`;
-    }
     if(key==='units'){
       return table(['Group','Unit','MA','PA','MTTR','Breakdowns','Repair hours','Status (PA)'], page.rows.map(u=>{ const st=kpiState('pa',u.pa); return [gTag(u.group||((typeof kpiUnitIsSen==='function'&&kpiUnitIsSen(u.code))?'SEN':'DTJ')), `<b>${e(u.code)}</b>`, fmt(u.ma,'%'), fmt(u.pa,'%'), fmt(u.mttr,' hrs'), u.bd, num(u.hours), chip(st[0],st[1])]; }), 'No units in this scope');
     }
@@ -37943,7 +38009,7 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
         const dur = ev.hours===null||ev.hours===undefined ? '—' : num(ev.hours)+' h';
         const st = /^close/i.test(ev.status||'') ? chip('ok','✓ Closed') : chip('warn','! '+(ev.status||'Open'));
         const issue = ev.issue || ev.action || '—';
-        return `<tr><td style="white-space:nowrap">${e(String(shortDate(ev.date)).replace(/ \d{4}$/,''))}</td><td><div class="mp-lines" style="-webkit-line-clamp:2">${e(ev.comp||'—')}</div></td><td><div class="mp-lines" style="-webkit-line-clamp:2">${e(issue)}</div></td><td style="text-align:right;white-space:nowrap;font-weight:700">${dur}</td><td>${st}</td></tr>`;
+        return `<tr><td style="white-space:nowrap">${e(shortDate(ev.date))}</td><td><div class="mp-lines" style="-webkit-line-clamp:2">${e(ev.comp||'—')}</div></td><td><div class="mp-lines" style="-webkit-line-clamp:2">${e(issue)}</div></td><td style="text-align:right;white-space:nowrap;font-weight:700">${dur}</td><td>${st}</td></tr>`;
       };
       const accent = name => name==='SEN'?'#1f5fa8':name==='DTJ'?'#c26a00':'#0f1f38';
       const subHead = t => `<div style="font-size:15px;font-weight:700;color:#4a5872;margin:8px 0 2px">${t}</div>`;
@@ -37975,7 +38041,7 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
         const rows = shown.rows, more = shown.more;
         return `<div style="margin-top:8px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px"><b style="font-size:16px;color:#0f1f38">${e(u.code)}${shown.cont?' (cont.)':''}</b><span style="font-size:15px;color:#4a5872">${u.n} event(s) · ${num(u.h)} h${u.topComp?' · '+e(u.topComp):''}</span></div>
-          <table class="mp-tb mp-ev"><thead><tr><th>Date</th><th>Component</th><th>Issue</th><th style="text-align:right">Hours</th><th>Status</th></tr></thead>
+          <table class="mp-tb mp-ev"><thead><tr><th>Date</th><th>Component</th><th>Issue / description</th><th style="text-align:right">Duration</th><th>Status</th></tr></thead>
           <tbody>${rows.map(evRow).join('')}${more>0?`<tr><td colspan="5">+ ${more} more event(s) — see Breakdown Issues by Unit</td></tr>`:''}</tbody></table></div>`;
       };
       return wrap(sides.map(([name, b])=>{
@@ -38011,35 +38077,44 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
         <div class="mp-mech">${table(['Mechanic','Total job','Breakdown','Daily','Periodical','Hours','Avg hrs','Closed','Completion'], rows, 'No job records in this period')}</div>${page.last?mechTrendChart(m, period(), rows.length):''}`;
     }
     if(key==='service'){
-      const sumCost = list => (list||[]).reduce((a,x)=>a+(Number(x.cost)||0),0);
-      const svcMoney = (v, x) => { v=Number(v)||0; return v>0 ? (v>=1e6 ? 'Rp '+(v/1e6).toFixed(1).replace('.',',')+' jt' : rupiah(v)) : `<span style="color:#7a869a;font-size:13px">${x&&x.warranty?'Warranty':'No price'}</span>`; };
       if(grp){
         const nmBlock = s => {
-          const nmx = s && s.nextMonth; if(!nmx || !nmx.key) return '';
+          const nmx = s && s.nextMonth;
+          if(!nmx || !nmx.key) return `<div class="mp-svc-next"><div class="mp-svc-next-h"><b>Plan Service bulan berikutnya</b><span>tidak ada data</span></div></div>`;
           const rows = nmx.rows.slice(0,4), more = (nmx.rows.length-rows.length)+nmx.more, total = nmx.rows.length+nmx.more;
-          return `<div style="margin-top:7px;display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:16px;color:#0f1f38">Plan Service ${e(nmx.label)} — still Open</b><span style="font-size:15px;color:#4a5872">${total} planned${more>0?' · +'+more+' more in Plan Service':''}</span></div>
-            <table class="mp-tb mp-svc" style="margin-top:4px"><thead><tr><th>Unit</th><th>Service</th><th>Date</th><th class="r">Target HM</th><th>Status</th><th class="r">Budget</th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr><td><b>${e(x.unit)}</b></td><td>${e(x.type)}</td><td>${e(String(shortDate(x.date)).replace(/ \d{4}$/,''))}</td><td class="r">${x.target?num(x.target):'—'}</td><td>${x.state==='overdue'?chip('bad','✕ Overdue'):chip('warn','○ Open')}</td><td class="r">${svcMoney(x.cost,x)}</td></tr>`).join('')+`<tr class="mp-tot"><td colspan="5">Total budget · ${total} service${total>1?'s':''}</td><td class="r">${(sumCost(nmx.rows)>0?svcMoney(sumCost(nmx.rows)):'—')}</td></tr>`:'<tr><td colspan="6">No open plan service for next month</td></tr>'}</tbody></table>`;
+          return `<div class="mp-svc-next"><div class="mp-svc-next-h"><b>Plan Service ${e(nmx.label)} — still Open</b><span>${total} planned${more>0?' · +'+more+' more':''}</span></div>
+            <table class="mp-tb mp-svc"><thead><tr><th>Unit</th><th>Service</th><th>Plan date</th><th>Target HM</th><th>Status</th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr><td><b>${e(x.unit)}</b></td><td>${e(x.type)}</td><td>${e(shortDate(x.date))}</td><td>${x.target?num(x.target):'—'}</td><td>${x.state==='overdue'?chip('bad','✕ Overdue'):chip('warn','○ Open')}</td></tr>`).join(''):'<tr><td colspan="5">No open plan service for next month</td></tr>'}</tbody></table></div>`;
         };
+        const MAIN_ROWS = 5;
         const side = (name, gd) => {
           const s=gd.service, c=gd.cbm, g=gd.budget;
           const names = c&&c.critical.length ? c.critical.slice(0,2).join(', ')+(c.critical.length>2?' …':'') : 'None';
-          const nextAll = (s&&s.next)||[], next = nextAll.slice(0,5), extraMore = nextAll.length-next.length;
-          return `<div class="mp-card" style="border-top:4px solid ${name==='SEN'?'#1f5fa8':'#c26a00'};padding:12px 14px;overflow:hidden">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:17px">${gTag(name)} ${name}</b><span style="font-size:15px">${s&&s.ended ? (s.done ? 'Service closed '+s.done : (s.total ? 'Service scheduled '+s.total : 'Service closed 0')) : 'Service '+(s?s.done+'/'+s.total:'—')+' · Overdue '+(s?s.overdue:'—')}</span></div>
-            <div class="mp-grid mp-mc" style="${cols(3)};gap:8px;margin-bottom:8px">${card('Critical CBM', c?String(c.critical.length):'—', names)}${card('Open backlog', c?String(c.backlog):'—', 'Current')}${card('Budget', g?rupiah(g.total):'—', g?g.events+' events':'N/A', 'money mp-sm')}</div>
-            <table class="mp-tb mp-svc"><thead><tr><th>Unit</th><th>Service</th><th>Date</th><th class="r">${s&&s.ended?'HM exec':s&&s.done?'HM exec / Rem.':'Rem. HM'}</th><th>Status</th><th class="r">Budget</th></tr></thead><tbody>
-            ${next.length?next.map(x=>`<tr><td><b>${e(x.unit)}</b></td><td>${e(x.type)}</td><td>${e(String(shortDate(x.date)).replace(/ \d{4}$/,''))}</td><td class="r">${x.left===null?'—':(x.state==='closed'&&!(s&&s.ended)?'HM ':'')+num(x.left)}</td><td>${x.state==='closed'?chip('ok','✓ Close'):x.state==='overdue'?chip('bad','✕ Overdue'):x.state==='soon'?chip('warn','! Due soon'):chip('ok','✓ Scheduled')}</td><td class="r">${svcMoney(x.cost,x)}</td></tr>`).join(''):'<tr><td colspan="6">'+(s&&s.ended?(s.total?'No rows to display':'No closed service in this period'):'No open service due in this period')+'</td></tr>'}
-            ${next.length?`<tr class="mp-tot"><td colspan="5">Total budget · ${nextAll.length} service${nextAll.length>1?'s':''}</td><td class="r">${(sumCost(nextAll)>0?svcMoney(sumCost(nextAll)):'—')}</td></tr>`:''}
-            ${(s&&s.more)||extraMore>0?`<tr><td colspan="6"><small>+${((s&&s.more)||0)+Math.max(0,extraMore)} more in Plan Service for this period</small></td></tr>`:''}
-            </tbody></table>${nmBlock(s)}
+          const nextAll = (s&&s.next)||[];
+          const next = nextAll.slice(0, MAIN_ROWS);
+          const moreN = ((s&&s.more)||0) + Math.max(0, nextAll.length - next.length);
+          const emptyMsg = s&&s.ended
+            ? (s.total?'No rows to display':'No closed service in this period')
+            : ((s&&s.done)?'No service rows to display':'No closed or open service in this period');
+          const bodyRows = next.length
+            ? next.map(x=>`<tr><td><b>${e(x.unit)}</b></td><td>${e(x.type)}</td><td>${e(shortDate(x.date))}</td><td>${x.left===null?'—':(x.state==='closed'&&!(s&&s.ended)?'HM ':'')+num(x.left)}</td><td>${x.state==='closed'?chip('ok','✓ Close'):x.state==='overdue'?chip('bad','✕ Overdue'):x.state==='soon'?chip('warn','! Due soon'):chip('ok','✓ Scheduled')}</td></tr>`).join('')
+            : `<tr><td colspan="5">${emptyMsg}</td></tr>`;
+          const padN = next.length ? Math.max(0, MAIN_ROWS - next.length) : 0;
+          const padRows = Array.from({length:padN},()=>`<tr aria-hidden="true"><td colspan="5" style="border:0!important;background:transparent!important;height:20px">&nbsp;</td></tr>`).join('');
+          return `<div class="mp-card" style="border-top:4px solid ${name==='SEN'?'#1f5fa8':'#c26a00'}">
+            <div class="mp-svc-head"><b style="font-size:15px">${gTag(name)} ${name}</b><span style="font-size:12px;color:#4a5872">${s&&s.ended ? (s.done ? 'Service closed '+s.done : (s.total ? 'Service scheduled '+s.total : 'Service closed 0')) : 'Service '+(s?s.done+'/'+s.total:'—')+' · Overdue '+(s?s.overdue:'—')}</span></div>
+            <div class="mp-grid mp-svc-kpis" style="${cols(3)}">${card('Critical CBM', c?String(c.critical.length):'—', names)}${card('Open backlog', c?String(c.backlog):'—', 'Current')}${card('Budget', g?rupiah(g.total):'—', g?g.events+' events':'N/A', 'money mp-sm')}</div>
+            <div class="mp-svc-main"><table class="mp-tb mp-svc"><thead><tr><th>Unit</th><th>Service</th><th>${s&&s.ended?'Exec date':'Date'}</th><th>${s&&s.ended?'HM exec':s&&s.done?'HM exec / Rem.':'Rem. HM'}</th><th>Status</th></tr></thead><tbody>
+            ${bodyRows}${padRows}
+            ${moreN>0?`<tr><td colspan="5"><small>+${moreN} more in Plan Service for this period</small></td></tr>`:''}
+            </tbody></table></div>${nmBlock(s)}
           </div>`;
         };
-        return `<div class="mp-grid" style="${cols(2)};gap:12px">${side('SEN', grp[0][1])}${side('DTJ', grp[1][1])}</div>`;
+        return `<div class="mp-grid mp-svc-duo" style="${cols(2)}">${side('SEN', grp[0][1])}${side('DTJ', grp[1][1])}</div>`;
       }
       const s=d.service, c=d.cbm, g=d.budget;
       const names = c&&c.critical.length ? c.critical.slice(0,3).join(', ')+(c.critical.length>3?' …':'') : 'None in this period';
       return `<div class="mp-grid" style="${cols(4)}">${card('Plan Service completed', s?(s.ended?String(s.done):s.done+' / '+s.total):'—', s&&s.ended?'Closed in this period':'Dated in this period')}${card('Critical components (CBM)', c?String(c.critical.length):'—', names)}${card('Open backlog', c?String(c.backlog):'—', 'Current status')}${card('Service budget', g?rupiah(g.total):'—', g?g.events+' service event(s) · incl. VAT':'Requires Plan Budgeting access', 'money')}</div>
-        ${table((s&&s.ended?['Group','Unit','Service','Execution date','HM at execution','Status']:s&&s.done?['Group','Unit','Service','Exec / planned date','HM exec / remaining','Status (current)']:['Group','Unit','Next service','Planned date','Remaining HM','Status (current)']).concat(['Budget']), (s?s.next:[]).map(x=>{ const g=x.group||((typeof kpiUnitIsSen==='function'&&kpiUnitIsSen(x.unit))?'SEN':'DTJ'); return [gTag(g), `<b>${e(x.unit)}</b>`, e(x.type), e(shortDate(x.date)), x.left===null?'—':(x.state==='closed'&&!(s&&s.ended)?'HM ':'')+num(x.left), x.state==='closed'?chip('ok','✓ Close'):x.state==='overdue'?chip('bad','✕ Overdue'):x.state==='soon'?chip('warn','! Due soon'):chip('ok','✓ Scheduled'), svcMoney(x.cost,x)]; }), s&&s.ended?(s.total?'No rows to display':'No closed service in this period'):'No open service due in this period')}${(()=>{ const nmx=s&&s.nextMonth; if(!nmx||!nmx.key) return ''; const rows=nmx.rows.slice(0,4); return `<div class="mp-card" style="padding:10px 14px"><b style="font-size:16px">Plan Service ${e(nmx.label)} — still Open</b><span style="font-size:15px;color:#4a5872;margin-left:10px">${nmx.rows.length+nmx.more} planned</span>${table(['Unit','Service','Plan date','Target HM','Status','Budget'], rows.map(x=>[`<b>${e(x.unit)}</b>`, e(x.type), e(shortDate(x.date)), x.target?num(x.target):'—', x.state==='overdue'?chip('bad','✕ Overdue'):chip('warn','○ Open'), svcMoney(x.cost,x)]), 'No open plan service for next month')}</div>`; })()}`;
+        ${table(s&&s.ended?['Group','Unit','Service','Execution date','HM at execution','Status']:s&&s.done?['Group','Unit','Service','Exec / planned date','HM exec / remaining','Status (current)']:['Group','Unit','Next service','Planned date','Remaining HM','Status (current)'], (s?s.next:[]).map(x=>{ const g=x.group||((typeof kpiUnitIsSen==='function'&&kpiUnitIsSen(x.unit))?'SEN':'DTJ'); return [gTag(g), `<b>${e(x.unit)}</b>`, e(x.type), e(shortDate(x.date)), x.left===null?'—':(x.state==='closed'&&!(s&&s.ended)?'HM ':'')+num(x.left), x.state==='closed'?chip('ok','✓ Close'):x.state==='overdue'?chip('bad','✕ Overdue'):x.state==='soon'?chip('warn','! Due soon'):chip('ok','✓ Scheduled')]; }), s&&s.ended?(s.total?'No rows to display':'No closed service in this period'):'No open service due in this period')}${(()=>{ const nmx=s&&s.nextMonth; if(!nmx||!nmx.key) return ''; const rows=nmx.rows.slice(0,4); return `<div class="mp-card" style="padding:10px 14px"><b style="font-size:16px">Plan Service ${e(nmx.label)} — still Open</b><span style="font-size:14px;color:#4a5872;margin-left:10px">${nmx.rows.length+nmx.more} planned</span>${table(['Unit','Service','Plan date','Target HM','Status'], rows.map(x=>[`<b>${e(x.unit)}</b>`, e(x.type), e(shortDate(x.date)), x.target?num(x.target):'—', x.state==='overdue'?chip('bad','✕ Overdue'):chip('warn','○ Open')]), 'No open plan service for next month')}</div>`; })()}`;
     }
     if(key==='actions' && page && page.mode==='hot'){
       if(!d.bd) return card('Top hot issue','—','Data could not be calculated');
@@ -38188,9 +38263,6 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
         const n = Math.max(1, Math.ceil(v.actions.length/6)), total = n+hotPages;
         for(let i=0;i<hotPages;i++) deck.push({ key:k, mode:'hot', offset:i*HOT_MAX, part:(i+1)+'/'+total });
         for(let i=0;i<n;i++) deck.push({ key:k, rows:v.actions.slice(i*6,(i+1)*6), offset:i*6, part:(i+1+hotPages)+'/'+total, last:i===n-1 });
-      } else if(k==='perf'){
-        /* satu slide saja: seluruh unit + total */
-        deck.push({ key:k, rows:(v.data.perf && v.data.perf.units) || [], last:true });
       } else if(k==='units' || k==='mechanic'){
         const list = k==='units' ? (v.data.units||[]) : k==='mechanic' ? ((v.data.mech&&v.data.mech.rows)||[]) : v.actions;
         const size = k==='units' ? 10 : k==='mechanic' ? 6 : 6;
@@ -38218,7 +38290,7 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
     if(page.key==='cover'){
       return `<div class="mp-cover"><div class="mp-cover-top"><div style="font-size:16px;font-weight:700;letter-spacing:.16em;color:#b9c8dd">HEAVY EQUIPMENT MAINTENANCE</div>${logoImg}</div><div><div style="width:72px;height:6px;background:#FFC72C;margin-bottom:28px"></div><div style="font:600 68px/1.15 Oswald,Inter,sans-serif">Maintenance<br>Performance Report</div><div style="font-size:24px;color:#d5e0ee;margin-top:20px">${e(meeting)} · ${e(p.label)} · ${e(scope)}</div></div><div style="display:flex;gap:64px;border-top:1px solid #3a4d6e;padding-top:20px;font-size:17px;color:#b9c8dd"><span>Presenter<br><b style="color:#fff">${e(v.doc.presenter||'—')}</b></span><span>Data as of<br><b style="color:#fff">${e(new Date(v.data.at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))}</b></span></div></div>`;
     }
-    const take = ['kpi','perf','units','bd','issues','mechanic','service'].includes(page.key) ? `<div class="mp-take"><b>KEY TAKEAWAY</b><span>${e(takeText(page.key,v))}</span></div>` : '';
+    const take = ['kpi','units','bd','issues','mechanic','service'].includes(page.key) ? `<div class="mp-take"><b>KEY TAKEAWAY</b><span>${e(takeText(page.key,v))}</span></div>` : '';
     return `<div class="mp-page"><div class="mp-head"><div class="mp-head-left">${logoImg}<div><div class="mp-kick">${pad(index)} · ${e(meta.title.toUpperCase())}${page.part?' · '+page.part:''}</div><div class="mp-title">${e(meta.title)}</div></div></div><div class="mp-meta"><b>${e(meeting)} · ${e(scope)}</b><br>${e(p.label)}</div></div><div class="mp-body">${slideBody(page.key,v,page,live)}${take}</div><div class="mp-foot"><span>Source: ${e(page.mode==='hot'?'Daily Maintenance':meta.src)}</span><span>${v.saved?'Saved meeting':'Live data'} · Page ${index+1} of ${total}</span></div></div>`;
   }
 
@@ -38286,7 +38358,7 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
     let h='';
     if(k==='cover') h+=`<div class="mp-form"><label class="mp-field"><span class="mp-cap">Presenter</span><input class="mp-in" data-mp-doc="presenter" maxlength="60" value="${e(v.doc.presenter)}"${dis} placeholder="Nama presenter"></label></div>`;
     if(k==='summary') h+=area('Decisions needed (shown on slide, one per line)','decisions',v.doc.decisions,'One decision per line',500);
-    if(['kpi','perf','units','bd','issues','mechanic','service'].includes(k)) h+=area('Key takeaway (shown on slide; leave empty for automatic text)','take.'+k,(v.doc.take||{})[k],autoTake(k,v),220);
+    if(['kpi','units','bd','issues','mechanic','service'].includes(k)) h+=area('Key takeaway (shown on slide; leave empty for automatic text)','take.'+k,(v.doc.take||{})[k],autoTake(k,v),220);
     h+=area('Speaker notes (not shown on screen)','notes.'+k,(v.doc.notes||{})[k],'Write the points you will cover on this slide',1500);
     $('mp-text').innerHTML=h;
   }
