@@ -6423,6 +6423,13 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
                 <option value="Other / Manual">Other / Manual</option>
               </select>
             </div>
+            <div class="field"><label for="sp-oil-f-status">Status</label>
+              <select id="sp-oil-f-status" class="sp-oil-status-sel" data-st="Periodical">
+                <option value="Periodical">Periodical</option>
+                <option value="Daily Maintenance">Daily Maintenance</option>
+                <option value="Breakdown">Breakdown</option>
+              </select>
+            </div>
             <div class="field"><label for="sp-oil-f-hm">HM Eksekusi</label><input type="number" id="sp-oil-f-hm" min="0" step="0.1" placeholder="Hour meter"></div>
             <div class="field"><label for="sp-oil-f-pic">PIC</label><input type="text" id="sp-oil-f-pic" placeholder="SEN / Team UT" value="SEN"></div>
             <div class="sp-oil-qty-grid" id="sp-oil-qty-grid" aria-label="Qty liter per jenis oli">
@@ -6478,6 +6485,7 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
                     <th>Unit Code</th>
                     <th>Type Unit</th>
                     <th>Type Service</th>
+                    <th>Status</th>
                     <th>HM Eksekusi</th>
                     <th>PIC</th>
                     <th>15W-40<span class="pn">Engine</span></th>
@@ -33011,6 +33019,7 @@ function spOilFillFromPlan(planId){
   set('sp-oil-f-date', date); set('sp-oil-f-unit', unit);
   set('sp-oil-f-typeunit', r.typeUnit||spOilUnitTypeMap(unit));
   set('sp-oil-f-service', serviceType);
+  set('sp-oil-f-status', 'Periodical'); spOilStatusTint();
   const svcEl=document.getElementById('sp-oil-f-service');
   if(svcEl && serviceType && ![...svcEl.options].some(o=>o.value===serviceType)){
     const opt=document.createElement('option'); opt.value=serviceType; opt.textContent=serviceType; svcEl.appendChild(opt); svcEl.value=serviceType;
@@ -33023,10 +33032,13 @@ function spOilFillFromPlan(planId){
   const hint=document.getElementById('sp-oil-auto-hint');
   if(hint) hint.textContent = filled ? ('Terisi: '+unit+' · '+serviceType+' · ['+filled+']') : 'Plan terisi; qty catalog kosong — isi manual.';
 }
+function spOilStatusTint(){ const el=document.getElementById('sp-oil-f-status'); if(el) el.dataset.st=el.value; }
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='sp-oil-f-status') spOilStatusTint(); });
 function spOilResetForm(){
   spOilEditingId=null; try{ spOilSetEditUI(false); }catch(_e){}
   const d=document.getElementById('sp-oil-f-date'); if(d) d.value=spOilToday();
   ['sp-oil-f-qty','sp-oil-f-ref','sp-oil-f-hm','sp-oil-f-pr','sp-oil-f-note','sp-oil-f-service','sp-oil-f-plan-id'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  const stEl=document.getElementById('sp-oil-f-status'); if(stEl){ stEl.value='Periodical'; spOilStatusTint(); }
   const unitEl=document.getElementById('sp-oil-f-unit'); if(unitEl) unitEl.value='';
   const tu=document.getElementById('sp-oil-f-typeunit'); if(tu) tu.value='';
   const pic=document.getElementById('sp-oil-f-pic'); if(pic) pic.value='SEN';
@@ -33040,6 +33052,7 @@ async function spOilSaveTxn(){
   const unit=(document.getElementById('sp-oil-f-unit')?.value||'').trim();
   const typeUnit=(document.getElementById('sp-oil-f-typeunit')?.value||'').trim()||spOilUnitTypeMap(unit);
   const serviceType=(document.getElementById('sp-oil-f-service')?.value||'').trim();
+  const status=(document.getElementById('sp-oil-f-status')?.value||'').trim();
   const ref=(document.getElementById('sp-oil-f-ref')?.value||'').trim();
   const hmRaw=String(document.getElementById('sp-oil-f-hm')?.value||'').replace(',','.').trim();
   const hm=(hmRaw!=='' && !isNaN(parseFloat(hmRaw))) ? parseFloat(hmRaw) : '';
@@ -33080,7 +33093,7 @@ async function spOilSaveTxn(){
     spOilTxns.push({
       id:'txn-'+ts+'-'+i+'-'+Math.random().toString(36).slice(2,6),
       date, dir:dir==='out'?'out':'in', oilId: meta.id, oil: meta.name, part: meta.part,
-      qty:q.qty, unit, typeUnit, serviceType, pic, ref, hm, pr, unitRef, note, planId, groupKey,
+      qty:q.qty, unit, typeUnit, serviceType, status, pic, ref, hm, pr, unitRef, note, planId, groupKey,
       createdAt:new Date().toISOString(), createdBy:by
     });
   });
@@ -33118,6 +33131,7 @@ function spOilStartEdit(id){
   set('sp-oil-f-unit', lg.unit||base.unit||'');
   set('sp-oil-f-typeunit', base.typeUnit||spOilUnitTypeMap(lg.unit||base.unit));
   set('sp-oil-f-service', base.serviceType||'');
+  set('sp-oil-f-status', base.status||'Periodical'); spOilStatusTint();
   set('sp-oil-f-hm', (base.hm===0||base.hm)?base.hm:'');
   set('sp-oil-f-pic', base.pic||'SEN');
   set('sp-oil-f-ref', lg.ref||base.ref||'');
@@ -33154,7 +33168,7 @@ function spOilBuildRekapRows(){
     if(!map.has(gk)){
       map.set(gk, {
         id: t.id, groupKey: gk, date: t.date||'', unit, typeUnit: t.typeUnit||spOilUnitTypeMap(unit),
-        serviceType: t.serviceType||'', hm: (t.hm===0||t.hm)?t.hm:'', pic: t.pic||'', note: t.note||'',
+        serviceType: t.serviceType||'', status: t.status||'', hm: (t.hm===0||t.hm)?t.hm:'', pic: t.pic||'', note: t.note||'',
         dir: t.dir||'out', planId: t.planId||'',
         oils: {'engine-15w40':0,'trans-to10':0,'trans-to30':0,'hyd-ho46':0,'axel-syz':0},
         ids: []
@@ -33164,6 +33178,7 @@ function spOilBuildRekapRows(){
     row.ids.push(t.id);
     const oid=t.oilId || (SP_OIL_CATALOG.find(o=>o.name===t.oil)||{}).id;
     if(oid && row.oils[oid]!==undefined) row.oils[oid]+=(Number(t.qty)||0);
+    if(!row.status && t.status) row.status=t.status;
     if(!row.pic && t.pic) row.pic=t.pic;
     if(!row.note && t.note) row.note=t.note;
     if(!row.typeUnit && t.typeUnit) row.typeUnit=t.typeUnit;
@@ -33204,7 +33219,7 @@ function spOilRenderRekapTable(){
   const totals={}; oilIds.forEach(o=>totals[o]=0); let grand=0;
 
   if(!rows.length){
-    tbody.innerHTML='<tr><td colspan="15" style="text-align:center;color:#7a8490;padding:18px">Belum ada data rekap oli. Ambil dari Plan Schedule atau isi form di atas.</td></tr>';
+    tbody.innerHTML='<tr><td colspan="16" style="text-align:center;color:#7a8490;padding:18px">Belum ada data rekap oli. Ambil dari Plan Schedule atau isi form di atas.</td></tr>';
     if(tfoot) tfoot.innerHTML='';
     return;
   }
@@ -33218,12 +33233,13 @@ function spOilRenderRekapTable(){
     }).join('');
     grand+=rowTotal;
     const acts=canEdit?`<td class="sp-oil-row-acts"><button type="button" class="btn small secondary" data-oil-edit="${spOilEsc(r.id)}" title="Edit">✏️</button><button type="button" class="btn small secondary" data-oil-del-group="${spOilEsc(r.id)}" title="Hapus">🗑</button></td>`:'<td></td>';
-    return `<tr data-id="${spOilEsc(r.id)}">
+    return `<tr data-id="${spOilEsc(r.id)}"${r.dir==='in'?' class="oil-in"':''}>
       <td class="col-month">${spOilEsc(spOilMonthLabel(mk)||'—')}</td>
       <td>${spOilEsc(r.date||'—')}</td>
       <td class="col-unit">${spOilEsc(r.unit||'—')}</td>
       <td style="font-size:11px;color:#aeb7c2">${spOilEsc(r.typeUnit||'—')}</td>
       <td style="font-size:11px">${spOilEsc(r.serviceType||'—')}</td>
+      <td>${r.status?`<span class="sp-st-badge" data-st="${spOilEsc(r.status)}">${spOilEsc(r.status)}</span>`:'—'}</td>
       <td>${(r.hm===0||r.hm!=='')&&r.hm!==''&&r.hm!==undefined?spOilNum(r.hm):'—'}</td>
       <td style="font-size:11px;color:#9aa3ad">${spOilEsc(r.pic||'—')}</td>
       ${cells}
@@ -33234,7 +33250,7 @@ function spOilRenderRekapTable(){
   }).join('');
   if(tfoot){
     const tcells=oilIds.map(oid=>'<td class="qty-out">'+spOilNum(totals[oid])+'</td>').join('');
-    tfoot.innerHTML=`<tr><td colspan="7" style="text-align:right;color:#c5d4a8">TOTAL</td>${tcells}<td class="qty-out">${spOilNum(grand)}</td><td colspan="2"></td></tr>`;
+    tfoot.innerHTML=`<tr><td colspan="8" style="text-align:right;color:#c5d4a8">TOTAL</td>${tcells}<td class="qty-out">${spOilNum(grand)}</td><td colspan="2"></td></tr>`;
   }
 }
 
@@ -33572,8 +33588,8 @@ function spExportOilRekapXlsx(){
     const rows=spOilBuildRekapRows().filter(r=>(!fMonth||spOilMonthKey(r.date)===fMonth)&&(!fUnit||r.unit===fUnit));
     if(!rows.length){ alert('Tidak ada data rekap oli untuk diexport.'); return; }
     const oilIds=['engine-15w40','trans-to10','trans-to30','hyd-ho46','axel-syz'];
-    const head=['No','Bulan','Tgl Eksekusi','Unit Code','Type Unit','Type Service','HM Eksekusi','PIC','Arah','15W-40','TO-10','TO-30','HO46','AXO80','Total L','Catatan'];
-    const FIRST_OIL=9, TOTAL_COL=14, HEAD_ROW=3;
+    const head=['No','Bulan','Tgl Eksekusi','Unit Code','Type Unit','Type Service','Status','HM Eksekusi','PIC','Arah','15W-40','TO-10','TO-30','HO46','AXO80','Total L','Catatan'];
+    const FIRST_OIL=10, TOTAL_COL=15, HEAD_ROW=3;
     const aoa=[
       ['Rekap Pemakaian Oli per Service'],
       ['Bulan: '+(fMonth?spOilMonthLabel(fMonth):'Semua Bulan')+' | Unit: '+(fUnit||'Semua Unit')],
@@ -33583,10 +33599,12 @@ function spExportOilRekapXlsx(){
     rows.forEach((r,i)=>{
       const q=oilIds.map(o=>Number(r.oils[o])||0);
       const hm=(r.hm===''||r.hm==null)?'':Number(r.hm);
-      aoa.push([i+1, spOilMonthLabel(spOilMonthKey(r.date)), r.date||'', r.unit||'', r.typeUnit||'', r.serviceType||'', hm, r.pic||'',
+      aoa.push([i+1, spOilMonthLabel(spOilMonthKey(r.date)), r.date||'', r.unit||'', r.typeUnit||'', r.serviceType||'', r.status||'', hm, r.pic||'',
         r.dir==='in'?'Masuk':'Keluar', ...q, q.reduce((s,v)=>s+v,0), r.note||'']);
     });
     const ws=XLSX.utils.aoa_to_sheet(aoa);
+    /* tandai sel baris oli Masuk; diwarnai hijau setelah styling umum (lihat xlSaveStyled) */
+    rows.forEach((r,i)=>{ if(r.dir!=='in') return; for(let c=0;c<head.length;c++){ const a=XLSX.utils.encode_cell({r:HEAD_ROW+1+i,c}); if(ws[a]) ws[a].oilIn=true; } });
     const first=HEAD_ROW+1, last=HEAD_ROW+rows.length;
     const ref=(c,r)=>XLSX.utils.encode_cell({r,c});
     const range=c=>ref(c,first)+':'+ref(c,last);
@@ -33598,12 +33616,12 @@ function spExportOilRekapXlsx(){
       XLSX.utils.sheet_add_aoa(ws, [['TOTAL '+dir.toUpperCase()]], {origin:{r,c:0}});
       for(let c=FIRST_OIL;c<=TOTAL_COL;c++){
         let v=0;
-        for(let k=first;k<=last;k++) if(aoa[k][8]===dir) v+=aoa[k][c];
-        ws[ref(c,r)]={t:'n', v, f:'SUMIF('+range(8)+',"'+dir+'",'+range(c)+')'};
+        for(let k=first;k<=last;k++) if(aoa[k][9]===dir) v+=aoa[k][c];
+        ws[ref(c,r)]={t:'n', v, f:'SUMIF('+range(9)+',"'+dir+'",'+range(c)+')'};
       }
     });
     ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:last+2, c:head.length-1}});
-    ws['!cols']=[6,16,14,12,20,16,13,14,9,10,10,10,10,10,11,36].map(wch=>({wch}));
+    ws['!cols']=[6,16,14,12,20,16,18,13,14,9,10,10,10,10,10,11,36].map(wch=>({wch}));
     const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Rekap Oil');
     const tag=[fMonth,fUnit].filter(Boolean).join('_').replace(/[^\w-]+/g,'-')||'Semua';
@@ -34685,6 +34703,7 @@ async function xlSaveStyled(wb, fname){
       const ws = wb.Sheets[n]; if(!ws || !ws['!ref']) return;
       const h = xlAddUserLine(XS, ws, n);
       xlStyleSheetGeneric(XS, ws, i, h);
+      Object.keys(ws).forEach(function(k){ const c=ws[k]; if(k.charAt(0)!=='!' && c && c.oilIn && c.s){ c.s.fill={ patternType:'solid', fgColor:{rgb:'C6EFCE'} }; } });
     });
     xlLockWorkbook(wb);
     let JZ = null; try{ JZ = await spLoadJsZip(); }catch(e){ JZ = null; }
@@ -39248,21 +39267,22 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
 #sp-oil-rekap-table tbody td,#sp-oil-rekap-table tfoot td{font-size:11px!important}
 #sp-oil-rekap-table td.col-month{font-size:11.5px!important;text-align:center}
 #sp-oil-rekap-table .sp-oil-row-acts .btn{height:24px;padding:0 5px;margin:1px}
-#sp-oil-rekap-table thead th:nth-child(1){width:8.2%}
-#sp-oil-rekap-table thead th:nth-child(2){width:8.4%}
-#sp-oil-rekap-table thead th:nth-child(3){width:7.4%}
-#sp-oil-rekap-table thead th:nth-child(4){width:8.6%}
-#sp-oil-rekap-table thead th:nth-child(5){width:8.2%}
-#sp-oil-rekap-table thead th:nth-child(6){width:5.8%}
-#sp-oil-rekap-table thead th:nth-child(7){width:4.6%}
-#sp-oil-rekap-table thead th:nth-child(8){width:5.8%}
-#sp-oil-rekap-table thead th:nth-child(9){width:5.4%}
-#sp-oil-rekap-table thead th:nth-child(10){width:5.4%}
-#sp-oil-rekap-table thead th:nth-child(11){width:5.4%}
-#sp-oil-rekap-table thead th:nth-child(12){width:5.8%}
-#sp-oil-rekap-table thead th:nth-child(13){width:5.6%}
-#sp-oil-rekap-table thead th:nth-child(14){width:7.7%}
-#sp-oil-rekap-table thead th:nth-child(15){width:8%}
+#sp-oil-rekap-table thead th:nth-child(1){width:7%}
+#sp-oil-rekap-table thead th:nth-child(2){width:7.2%}
+#sp-oil-rekap-table thead th:nth-child(3){width:7%}
+#sp-oil-rekap-table thead th:nth-child(4){width:7.8%}
+#sp-oil-rekap-table thead th:nth-child(5){width:7.2%}
+#sp-oil-rekap-table thead th:nth-child(6){width:8.4%}
+#sp-oil-rekap-table thead th:nth-child(7){width:5.4%}
+#sp-oil-rekap-table thead th:nth-child(8){width:4.2%}
+#sp-oil-rekap-table thead th:nth-child(9){width:5%}
+#sp-oil-rekap-table thead th:nth-child(10){width:4.6%}
+#sp-oil-rekap-table thead th:nth-child(11){width:4.6%}
+#sp-oil-rekap-table thead th:nth-child(12){width:4.6%}
+#sp-oil-rekap-table thead th:nth-child(13){width:4.8%}
+#sp-oil-rekap-table thead th:nth-child(14){width:5%}
+#sp-oil-rekap-table thead th:nth-child(15){width:7.8%}
+#sp-oil-rekap-table thead th:nth-child(16){width:6.4%}
 /* layar sempit (HP / tablet tegak): tiap baris jadi kartu */
 @container (max-width:940px){
 #sp-oil-rekap-table,#sp-oil-rekap-table tbody,#sp-oil-rekap-table tfoot{display:block}
@@ -39276,16 +39296,17 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
 #sp-oil-rekap-table tbody td:nth-child(3):not([colspan])::before{content:"Unit"}
 #sp-oil-rekap-table tbody td:nth-child(4):not([colspan])::before{content:"Type Unit"}
 #sp-oil-rekap-table tbody td:nth-child(5):not([colspan])::before{content:"Service"}
-#sp-oil-rekap-table tbody td:nth-child(6):not([colspan])::before{content:"HM"}
-#sp-oil-rekap-table tbody td:nth-child(7):not([colspan])::before{content:"PIC"}
-#sp-oil-rekap-table tbody td:nth-child(8):not([colspan])::before{content:"15W-40"}
-#sp-oil-rekap-table tbody td:nth-child(9):not([colspan])::before{content:"TO-10"}
-#sp-oil-rekap-table tbody td:nth-child(10):not([colspan])::before{content:"TO-30"}
-#sp-oil-rekap-table tbody td:nth-child(11):not([colspan])::before{content:"HO46"}
-#sp-oil-rekap-table tbody td:nth-child(12):not([colspan])::before{content:"AXO80"}
-#sp-oil-rekap-table tbody td:nth-child(13):not([colspan])::before{content:"Total L"}
-#sp-oil-rekap-table tbody td:nth-child(14):not([colspan])::before{content:"Catatan"}
-#sp-oil-rekap-table tbody td:nth-child(15):not([colspan])::before{content:"Action"}
+#sp-oil-rekap-table tbody td:nth-child(6):not([colspan])::before{content:"Status"}
+#sp-oil-rekap-table tbody td:nth-child(7):not([colspan])::before{content:"HM"}
+#sp-oil-rekap-table tbody td:nth-child(8):not([colspan])::before{content:"PIC"}
+#sp-oil-rekap-table tbody td:nth-child(9):not([colspan])::before{content:"15W-40"}
+#sp-oil-rekap-table tbody td:nth-child(10):not([colspan])::before{content:"TO-10"}
+#sp-oil-rekap-table tbody td:nth-child(11):not([colspan])::before{content:"TO-30"}
+#sp-oil-rekap-table tbody td:nth-child(12):not([colspan])::before{content:"HO46"}
+#sp-oil-rekap-table tbody td:nth-child(13):not([colspan])::before{content:"AXO80"}
+#sp-oil-rekap-table tbody td:nth-child(14):not([colspan])::before{content:"Total L"}
+#sp-oil-rekap-table tbody td:nth-child(15):not([colspan])::before{content:"Catatan"}
+#sp-oil-rekap-table tbody td:nth-child(16):not([colspan])::before{content:"Action"}
 #sp-oil-rekap-table tfoot td:nth-child(2)::before{content:"15W-40";display:block;font-size:8.5px;color:#7a8490}
 #sp-oil-rekap-table tfoot td:nth-child(3)::before{content:"TO-10";display:block;font-size:8.5px;color:#7a8490}
 #sp-oil-rekap-table tfoot td:nth-child(4)::before{content:"TO-30";display:block;font-size:8.5px;color:#7a8490}
@@ -39294,6 +39315,33 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
 #sp-oil-rekap-table tfoot td:nth-child(7)::before{content:"Total L";display:block;font-size:8.5px;color:#7a8490}
 #sp-oil-rekap-table tfoot td:nth-child(8){display:none}
 }
+</style>
+<style>
+/* baris oli Masuk = hijau */
+#sp-oil-rekap-table tbody tr.oil-in td,#sp-oil-rekap-table tbody tr.oil-in:nth-child(even) td{background:#17402a!important}
+#sp-oil-rekap-table tbody tr.oil-in:hover td{background:#1f5537!important}
+#sp-oil-rekap-table tbody tr.oil-in td.col-unit,#sp-oil-rekap-table tbody tr.oil-in td.col-month{color:#d8f5e2}
+</style>
+<style>
+/* Input qty oli: teks label diperbesar, kolom input diperkecil */
+.sp-oil-qty-grid .oq-item label{font-size:14px!important;letter-spacing:.3px}
+.sp-oil-qty-grid .oq-item label .pn{font-size:12.5px!important}
+.sp-oil-qty-grid .oq-item input{height:30px!important;font-size:15px!important;width:100%;max-width:140px}
+.sp-oil-qty-grid .oq-item{align-items:flex-start}
+.sp-oil-qty-grid .oq-item label{justify-content:flex-start!important;gap:8px!important}
+</style>
+<style>
+/* Status service: dropdown & badge */
+.sp-oil-form{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+@media(max-width:1100px){.sp-oil-form{grid-template-columns:repeat(3,1fr)!important}}
+@media(max-width:700px){.sp-oil-form{grid-template-columns:1fr 1fr!important}}
+.sp-oil-status-sel{font-weight:700;border-left-width:4px!important}
+.sp-oil-status-sel[data-st="Periodical"]{border-left-color:#FFC72C!important}
+.sp-oil-status-sel[data-st="Daily Maintenance"]{border-left-color:#4A90D9!important}
+.sp-oil-status-sel[data-st="Breakdown"]{border-left-color:#E5484D!important}
+.sp-st-badge{display:inline-block;padding:2px 6px;border-radius:999px;font:700 9.5px 'JetBrains Mono',monospace;line-height:1.3;background:rgba(255,199,44,.16);color:#FFC72C}
+.sp-st-badge[data-st="Daily Maintenance"]{background:rgba(74,144,217,.2);color:#8ec0f5}
+.sp-st-badge[data-st="Breakdown"]{background:rgba(229,72,77,.2);color:#ff9a9d}
 </style>
 </body>
 </html>
