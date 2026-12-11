@@ -6305,7 +6305,7 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
       <section class="view" id="view-sparepart">
 
         <div class="sp-kpi-grid" id="sp-kpi-grid">
-          <div class="sp-kpi"><div class="sp-kpi-label">Total Budget</div><div class="sp-kpi-val" id="sp-kpi-total">—</div><div class="sp-kpi-sub" id="sp-kpi-total-sub">With PPN · Semua Periode</div></div>
+          <div class="sp-kpi"><div class="sp-kpi-label">Total Budget</div><div class="sp-kpi-val" id="sp-kpi-total">—</div></div>
           <div class="sp-kpi"><div class="sp-kpi-label">Service Events</div><div class="sp-kpi-val" id="sp-kpi-events">—</div><div class="sp-kpi-sub" id="sp-kpi-events-sub">Plan Schedule</div></div>
           <div class="sp-kpi"><div class="sp-kpi-label">Models Covered</div><div class="sp-kpi-val" id="sp-kpi-models">3</div><div class="sp-kpi-sub">WA500 · Dozer · Exca</div></div>
           <div class="sp-kpi"><div class="sp-kpi-label">Oil Catalog</div><div class="sp-kpi-val" id="sp-kpi-oil">5</div><div class="sp-kpi-sub">Drum / Liter</div></div>
@@ -6545,10 +6545,26 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
             <div class="panel-head">
               <h2>Budget Plan Schedule Service <span class="tag">AUTO SYNC</span></h2>
               <div class="toolbar">
-                <div class="sp-ms" id="sp-budget-month-filter" data-sp-ms="month"><button type="button" class="sp-ms-btn" aria-haspopup="true">All Months</button><div class="sp-ms-panel"></div></div>
                 <div class="sp-ms" id="sp-budget-unit-filter" data-sp-ms="unit"><button type="button" class="sp-ms-btn" aria-haspopup="true">All Units</button><div class="sp-ms-panel"></div></div>
                 <button type="button" class="btn small" id="sp-budget-export-xlsx" title="Download Excel (filter periode & unit) — detail sparepart per interval service + logo grup unit">⬇ Excel + Detail Part</button>
                 <button type="button" class="btn small secondary" id="sp-budget-export-csv" title="Download CSV sesuai filter periode">⬇ CSV</button>
+              </div>
+            </div>
+            <div class="panel period-panel" id="sp-budget-period-panel" style="margin-bottom:14px; padding:14px 16px;">
+              <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <span class="period-range-label">Filter Periode</span>
+                <div class="field period-input-group" style="margin-bottom:0; min-width:140px;">
+                  <span class="period-input-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+                  <select id="sp-budget-period-year" data-sp-period="budget" title="Filter Tahun" style="min-width:100px;"><option value="">Semua Tahun</option></select>
+                  <span class="period-input-caret">▾</span>
+                </div>
+                <div class="field period-input-group" style="margin-bottom:0; min-width:150px;">
+                  <span class="period-input-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg></span>
+                  <select id="sp-budget-period-month" data-sp-period="budget" title="Filter Bulan" style="min-width:120px;"><option value="">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select>
+                  <span class="period-input-caret">▾</span>
+                </div>
+                <button type="button" class="btn secondary small" id="sp-budget-period-reset-btn" data-sp-period-reset="budget" title="Tampilkan semua periode">✕ Reset</button>
+                <button type="button" class="btn small secondary" id="sp-budget-period-this-month-btn" data-sp-period-now="budget" title="Filter ke bulan berjalan">Bulan Ini</button>
               </div>
             </div>
             <div class="table-wrap">
@@ -6569,10 +6585,26 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
             <div class="panel-head">
               <h2>Rekap Budget Sparepart per Bulan <span class="tag">AUTO SYNC</span></h2>
               <div class="toolbar">
-                <div class="sp-ms" id="sp-monthly-month-filter" data-sp-ms="month" data-sp-scope="monthly"><button type="button" class="sp-ms-btn" aria-haspopup="true">All Months</button><div class="sp-ms-panel"></div></div>
                 <div class="sp-ms" id="sp-monthly-unit-filter" data-sp-ms="unit" data-sp-scope="monthly"><button type="button" class="sp-ms-btn" aria-haspopup="true">All Units</button><div class="sp-ms-panel"></div></div>
                 <button type="button" class="btn small" id="sp-monthly-export-xlsx" title="Download rekap bulanan + rincian sparepart sesuai filter (Excel)">⬇ Excel</button>
                 <button type="button" class="btn small secondary" id="sp-monthly-export-csv" title="Download rekap bulanan + rincian sparepart sesuai filter (CSV)">⬇ CSV</button>
+              </div>
+            </div>
+            <div class="panel period-panel" id="sp-monthly-period-panel" style="margin-bottom:14px; padding:14px 16px;">
+              <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <span class="period-range-label">Filter Periode</span>
+                <div class="field period-input-group" style="margin-bottom:0; min-width:140px;">
+                  <span class="period-input-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+                  <select id="sp-monthly-period-year" data-sp-period="monthly" title="Filter Tahun" style="min-width:100px;"><option value="">Semua Tahun</option></select>
+                  <span class="period-input-caret">▾</span>
+                </div>
+                <div class="field period-input-group" style="margin-bottom:0; min-width:150px;">
+                  <span class="period-input-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg></span>
+                  <select id="sp-monthly-period-month" data-sp-period="monthly" title="Filter Bulan" style="min-width:120px;"><option value="">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select>
+                  <span class="period-input-caret">▾</span>
+                </div>
+                <button type="button" class="btn secondary small" id="sp-monthly-period-reset-btn" data-sp-period-reset="monthly" title="Tampilkan semua periode">✕ Reset</button>
+                <button type="button" class="btn small secondary" id="sp-monthly-period-this-month-btn" data-sp-period-now="monthly" title="Filter ke bulan berjalan">Bulan Ini</button>
               </div>
             </div>
             <div class="table-wrap">
@@ -16712,14 +16744,27 @@ function mergeDailyWhFromTelemetry(){
  * WH aktual pada tanggal tertentu (null jika tidak ada data hari itu).
  * Prioritas: actualWorkingHours → workingHours.
  */
+/* Indeks unit|tanggal supaya tidak menyisir seluruh data untuk setiap hari proyeksi (penyebab halaman macet). */
+let _whDayIdx = null;
+function getWhDayIndex(){
+  const src = dailyWhRecords || [];
+  if(!_whDayIdx || _whDayIdx.src!==src || _whDayIdx.n!==src.length){
+    const map = new Map();
+    src.forEach(r=>{
+      const k = String(r.unitCode||'').trim().toUpperCase()+'|'+String(r.tanggal||'').slice(0,10);
+      let a = map.get(k); if(!a){ a=[]; map.set(k,a); } a.push(r);
+    });
+    _whDayIdx = { src, n:src.length, map };
+    setTimeout(()=>{ _whDayIdx=null; },0);
+  }
+  return _whDayIdx.map;
+}
 function getWhOnDate(unitCode, dateStr){
   const code = String(unitCode||'').trim().toUpperCase();
   const d = String(dateStr||'').slice(0,10);
   if(!code || !d) return null;
-  const hits = (dailyWhRecords||[]).filter(r=>
-    String(r.unitCode||'').trim().toUpperCase()===code && String(r.tanggal||'').slice(0,10)===d
-  );
-  if(!hits.length) return null;
+  const hits = getWhDayIndex().get(code+'|'+d);
+  if(!hits) return null;
   // Ambil nilai actual terbaik
   let best = null;
   hits.forEach(r=>{
@@ -17922,7 +17967,7 @@ function updatePlanDailyWhStatusUI(){
   const asOfDate = getPlanPeriodAsOfDate() || today;
 
   const rows = openPlans.map(enrichPlanRow).filter(x=>{
-    const pd = String(x.r.planDate || x.planDateAuto || '').slice(0,10);
+    const pd = String(x.planDateAuto || x.r.planDate || '').slice(0,10);
     if(filterYear || filterMonth){
       if(!pd || pd.length < 7) return false;
       const y = pd.slice(0,4);
@@ -33575,7 +33620,7 @@ function spExportOilXlsx(){
       monthly.push(row);
     });
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(monthly.length?monthly:[{Info:'Kosong'}]), 'Rekap Bulanan');
-    xlSaveStyled(wb, 'SEN-Oil-Stock-Per-Part.xlsx');
+    xlSaveStyled(wb, 'SEN-Oil-Stock-Per-Part.xlsx', { editable:true });
   }catch(e){ console.error(e); alert('Gagal export Excel.'); }
 }
 
@@ -33625,7 +33670,7 @@ function spExportOilRekapXlsx(){
     const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Rekap Oil');
     const tag=[fMonth,fUnit].filter(Boolean).join('_').replace(/[^\w-]+/g,'-')||'Semua';
-    xlSaveStyled(wb, 'Rekap-Oli_'+tag+'.xlsx');
+    xlSaveStyled(wb, 'Rekap-Oli_'+tag+'.xlsx', { editable:true });
   }catch(e){ console.error(e); alert('Gagal export Excel.'); }
 }
 
@@ -33657,7 +33702,7 @@ function spExportOilMonthlyXlsx(){
     const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{Info:'Belum ada data'}]);
     const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Pemakaian per Bulan');
-    xlSaveStyled(wb, 'SEN-Oil-Rekap-Bulanan.xlsx');
+    xlSaveStyled(wb, 'SEN-Oil-Rekap-Bulanan.xlsx', { editable:true });
   }catch(e){ console.error(e); alert('Gagal export rekap bulanan.'); }
 }
 
@@ -33761,20 +33806,7 @@ function renderSpBudget(){
   if(!tbody) return;
   const live = spGetLiveBudget();
   try{ renderSpPcBudgetSummary(live); }catch(e){ console.error('renderSpPcBudgetSummary', e); }
-  // Isi filter bulan dinamis dari data Plan Service (multi-select)
-  {
-    const months = [];
-    const seen = new Set();
-    (live.budgetPlan||[]).forEach(r=>{
-      const label = r.monthKey ? ((r.month||'') + (r.year?(' '+r.year):'')) : (r.month||'');
-      const val = r.monthKey || r.month || '';
-      if(val && !seen.has(val)){ seen.add(val); months.push({val, label: label.trim()||val}); }
-    });
-    months.sort((a,b)=>String(a.val).localeCompare(String(b.val)));
-    // buang pilihan bulan yang sudah tidak ada
-    Array.from(spBudgetSel.month).forEach(v=>{ if(!seen.has(v) && !months.some(m=>m.label===v)) spBudgetSel.month.delete(v); });
-    spMsSetOptions('month', months);
-  }
+  spPeriodFillYears('budget', live);
   let list = spBudgetApplyFilter((live.budgetPlan||[]).slice());
   const total = list.reduce((s,r)=>s+(Number(r.cost)||0),0);
   const totEl = document.getElementById('sp-budget-filtered-total');
@@ -33878,9 +33910,7 @@ function spMonthOptionsFrom(live){
 /** Data rekap bulanan sesuai filter Periode & Unit tab Rekap Bulanan. */
 function spMonthlyFiltered(){
   const live = spGetLiveBudget();
-  const { months, seen } = spMonthOptionsFrom(live);
-  Array.from(spMonthlySel.month).forEach(v=>{ if(!seen.has(v) && !months.some(m=>m.label===v)) spMonthlySel.month.delete(v); });
-  spMsSetOptions('month', months, 'monthly');
+  spPeriodFillYears('monthly', live);
   const events = spBudgetApplyFilter((live.budgetPlan||[]).slice(), spMonthlySel);
   const units = spMonthlySel.unit.size ? SP_FILTER_UNITS.filter(u=>spMonthlySel.unit.has(u)) : SP_BUDGET_UNITS.slice();
   const map = new Map();
@@ -33898,16 +33928,15 @@ function spMonthlyFiltered(){
   (live.monthlyBudget||[]).forEach(mb=>{
     const k = mb.monthKey;
     if(!k || map.has(k)) return;
-    if(spMonthlySel.month.size && !spMonthlySel.month.has(k)) return;
+    if(!spPeriodMatch(k, spMonthlySel)) return;
     map.set(k,{ key:k, label:((mb.month||'')+(mb.year?(' '+mb.year):'')).trim(), events:[], total:0, byUnit:{} });
   });
   const rows = Array.from(map.values()).sort((a,b)=>String(a.key).localeCompare(String(b.key)));
   return { rows, units, events, grand: rows.reduce((s,r)=>s+r.total,0) };
 }
 function spMonthlyScopeText(){
-  const mf = Array.from(spMonthlySel.month).map(v=>spMsLabelOf('month',v));
   const uf = Array.from(spMonthlySel.unit);
-  return (mf.length?mf.join(', '):'Semua Periode') + ' · ' + (uf.length?uf.join(', '):'Semua Unit');
+  return spPeriodLabel(spMonthlySel) + ' · ' + (uf.length?uf.join(', '):'Semua Unit');
 }
 
 function renderSpMonthly(){
@@ -33955,8 +33984,8 @@ function renderSpMonthly(){
 }
 
 /* ---- Multi-select filter Periode & Unit (Budget Plan Schedule) ---- */
-const spBudgetSel = { month:new Set(), unit:new Set() };
-const spMonthlySel = { month:new Set(), unit:new Set() };
+const spBudgetSel = { year:'', mon:'', unit:new Set() };
+const spMonthlySel = { year:'', mon:'', unit:new Set() };
 const spMonthlyOpen = new Set();
 function spSelOf(scope){ return scope==='monthly' ? spMonthlySel : spBudgetSel; }
 const SP_FILTER_UNITS = ['SWA-101','SWA-102','SBD-103','SPC-104','DZ-04','DZ-09','WA-10','PC-11','PC-12','PC-17'];
@@ -33993,11 +34022,42 @@ function spMsSetOptions(kind, opts, scope){
   }
   spMsUpdateButton(kind, scope);
 }
+/** Filter Periode (Tahun + Bulan) — sama seperti Plan Service. key = 'YYYY-MM'. */
+function spPeriodActive(sel){ return !!(sel.year || sel.mon); }
+function spPeriodMatch(key, sel){
+  key = String(key||'');
+  return (!sel.year || key.slice(0,4)===sel.year) && (!sel.mon || key.slice(5,7)===sel.mon);
+}
+function spPeriodLabel(sel){
+  const BN = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  if(!spPeriodActive(sel)) return 'Semua Periode';
+  return ((sel.mon ? BN[Number(sel.mon)] : '') + ' ' + sel.year).trim();
+}
+function spPeriodKeys(live, sel){
+  if(!spPeriodActive(sel)) return [];
+  const keys = new Set();
+  (live.budgetPlan||[]).concat(live.monthlyBudget||[]).forEach(r=>{ if(r.monthKey && spPeriodMatch(r.monthKey, sel)) keys.add(r.monthKey); });
+  return Array.from(keys).sort();
+}
+function spPeriodFillYears(scope, live){
+  const el = document.getElementById('sp-'+scope+'-period-year');
+  if(!el) return;
+  const years = new Set();
+  const nowY = new Date().getFullYear();
+  for(let y = nowY-1; y <= nowY+3; y++) years.add(String(y));
+  (live.budgetPlan||[]).forEach(r=>{ const y = String(r.monthKey||'').slice(0,4); if(y.length===4) years.add(y); });
+  const sorted = Array.from(years).sort();
+  if(el.dataset.key !== sorted.join()){
+    el.dataset.key = sorted.join();
+    el.innerHTML = '<option value="">Semua Tahun</option>' + sorted.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+  }
+  el.value = spSelOf(scope).year;
+}
 function spBudgetApplyFilter(list, sel){
   sel = sel || spBudgetSel;
-  const ms = sel.month, us = sel.unit;
+  const us = sel.unit;
   return list.filter(r=>
-    (!ms.size || ms.has(r.monthKey||r.month) || ms.has(r.month)) &&
+    spPeriodMatch(r.monthKey, sel) &&
     (!us.size || us.has(r.unit))
   );
 }
@@ -34005,7 +34065,7 @@ function spBudgetApplyFilter(list, sel){
 /** Filter periode/unit hanya dari tab Budget Plan Schedule Service. */
 function spGetBudgetKpiFilter(){
   return {
-    mf: Array.from(spBudgetSel.month),
+    mf: spPeriodActive(spBudgetSel),
     uf: Array.from(spBudgetSel.unit)
   };
 }
@@ -34022,18 +34082,9 @@ function renderSparepartKPIs(){
   set('sp-kpi-events', events);
   set('sp-kpi-models', '3');
   set('sp-kpi-oil', (SPAREPART_DATA.oil||[]).length);
-  const sub = document.getElementById('sp-kpi-total-sub');
-  if(sub){
-    const parts = ['With PPN'];
-    if(mf.length){
-      parts.push(mf.map(v=>spMsLabelOf('month', v)).join(', '));
-    } else parts.push('Semua Periode');
-    if(uf.length) parts.push(uf.join(', '));
-    sub.textContent = parts.join(' · ');
-  }
   const evSub = document.getElementById('sp-kpi-events-sub');
   if(evSub){
-    evSub.textContent = (mf.length || uf.length) ? 'Filtered Plan Schedule' : 'Plan Schedule';
+    evSub.textContent = (mf || uf.length) ? 'Filtered Plan Schedule' : 'Plan Schedule';
   }
 }
 
@@ -34046,7 +34097,7 @@ function renderSparepart(){
 /** Ambil list budget terfilter sesuai select periode & unit di tab Budget Plan. */
 function spGetFilteredBudgetList(){
   const live = spGetLiveBudget();
-  const mf = Array.from(spBudgetSel.month);
+  const mf = spPeriodKeys(live, spBudgetSel);
   const uf = Array.from(spBudgetSel.unit);
   const list = spBudgetApplyFilter((live.budgetPlan||[]).slice());
   return { list, mf, uf, live };
@@ -34134,7 +34185,7 @@ function spBuildBudgetWorkbook(list, mf, uf, live){
   const grandPpn = Math.round(grandSub*SP_PPN_RATE*100)/100;
   const grandTotalCalc = Math.round((grandSub+grandPpn)*100)/100;
   const grandTotalTable = list.reduce((s,r)=>s+(Number(r.cost)||0),0);
-  const filterTxt = ' Periode: '+(mf.length?mf.join(', '):'Semua bulan')+' | Unit: '+(uf.length?uf.join(', '):'Semua unit');
+  const filterTxt = ' Unit: '+(uf.length?uf.join(', '):'Semua unit');
 
   const wb = XLSX.utils.book_new();
 
@@ -34618,6 +34669,61 @@ function xlLockWorkbook(wb){
     ws['!protect'] = { password: XL_LOCK_PASSWORD };
   });
 }
+/** Mode bisa diedit: hanya baris header yang dikunci. rowsOf(ws, nama) → indeks baris (0-based) yang dikunci. */
+function xlMarkHeaderLock(wb, rowsOf){
+  wb.SheetNames.forEach(function(n){
+    const ws = wb.Sheets[n]; if(!ws || !ws['!ref']) return;
+    delete ws['!protect'];
+    ws['!lockRows'] = rowsOf(ws, n);
+  });
+}
+/** styles.xml: gandakan tiap style menjadi versi tidak terkunci (indeks lama + jumlah). */
+async function xlAddUnlockedStyles(zip){
+  let st = await zip.file('xl/styles.xml').async('string');
+  let count = 0;
+  st = st.replace(/<cellXfs([^>]*)>([\s\S]*?)<\/cellXfs>/, function(m, attr, body){
+    const xfs = body.match(/<xf\b[^>]*?\/>|<xf\b[^>]*?>[\s\S]*?<\/xf>/g) || [];
+    count = xfs.length;
+    const open = xfs.map(function(x){
+      const tag = x.match(/^<xf\b[^>]*?(?=\/?>)/)[0].replace(/\s+applyProtection="[^"]*"/, '');
+      const inner = /\/>$/.test(x) && x.indexOf('</xf>')<0 ? '' : x.slice(x.indexOf('>')+1, x.lastIndexOf('</xf>')).replace(/<protection\b[^>]*\/>/, '');
+      return tag + ' applyProtection="1">' + inner + '<protection locked="0"/></xf>';
+    });
+    return '<cellXfs' + attr.replace(/count="\d+"/, 'count="'+(count*2)+'"') + '>' + body + open.join('') + '</cellXfs>';
+  });
+  zip.file('xl/styles.xml', st);
+  return count;
+}
+/** Buka kunci semua sel (termasuk sel kosong) kecuali baris header, lalu aktifkan proteksi sheet. */
+function xlUnlockSheetXml(xml, lockRows, count){
+  const locked = {}; lockRows.forEach(function(r){ locked[r+1] = true; });
+  xml = xml.replace(/<c r="([A-Z]+)(\d+)"( s="(\d+)")?/g, function(m, col, row, sa, s){
+    return '<c r="'+col+row+'" s="'+((Number(s)||0) + (locked[row]?0:count))+'"';
+  });
+  xml = xml.replace(/<row\b[^>]*>/g, function(tag){
+    const r = (tag.match(/\sr="(\d+)"/)||[])[1];
+    if(locked[r]) return tag;
+    return tag.replace(/\ss="(\d+)"/, function(m, s){ return ' s="'+(Number(s)+count)+'"'; });
+  });
+  // kolom: style default tidak terkunci supaya baris/sel baru juga bisa diisi
+  const MAXC = 16384, cols = [];
+  const gap = function(a,b){ if(a<=b) cols.push('<col min="'+a+'" max="'+b+'" width="9.140625" style="'+count+'"/>'); };
+  let next = 1;
+  const found = (xml.match(/<cols>[\s\S]*?<\/cols>/)||[''])[0].match(/<col\b[^>]*\/>/g) || [];
+  found.forEach(function(c){
+    const min = Number(c.match(/min="(\d+)"/)[1]), max = Number(c.match(/max="(\d+)"/)[1]);
+    gap(next, min-1);
+    cols.push(c.replace(/\sstyle="\d+"/, '').replace(/\/>$/, ' style="'+count+'"/>'));
+    next = max+1;
+  });
+  gap(next, MAXC);
+  const colsXml = '<cols>'+cols.join('')+'</cols>';
+  if(/<cols>[\s\S]*?<\/cols>/.test(xml)) xml = xml.replace(/<cols>[\s\S]*?<\/cols>/, colsXml);
+  else xml = xml.replace(/<sheetData/, colsXml+'<sheetData');
+  const prot = '<sheetProtection password="'+xlPwHash(XL_LOCK_PASSWORD)+'" sheet="1" objects="1" scenarios="1" formatCells="0" formatColumns="0" formatRows="0" insertRows="0" deleteRows="0" sort="0" autoFilter="0"/>';
+  xml = xml.replace(/<sheetProtection\b[^>]*\/>/, '');
+  return xml.replace(/<\/sheetData>|<sheetData\s*\/>/, function(m){ return m+prot; });
+}
 function xlPwHash(pw){
   let v = 0; const b = String(pw).split('').map(function(c){ return c.charCodeAt(0); });
   for(let i=b.length-1;i>=0;i--){ v = ((v>>14)&1)|((v<<1)&0x7fff); v ^= b[i]; }
@@ -34694,19 +34800,21 @@ function xlStyleSheetGeneric(XS, ws, idx, headOverride){
   const tabs = [N.navy, N.blue, N.teal, N.amber, N.green, N.gray];
   ws['!tabColor'] = { rgb: tabs[idx % tabs.length] };
 }
-async function xlSaveStyled(wb, fname){
+async function xlSaveStyled(wb, fname, opts){
   const fallback = function(){ try{ XLSX.writeFile(wb, fname); }catch(e2){ alert('Gagal mengunduh Excel: '+(e2&&e2.message||e2)); } };
   try{
     let XS = null; try{ XS = await spLoadXlsxStyle(); }catch(e){ XS = null; }
     if(!XS){ fallback(); return; }
+    const heads = {};
     wb.SheetNames.forEach(function(n,i){
       const ws = wb.Sheets[n]; if(!ws || !ws['!ref']) return;
-      const h = xlAddUserLine(XS, ws, n);
+      const h = heads[n] = xlAddUserLine(XS, ws, n);
       xlStyleSheetGeneric(XS, ws, i, h);
       Object.keys(ws).forEach(function(k){ const c=ws[k]; if(k.charAt(0)!=='!' && c && c.oilIn && c.s){ c.s.fill={ patternType:'solid', fgColor:{rgb:'C6EFCE'} }; } });
     });
-    xlLockWorkbook(wb);
     let JZ = null; try{ JZ = await spLoadJsZip(); }catch(e){ JZ = null; }
+    if(opts && opts.editable) xlMarkHeaderLock(wb, function(ws, n){ return Array.from({length:heads[n]+1}, function(_,r){ return r; }); });
+    else xlLockWorkbook(wb);
     if(JZ){
       const buf = XS.write(wb, { bookType:'xlsx', type:'array' });
       const blob = await spEmbedLogosAndFreeze(JZ, buf, wb, []);   // tanpa logo: hanya freeze pane
@@ -34742,7 +34850,8 @@ function spUnitsInGroups(allUnits, list){
   const out = allUnits.filter(function(u){ return gs.indexOf(spUnitGroup(u))>=0; });
   return out.length ? out : allUnits.slice();
 }
-function spLhRows(arr){ arr = arr||[]; arr[0] = { hpt:54 }; arr[1] = { hpt:5 }; return arr; }
+const SP_LH_H = 58; // tinggi baris kop (pt) = 77 px
+function spLhRows(arr){ arr = arr||[]; arr[0] = { hpt:SP_LH_H }; arr[1] = { hpt:5 }; return arr; }
 function spShiftFormula(f, n){ return String(f).replace(/([A-Z]{1,3})(\d+)/g, function(m,c,r){ return c+(Number(r)+n); }); }
 /** Geser seluruh isi sheet ke bawah n baris (rumus, merge, autofilter ikut digeser). */
 function spShiftSheet(XS, ws, n){
@@ -34765,27 +34874,63 @@ function spShiftSheet(XS, ws, n){
 /** Kop surat: 2 baris di atas tiap sheet — area putih untuk logo + judul laporan di kanan. */
 function spAddLetterhead(wb, XS, groups, filterTxt, titleBase){
   const N = SP_XL;
-  const logosW = 8 + groups.reduce(function(s,g){ return s + SP_LOGOS[g].w + 16; }, 0);
+  const rowPx = Math.round(SP_LH_H*4/3), GAP = 20, PAD = 14;
   wb.SheetNames.forEach(function(name){
     const ws = wb.Sheets[name];
     spShiftSheet(XS, ws, SP_LH);
     const rg = XS.utils.decode_range(ws['!ref']);
     const lastC = rg.e.c;
-    // kolom awal teks judul = kolom pertama setelah area logo
+    const colPx = [];
+    for(let c=0;c<=lastC;c++){ const w = ((ws['!cols']||[])[c]||{}).wch || 9; colPx.push(Math.round(w*7+5)); }
+    const tablePx = colPx.reduce(function(x,y){ return x+y; }, 0);
+    // logo mengisi tinggi header; diperkecil bila tabelnya sempit
+    const base = groups.map(function(g){
+      const L = SP_LOGOS[g];
+      const k = Math.min((rowPx-27)/L.h, 140/L.w);
+      return { g:g, w:L.w*k, h:L.h*k };
+    });
+    const baseW = base.reduce(function(x,l){ return x+l.w+GAP; }, PAD);
+    const fit = Math.min(1, (tablePx*0.38)/baseW);
+    let x = PAD;
+    ws['!logos'] = base.map(function(l){
+      const o = { g:l.g, x:Math.round(x), y:Math.round((rowPx-l.h*fit)/2), w:Math.round(l.w*fit), h:Math.round(l.h*fit) };
+      x += o.w + GAP;
+      return o;
+    });
+    // judul mulai di kolom pertama setelah logo, melebar sampai ujung tabel
     let px = 0, startC = 0;
-    for(let c=0;c<=lastC;c++){ const w = ((ws['!cols']||[])[c]||{}).wch || 9; px += Math.round(w*7+5); if(px >= logosW+12){ startC = c+1; break; } startC = c+1; }
-    if(startC > lastC-1) startC = Math.max(0, lastC-1);
+    for(let c=0;c<=lastC;c++){ px += colPx[c]; startC = c+1; if(px >= x) break; }
+    if(startC > lastC) startC = lastC;
+    // tabel sangat lebar: batasi supaya judul tetap terlihat di layar
+    let endC = startC, seen = colPx.slice(0,startC+1).reduce(function(p,q){ return p+q; }, 0);
+    while(endC < lastC && seen + colPx[endC+1] <= 1800){ endC++; seen += colPx[endC]; }
+    const title = (titleBase || 'PLAN BUDGETING SPAREPART SERVICE') + ' — ' + name.toUpperCase();
+    const grpTxt = groups.length ? ('Grup: ' + groups.map(function(g){ return SP_LOGOS[g].name; }).join(' & ')) : '';
+    const text = title + '\n' + grpTxt + (grpTxt?' | ':'') + filterTxt.trim() + '\n' + XL_USER_LINE;
+    const areaPx = colPx.slice(startC,endC+1).reduce(function(p,q){ return p+q; }, 0);
+    const longest = text.split('\n').reduce(function(m,l){ return Math.max(m,l.length); }, 0);
+    const sz = Math.max(10, Math.min(13, Math.floor(areaPx/(longest*0.78))));
     const white = spXlStyle({ fill:N.white, border:false, wrap:true });
     spXlRow(XS, ws, 0, 0, lastC, white);
     spXlRow(XS, ws, 1, 0, lastC, spXlStyle({ fill:N.navy, border:false }));
-    const title = (titleBase || 'PLAN BUDGETING SPAREPART SERVICE') + ' — ' + name.toUpperCase();
-    const grpTxt = groups.length ? ('Grup: ' + groups.map(function(g){ return SP_LOGOS[g].name; }).join(' & ')) : '';
-    const a = XS.utils.encode_cell({ r:0, c:startC });
-    ws[a] = { t:'s', v: title + '\n' + grpTxt + (grpTxt?' | ':'') + filterTxt.trim() + '\n' + XL_USER_LINE,
-              s:{ font:{ name:'Calibri', sz:11, bold:true, color:{rgb:N.navy} }, alignment:{ horizontal:'center', vertical:'center', wrapText:true }, fill:{ patternType:'solid', fgColor:{rgb:N.white} } } };
-    ws['!merges'] = (ws['!merges']||[]).concat([{ s:{r:0,c:startC}, e:{r:0,c:lastC} }]);
+    ws[XS.utils.encode_cell({ r:0, c:startC })] = { t:'s', v:text,
+      s:{ font:{ name:'Calibri', sz:sz, bold:true, color:{rgb:N.navy} }, alignment:{ horizontal:'center', vertical:'center', wrapText:true }, fill:{ patternType:'solid', fgColor:{rgb:N.white} } } };
+    ws['!kop'] = { addr: XS.utils.encode_cell({ r:0, c:startC }), main: text.slice(0, text.lastIndexOf('\n')+1), user: XL_USER_LINE, sz: sz };
+    ws['!merges'] = (ws['!merges']||[]).concat([{ s:{r:0,c:startC}, e:{r:0,c:endC} }]);
     ws['!rows'] = spLhRows(ws['!rows']||[]);
-    ws['!rows'][0] = { hpt:62 };
+  });
+}
+
+/** Teks kop: judul tebal, baris "User Maintenance" kecil & tipis (rich text dalam satu sel). */
+function spKopRichText(xml, kop){
+  const esc = function(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  const run = function(text, sz, bold, color){
+    return '<r><rPr><rFont val="Calibri"/>'+(bold?'<b/>':'')+'<color rgb="FF'+color+'"/><sz val="'+sz+'"/></rPr><t xml:space="preserve">'+esc(text)+'</t></r>';
+  };
+  const re = new RegExp('<c r="'+kop.addr+'"([^>]*?)(?:/>|>[\\s\\S]*?</c>)');
+  return xml.replace(re, function(m, attr){
+    return '<c r="'+kop.addr+'"'+attr.replace(/\s+t="[^"]*"/, '')+' t="inlineStr"><is>'
+      + run(kop.main, kop.sz, true, SP_XL.navy) + run(kop.user, 9, false, SP_XL.gray) + '</is></c>';
   });
 }
 
@@ -34813,6 +34958,8 @@ async function spEmbedLogosAndFreeze(JSZipLib, buf, wb, groups, outType){
   let ct = await zip.file('[Content_Types].xml').async('string');
   if(ct.indexOf('Extension="png"')<0) ct = ct.replace('<Override', '<Default Extension="png" ContentType="image/png"/><Override');
   const relsNs = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const editable = wb.SheetNames.some(function(n){ return wb.Sheets[n] && wb.Sheets[n]['!lockRows']; });
+  const nStyles = editable ? await xlAddUnlockedStyles(zip) : 0;
   for(let i=0;i<wb.SheetNames.length;i++){
     const n = i+1;
     const sp = 'xl/worksheets/sheet'+n+'.xml';
@@ -34828,15 +34975,16 @@ async function spEmbedLogosAndFreeze(JSZipLib, buf, wb, groups, outType){
     }
     // drawing (logo)
     if(groups.length){
-      let x = 6*EMU, pics = '', rels = '';
+      let x = 6, pics = '', rels = '';
       groups.forEach(function(g, k){
         const L = SP_LOGOS[g];
-        pics += '<xdr:absoluteAnchor><xdr:pos x="'+x+'" y="'+(4*EMU)+'"/><xdr:ext cx="'+(L.w*EMU)+'" cy="'+(L.h*EMU)+'"/>'
+        const P = ((ws && ws['!logos'])||[])[k] || { x:x, y:4, w:L.w, h:L.h };
+        pics += '<xdr:absoluteAnchor><xdr:pos x="'+(P.x*EMU)+'" y="'+(P.y*EMU)+'"/><xdr:ext cx="'+(P.w*EMU)+'" cy="'+(P.h*EMU)+'"/>'
           +'<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="'+(k+2)+'" name="Logo '+L.name+'" descr="'+L.name+'"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>'
           +'<xdr:blipFill><a:blip xmlns:r="'+relsNs+'" r:embed="rId'+(k+1)+'"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>'
-          +'<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+(L.w*EMU)+'" cy="'+(L.h*EMU)+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:absoluteAnchor>';
+          +'<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+(P.w*EMU)+'" cy="'+(P.h*EMU)+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:absoluteAnchor>';
         rels += '<Relationship Id="rId'+(k+1)+'" Type="'+relsNs+'/image" Target="../media/logo_'+g.toLowerCase()+'.png"/>';
-        x += (L.w+16)*EMU;
+        x += L.w+16;
       });
       const dxml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'+pics+'</xdr:wsDr>';
       zip.file('xl/drawings/drawing'+n+'.xml', dxml);
@@ -34850,12 +34998,14 @@ async function spEmbedLogosAndFreeze(JSZipLib, buf, wb, groups, outType){
       if(xml.indexOf('xmlns:r=')<0) xml = xml.replace('<worksheet ', '<worksheet xmlns:r="'+relsNs+'" ');
       xml = xml.replace('</worksheet>', '<drawing r:id="rIdLogo1"/></worksheet>');
     }
+    if(ws && ws['!lockRows']) xml = xlUnlockSheetXml(xml, ws['!lockRows'], nStyles);
+    if(ws && ws['!kop']) xml = spKopRichText(xml, ws['!kop']);
     zip.file(sp, xml);
   }
   // kunci struktur workbook (tidak bisa hapus / ganti nama / pindah / tambah sheet)
   try{
     const wf = zip.file('xl/workbook.xml');
-    if(wf){
+    if(wf && !editable){
       let wx = await wf.async('string');
       if(wx.indexOf('<workbookProtection')<0){
         const tag = '<workbookProtection workbookPassword="'+xlPwHash(XL_LOCK_PASSWORD)+'" lockStructure="1"/>';
@@ -34886,12 +35036,24 @@ async function exportSpBudgetXlsx(){
     try{ XS = await spLoadXlsxStyle(); }catch(e){ XS = null; }
     if(!XS){ XLSX.writeFile(wb, fname); return; }
     const groups = spGroupsOfList(list);
-    const filterTxt = 'Periode: '+(mf.length?mf.join(', '):'Semua bulan')+' | Unit: '+(uf.length?uf.join(', '):'Semua unit');
+    const filterTxt = 'Unit: '+(uf.length?uf.join(', '):'Semua unit');
     try{
       spAddLetterhead(wb, XS, groups, filterTxt);
       spStyleBudgetWorkbook(wb, XS);
       try{ JZ = await spLoadJsZip(); }catch(e){ JZ = null; }
-      xlLockWorkbook(wb);
+      // hanya kop + header tabel yang dikunci
+      xlMarkHeaderLock(wb, function(ws, n){
+        const rows = [0, 1, SP_LH];
+        if(n==='Ringkasan' || n==='Detail Sparepart per Service'){
+          rows.push(SP_LH+1);
+          const last = XS.utils.decode_range(ws['!ref']).e.r;
+          for(let r=SP_LH+2;r<=last;r++){
+            const a = spXlVal(XS, ws, r, 0);
+            if(n==='Ringkasan' ? (a==='Model' || a==='Unit') : a==='No') rows.push(r);
+          }
+        }
+        return rows;
+      });
       if(JZ){
         const buf = XS.write(wb, { bookType:'xlsx', type:'array' });
         const blob = await spEmbedLogosAndFreeze(JZ, buf, wb, groups);
@@ -34965,7 +35127,7 @@ function spMonthlyPartRowsForExport(rows){
   return { header, rows: out, units };
 }
 function spMonthlyExportSlug(){
-  const mf = Array.from(spMonthlySel.month), uf = Array.from(spMonthlySel.unit);
+  const mf = spPeriodKeys(spGetLiveBudget(), spMonthlySel), uf = Array.from(spMonthlySel.unit);
   const parts = [mf.length?mf.map(v=>String(v).replace(/\s+/g,'-')).join('+'):'all-months', uf.length?uf.join('+'):'all-units'];
   const d = new Date();
   const stamp = d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
@@ -35014,7 +35176,7 @@ function exportSpMonthlyXlsx(){
   const ws4 = XLSX.utils.aoa_to_sheet([['Kategori','Part Number','Deskripsi','Item'].concat(allUnits, ['Qty','Satuan','Harga Satuan','Total (ex PPN)'])].concat(allRows));
   ws4['!cols'] = [{wch:14},{wch:24},{wch:16},{wch:34}].concat(allUnits.map(()=>({wch:9})), [{wch:8},{wch:8},{wch:16},{wch:16}]);
   XLSX.utils.book_append_sheet(wb, ws4, 'Rincian Total Filter');
-  xlSaveStyled(wb, spMonthlyExportSlug()+'.xlsx');
+  xlSaveStyled(wb, spMonthlyExportSlug()+'.xlsx', { editable:true });
 }
 
 function exportSpMonthlyCsv(){
@@ -35413,7 +35575,26 @@ function dpcCellHtml(r){
     spSelectedHours = Number(chip.dataset.spHours);
     renderSpCatalog();
   });
-  /* Multi-select periode & unit */
+  /* Filter Periode (Tahun + Bulan) */
+  const spPeriodSet = (scope, year, mon)=>{
+    const sel = spSelOf(scope);
+    sel.year = year; sel.mon = mon;
+    const y = document.getElementById('sp-'+scope+'-period-year');
+    const m = document.getElementById('sp-'+scope+'-period-month');
+    if(y) y.value = year;
+    if(m) m.value = mon;
+    if(scope==='monthly') renderSpMonthly(); else { renderSpBudget(); renderSparepartKPIs(); }
+  };
+  document.querySelectorAll('select[data-sp-period]').forEach(el=>el.addEventListener('change', ()=>{
+    const sc = el.dataset.spPeriod;
+    spPeriodSet(sc, document.getElementById('sp-'+sc+'-period-year').value, document.getElementById('sp-'+sc+'-period-month').value);
+  }));
+  document.querySelectorAll('[data-sp-period-reset]').forEach(b=>b.addEventListener('click', ()=> spPeriodSet(b.dataset.spPeriodReset, '', '')));
+  document.querySelectorAll('[data-sp-period-now]').forEach(b=>b.addEventListener('click', ()=>{
+    const now = new Date();
+    spPeriodSet(b.dataset.spPeriodNow, String(now.getFullYear()), String(now.getMonth()+1).padStart(2,'0'));
+  }));
+  /* Multi-select unit */
   spMsSetOptions('unit', spMsOptions.unit);
   spMsSetOptions('unit', spMsOptions.unit, 'monthly');
   const spMsRefresh = (scope)=>{
@@ -35505,6 +35686,7 @@ function psXlSlug(kind, grp){
 }
 function psXlBuild(kind){
   const grp = psUnitGroup;
+  if(kind!=='record') renderPlanTable();   // tabel harus sesuai filter saat ini (tanpa menunggu sync)
   let raw = psXlReadTable(kind==='record' ? 'plan-record-tbody' : 'plan-tbody');
   if(kind!=='record'){
     // Tambahkan jadwal yang sudah Close (grup & periode Tahun/Bulan sama dengan filter Schedule)
@@ -35523,7 +35705,12 @@ function psXlBuild(kind){
       closedRows.push([ formatDateDMY(pd), planMonthLabel(pd), String(r.unitCode||''), String(Number(r.hmPlan)||''), String(r.serviceType||''),
         (r.hmW!=null && r.hmW!=='') ? String(r.hmW) : '', '', hmE, '', 'Close', hmE, 'Close', String(r.execDate||'').slice(0,10), String(r.mechanic||'') ]);
     });
-    raw = raw.concat(closedRows);
+    raw = raw.concat(closedRows).filter(function(r){
+      if(!fy && !fm) return true;
+      const n = psXlSerial(r[0]); if(n==null) return false;
+      const d = new Date(Date.UTC(1899,11,30) + Math.floor(n)*86400000).toISOString();
+      return (!fy || d.slice(0,4)===fy) && (!fm || d.slice(5,7)===fm);
+    });
     const order0 = (typeof PLAN_SERVICE_UNIT_ORDER!=='undefined' ? PLAN_SERVICE_UNIT_ORDER : []);
     raw.sort(function(a,b){
       const sa = psXlSerial(a[0])||0, sb = psXlSerial(b[0])||0; if(sa!==sb) return sa-sb;
@@ -35536,26 +35723,21 @@ function psXlBuild(kind){
   let filterTxt;
   if(kind==='record'){
     const uf = (document.getElementById('plan-record-filter-unit')||{}).value || '';
-    const msel = document.getElementById('plan-record-filter-month');
-    const mt = msel && msel.value ? msel.options[msel.selectedIndex].text : 'Semua bulan';
-    filterTxt = 'Periode: '+mt+' | Unit: '+(uf||'Semua unit');
-    const head = ['No.','Bulan','Tgl Eksekusi','Unit Code','Type Unit','Type Service','HM Eksekusi','PIC','Status'];
+    filterTxt = 'Unit: '+(uf||'Semua unit');
+    const head = ['No.','Bulan','Unit Code','Type Unit','Type Service','PIC','Status'];
     const aoa = [head];
     raw.forEach(function(r,i){
-      aoa.push([ i+1, r[0], psXlDateCell(r[1]), r[2], r[3], r[4], psXlNumCell(r[5]), r[6], r[7] ]);
+      aoa.push([ i+1, r[0], r[2], r[3], r[4], r[6], r[7] ]);
     });
-    aoa.push(['TOTAL','','','','','','','', raw.length+' record']);
+    aoa.push(['TOTAL','','','','','', raw.length+' record']);
     const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [{wch:5},{wch:16},{wch:14},{wch:12},{wch:20},{wch:16},{wch:14},{wch:22},{wch:10}];
-    ws['!autofilter'] = { ref:'A1:I'+(aoa.length-1) };
+    ws['!cols'] = [{wch:5},{wch:16},{wch:12},{wch:20},{wch:16},{wch:22},{wch:12}];
+    ws['!autofilter'] = { ref:'A1:G'+(aoa.length-1) };
     XLSX.utils.book_append_sheet(wb, ws, 'Record Service Unit');
     return { wb, grp, filterTxt, kind, n: raw.length };
   }
-  const yS = (document.getElementById('plan-period-year')||{}).value || '';
-  const mS = (document.getElementById('plan-period-month')||{}).value || '';
-  const BN = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-  filterTxt = 'Tahun: '+(yS||'Semua')+' | Bulan: '+(mS?BN[+mS]:'Semua')+' | Status: Open & Close';
-  const head = ['No.','Plan Date','Bulan','Unit','Target HM','Service Type','Working Hours','WH/Hari','HM Actual','Est. Sisa HM','Status','HM Eksekusi','Status Eksekusi','Tgl Eksekusi','PIC'];
+  filterTxt = 'Status: Open & Close';
+  const head = ['No.','Plan Date','Bulan','Unit','Target HM','Service Type','HM Actual','Status','Status Eksekusi','PIC'];
   // Sheet terpisah: Open (Planned/Overdue) dan Closed
   const isCl = function(r){ return /^close/i.test(r[11]||''); };
   const openRaw = raw.filter(function(r){ return !isCl(r); });
@@ -35564,16 +35746,13 @@ function psXlBuild(kind){
     const rows = S[1]; if(!rows.length) return;
     const aoa = [head];
     rows.forEach(function(r,i){
-      const sisaTxt = String(r[8]||'');
-      const sisa = /^0\b/.test(sisaTxt) ? 0 : psXlNum(sisaTxt);
       aoa.push([ i+1, psXlDateCell(r[0]), r[1], r[2], psXlNumCell(r[3],'#,##0'), r[4],
-        psXlNumCell(r[5]), psXlNumCell(r[6]), psXlNumCell(r[7]),
-        sisa==='' ? '' : { t:'n', v:sisa, z:'#,##0' }, r[9], psXlNumCell(r[10]), r[11], psXlDateCell(r[12]), r[13] ]);
+        psXlNumCell(r[7]), r[9], r[11], r[13] ]);
     });
-    aoa.push(['TOTAL','','','','','','','','','','', '', '', '', rows.length+' '+S[2]]);
+    aoa.push(['TOTAL','','','','','','','','', rows.length+' '+S[2]]);
     const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [{wch:5},{wch:13},{wch:16},{wch:11},{wch:11},{wch:14},{wch:14},{wch:10},{wch:12},{wch:13},{wch:11},{wch:13},{wch:14},{wch:14},{wch:22}];
-    ws['!autofilter'] = { ref:'A1:O'+(aoa.length-1) };
+    ws['!cols'] = [{wch:5},{wch:13},{wch:16},{wch:11},{wch:11},{wch:14},{wch:12},{wch:11},{wch:16},{wch:24}];
+    ws['!autofilter'] = { ref:'A1:J'+(aoa.length-1) };
     XLSX.utils.book_append_sheet(wb, ws, S[0]);
   });
   // ---- Ringkasan per Unit ----
@@ -35606,25 +35785,25 @@ function psXlStyle(wb, XS, kind){
   if(main){
     const rg = spXlRange(XS, main);
     if(kind==='record'){
-      spXlTable(XS, main, { headRow:O, lastRow:rg.e.r-1, money:[6], center:[0,1,2,3,5,8], wrapCols:[],
-        groups:function(c){ return c<=5 ? N.navy : (c===6 ? N.teal : N.gray); }, freezeCols:4, headH:34 });
-      for(let r=O+1;r<rg.e.r;r++) spXlPut(XS, main, r, 8, spXlStyle({ bold:true, color:N.green, fill:N.greenLt, h:'center' }));
+      spXlTable(XS, main, { headRow:O, lastRow:rg.e.r-1, money:[], center:[0,1,2,4,6], wrapCols:[],
+        groups:function(c){ return c<=4 ? N.navy : N.gray; }, freezeCols:5, headH:34 });
+      for(let r=O+1;r<rg.e.r;r++) spXlPut(XS, main, r, 6, spXlStyle({ bold:true, color:N.green, fill:N.greenLt, h:'center' }));
     } else {
-      spXlTable(XS, main, { headRow:O, lastRow:rg.e.r-1, money:[4,6,7,8,9,11], center:[0,1,2,3,5,10,12,13],
-        wrapCols:[], groups:function(c){ return c<=5 ? N.navy : (c<=9 ? N.teal : (c===10 ? (isClosedSheet?'2E7D32':N.amber) : (isClosedSheet?'548235':N.gray))); },
-        freezeCols:4, headH:34 });
-      const moneyC = [4,6,7,8,9,11], centerC = [0,1,2,3,5,10,12,13];
+      spXlTable(XS, main, { headRow:O, lastRow:rg.e.r-1, money:[4,6], center:[0,1,2,3,5,7,8],
+        wrapCols:[], groups:function(c){ return c<=5 ? N.navy : (c===6 ? N.teal : (c===7 ? (isClosedSheet?'2E7D32':N.amber) : (isClosedSheet?'548235':N.gray))); },
+        freezeCols:6, headH:34 });
+      const moneyC = [4,6], centerC = [0,1,2,3,5,7,8];
       for(let r=O+1;r<rg.e.r;r++){
-        if(/^close/i.test(spXlVal(XS, main, r, 12))){   // baris Close: seluruh baris hijau
+        if(/^close/i.test(spXlVal(XS, main, r, 8))){   // baris Close: seluruh baris hijau
           for(let c=0;c<=rg.e.c;c++) spXlPut(XS, main, r, c, spXlStyle({ fill:'E2F0D9', color:'1E5E22', h: moneyC.indexOf(c)>=0?'right':(centerC.indexOf(c)>=0?'center':'left'), wrap:false }));
-          spXlPut(XS, main, r, 10, spXlStyle({ bold:true, color:'006100', fill:'C6EFCE', h:'center' }));
-          spXlPut(XS, main, r, 12, spXlStyle({ bold:true, color:'006100', fill:'C6EFCE', h:'center' }));
+          spXlPut(XS, main, r, 7, spXlStyle({ bold:true, color:'006100', fill:'C6EFCE', h:'center' }));
+          spXlPut(XS, main, r, 8, spXlStyle({ bold:true, color:'006100', fill:'C6EFCE', h:'center' }));
           continue;
         }
-        const ov = /overdue/i.test(spXlVal(XS, main, r, 10));
-        spXlPut(XS, main, r, 10, spXlStyle({ bold:true, color: ov?'C00000':N.blue, fill: ov?N.amberLt:N.sky, h:'center' }));
-        const cl = /close/i.test(spXlVal(XS, main, r, 12));
-        spXlPut(XS, main, r, 12, spXlStyle({ bold:true, color: cl?N.green:'C00000', fill: cl?N.greenLt:'FFC7CE', h:'center' }));
+        const ov = /overdue/i.test(spXlVal(XS, main, r, 7));
+        spXlPut(XS, main, r, 7, spXlStyle({ bold:true, color: ov?'C00000':N.blue, fill: ov?N.amberLt:N.sky, h:'center' }));
+        const cl = /close/i.test(spXlVal(XS, main, r, 8));
+        spXlPut(XS, main, r, 8, spXlStyle({ bold:true, color: cl?N.green:'C00000', fill: cl?N.greenLt:'FFC7CE', h:'center' }));
       }
     }
     spXlTotalRow(XS, main, rg.e.r, 0, rg.e.c);
@@ -35659,7 +35838,7 @@ async function exportPsXlsx(kind){
       spAddLetterhead(pack.wb, XS, groups, pack.filterTxt, title);
       psXlStyle(pack.wb, XS, kind);
       let JZ = null; try{ JZ = await spLoadJsZip(); }catch(e){ JZ = null; }
-      xlLockWorkbook(pack.wb);
+      xlMarkHeaderLock(pack.wb, function(){ return [0, 1, SP_LH]; });
       if(JZ){
         const buf = XS.write(pack.wb, { bookType:'xlsx', type:'array' });
         const blob = await spEmbedLogosAndFreeze(JZ, buf, pack.wb, groups);
