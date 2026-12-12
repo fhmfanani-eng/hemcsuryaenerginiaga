@@ -3858,6 +3858,88 @@ button.wa-green:hover, button.wa-sync-only-fahmi:hover{
 #view-database .period-panel input,
 #view-database .period-panel select{ background:rgba(5,12,32,0.7) !important; border-color:rgba(90,150,255,0.25) !important; }
 
+
+/* ===== CBM redesign: Critical Parts + Asset Analysis Select Unit (+ Export Excel) ===== */
+.cbm-su-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:24px 0 12px;}
+.cbm-su-head .section-title{margin:0;}
+.cbm-su-sub{font-size:11px;color:var(--text-dim);margin-top:4px;font-family:'JetBrains Mono',monospace;}
+.cbm-su-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.cbm-seg{display:inline-flex;padding:2px;border:1px solid rgba(255,255,255,0.1);border-radius:999px;background:rgba(255,255,255,0.03);}
+.cbm-seg button{background:transparent;border:0;color:var(--text-dim);padding:5px 12px;font-size:11px;border-radius:999px;cursor:pointer;font-family:inherit;white-space:nowrap;transition:background .15s,color .15s;}
+.cbm-seg button:hover{color:var(--text);}
+.cbm-seg button.active{background:var(--yellow);color:#111;font-weight:700;}
+.cbm-seg button .n{opacity:.7;margin-left:4px;font-family:'JetBrains Mono',monospace;font-size:10px;}
+.cbm-search{height:30px;min-width:170px;padding:0 10px 0 28px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238b95a5' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") no-repeat 9px center;color:var(--text);font-size:12px;font-family:inherit;}
+.cbm-search:focus{outline:none;border-color:var(--yellow);box-shadow:0 0 0 2px rgba(255,199,44,0.18);}
+.btn.cbm-xl{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#1f8f55,#17703f);border-color:rgba(64,196,140,0.5);color:#eafff3;font-weight:700;}
+.btn.cbm-xl:hover{filter:brightness(1.12);}
+/* kartu unit */
+#cbm-unit-cards .cbm-asset-card{position:relative;border-left:3px solid var(--sc,#4CAF6D);}
+#cbm-unit-cards .cbm-su-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+#cbm-unit-cards .cbm-su-top>div:first-child{min-width:0;flex:1;}
+.cbm-ring{--p:100;--c:#4CAF6D;width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,0.08) 0);position:relative;}
+.cbm-ring::before{content:'';position:absolute;inset:5px;border-radius:50%;background:#0f141b;}
+.cbm-ring b{position:relative;font-family:'Oswald',sans-serif;font-size:13px;color:var(--c);letter-spacing:.2px;}
+.cbm-su-state{display:inline-block;align-self:flex-start;margin-top:8px;padding:2px 8px;border-radius:999px;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;background:color-mix(in srgb,var(--sc) 18%,transparent);color:var(--sc);}
+.cbm-su-sec{margin-top:10px;font-size:9px;letter-spacing:.7px;text-transform:uppercase;color:var(--text-faint);}
+.cbm-su-cp{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;}
+.cbm-su-cp span{font-size:9.5px;padding:2px 6px;border-radius:5px;font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,0.05);color:var(--text-dim);}
+.cbm-su-cp span.r{background:rgba(229,72,77,0.18);color:#ff7a7e;}
+.cbm-su-cp span.d{background:rgba(255,107,53,0.18);color:#ff9a6e;}
+.cbm-su-cp span.w{background:rgba(255,199,44,0.16);color:var(--yellow);}
+.cbm-su-cp span.o{background:rgba(76,175,109,0.16);color:#6fe0b0;}
+.cbm-su-empty{grid-column:1/-1;padding:26px;text-align:center;color:var(--text-dim);border:1px dashed rgba(255,255,255,0.12);border-radius:12px;font-size:12px;}
+/* critical parts */
+.cbm-cp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 14px;}
+.cbm-cp-dist{margin:0 0 16px;}
+.cbm-cp-dist .track{display:flex;height:10px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,0.06);}
+.cbm-cp-dist .track i{display:block;height:100%;transition:width .25s;}
+.cbm-cp-dist .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--text-dim);}
+.cbm-cp-dist .legend b{color:var(--text);font-family:'JetBrains Mono',monospace;margin-left:3px;}
+.cbm-cp-dist .legend em{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;font-style:normal;}
+#cbm-tab-safety .unit-card{position:relative;overflow:hidden;}
+#cbm-tab-safety .unit-card.k-red{box-shadow:inset 3px 0 0 var(--red);}
+#cbm-tab-safety .unit-card.k-yel{box-shadow:inset 3px 0 0 var(--yellow);}
+#cbm-safety-table tbody tr.cp-replace td:first-child{box-shadow:inset 3px 0 0 var(--red);}
+#cbm-safety-table tbody tr.cp-due td:first-child{box-shadow:inset 3px 0 0 var(--orange);}
+#cbm-safety-table tbody tr.cp-watch td:first-child{box-shadow:inset 3px 0 0 var(--yellow);}
+#cbm-safety-table tbody tr.cp-ok td:first-child{box-shadow:inset 3px 0 0 var(--green);}
+.cbm-lt{display:flex;align-items:center;gap:8px;min-width:130px;}
+.cbm-lt .bar{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,0.08);overflow:hidden;}
+.cbm-lt .bar i{display:block;height:100%;border-radius:3px;}
+.cbm-lt b{flex:none;min-width:46px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:11.5px;}
+.cbm-cp-note{margin-top:10px;font-size:11px;color:var(--text-dim);}
+
+
+/* Critical Parts: input Part Number / Description + modal edit */
+.cbm-cp-in{width:100%;min-width:120px;height:28px;padding:0 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:var(--text);font-size:12px;font-family:inherit;box-sizing:border-box;}
+.cbm-cp-in.pn{font-family:'JetBrains Mono',monospace;color:#6fe0b0;min-width:130px;}
+.cbm-cp-in:hover{border-color:rgba(255,199,44,0.4);}
+.cbm-cp-in:focus{outline:none;border-color:var(--yellow);box-shadow:0 0 0 2px rgba(255,199,44,0.18);background:rgba(255,199,44,0.06);}
+.cbm-cp-in::placeholder{color:var(--text-faint);}
+.cbm-cp-txt{font-size:11.5px;color:var(--text-dim);white-space:normal;}
+.cbm-cp-txt.pn{font-family:'JetBrains Mono',monospace;color:#6fe0b0;}
+.cbm-cp-act{display:flex;gap:6px;justify-content:center;}
+.cbm-cp-act button{width:28px;height:28px;border-radius:7px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:var(--text-dim);cursor:pointer;font-size:13px;line-height:1;}
+.cbm-cp-act button:hover{color:var(--yellow);border-color:rgba(255,199,44,0.5);}
+.cbm-cp-act button.del:hover{color:var(--red);border-color:rgba(229,72,77,0.5);}
+.pill.cp-new{background:rgba(64,196,140,0.18);color:#6fe0b0;margin-left:4px;font-size:9px;}
+.pill.cp-mod{background:rgba(90,150,255,0.18);color:#8db4ff;margin-left:4px;font-size:9px;}
+.cbm-cp-modal-bg{position:fixed;inset:0;z-index:99999;background:rgba(3,6,12,0.72);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;}
+.cbm-cp-modal{width:min(640px,100%);max-height:92vh;overflow:auto;background:linear-gradient(165deg,#151c26,#0c1118);border:1px solid rgba(255,199,44,0.28);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,0.6);}
+.cbm-cp-modal header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.cbm-cp-modal header h3{margin:0;font-family:'Oswald',sans-serif;font-size:16px;letter-spacing:.6px;text-transform:uppercase;color:var(--yellow);}
+.cbm-cp-modal header button{background:none;border:0;color:var(--text-dim);font-size:20px;cursor:pointer;}
+.cbm-cp-modal .body{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.cbm-cp-modal .body .full{grid-column:1/-1;}
+.cbm-cp-modal label{display:block;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px;}
+.cbm-cp-modal input,.cbm-cp-modal textarea{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:var(--text);font-size:13px;font-family:inherit;}
+.cbm-cp-modal textarea{min-height:64px;resize:vertical;}
+.cbm-cp-modal input:focus,.cbm-cp-modal textarea:focus{outline:none;border-color:var(--yellow);box-shadow:0 0 0 2px rgba(255,199,44,0.18);}
+.cbm-cp-modal footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 18px 16px;border-top:1px solid rgba(255,255,255,0.08);}
+.cbm-cp-modal footer .r{display:flex;gap:8px;}
+@media(max-width:560px){.cbm-cp-modal .body{grid-template-columns:1fr;}}
+
 /* ===== CBM Asset Analysis — Select Unit: grid TERKUNCI 5 kolom (2 baris x 5 untuk 10 unit) di semua level zoom/lebar layar — tanpa media query ===== */
 #cbm-unit-cards.cbm-unit-grid{
   grid-template-columns:repeat(5, minmax(0,1fr)) !important;
@@ -5872,13 +5954,31 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
             <div class="unit-card"><div class="cat-label">Critical Components</div><div class="type" style="color:var(--red)" id="cbm-ov-crit">0</div><div class="hint">High frequency / low MTBF</div></div>
           </div>
 
-          <div class="section-title" id="cbm-select-unit-title">Asset Analysis — Select Unit</div>
+          <div class="cbm-su-head" id="cbm-select-unit-title">
+            <div>
+              <div class="section-title">Asset Analysis — Select Unit</div>
+              <div class="cbm-su-sub" id="cbm-su-sub">—</div>
+            </div>
+            <div class="cbm-su-tools">
+              <input type="search" class="cbm-search" id="cbm-su-search" placeholder="Cari unit / type…" autocomplete="off">
+              <div class="cbm-seg" id="cbm-su-filter">
+                <button type="button" class="active" data-su="all">Semua<span class="n" id="cbm-su-n-all">0</span></button>
+                <button type="button" data-su="crit">Critical<span class="n" id="cbm-su-n-crit">0</span></button>
+                <button type="button" data-su="watch">Watch<span class="n" id="cbm-su-n-watch">0</span></button>
+                <button type="button" data-su="good">Good<span class="n" id="cbm-su-n-good">0</span></button>
+              </div>
+              <button type="button" class="btn small cbm-xl" id="cbm-su-export" title="Unduh Excel Asset Analysis seluruh unit (ringkasan, detail komponen, breakdown)">⬇ Export Excel</button>
+            </div>
+          </div>
           <div class="cbm-unit-grid" id="cbm-unit-cards"></div>
 
           <div id="cbm-asset-detail" style="display:none;">
             <div class="panel-head" style="margin-bottom:10px;">
               <h2 id="cbm-asset-title" style="font-family:Oswald,sans-serif;font-size:18px;letter-spacing:.5px;">Asset Analysis</h2>
-              <button type="button" class="btn small secondary" id="cbm-asset-close">Close Detail</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn small cbm-xl" id="cbm-asset-export" title="Unduh Excel unit ini (ringkasan, detail komponen, breakdown terbaru)">⬇ Export Unit</button>
+                <button type="button" class="btn small secondary" id="cbm-asset-close">Close Detail</button>
+              </div>
             </div>
             <div class="cbm-analysis">
               <div class="cbm-analysis-hero">
@@ -6112,23 +6212,42 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
           <div class="panel">
             <div class="panel-head">
               <h2><span class="tag">OM</span> Critical Parts — Periodic Replacement</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn small secondary" id="cbm-safety-add" style="display:none;" title="Tambah komponen critical part baru ke model ini">＋ Tambah Part</button>
+              <button type="button" class="btn small cbm-xl" id="cbm-safety-export" title="Unduh Excel Critical Parts (unit terpilih + ringkasan semua unit se-model)">⬇ Export Excel</button>
+              </div>
             </div>
             <div class="sp-model-tabs" id="cbm-safety-model-tabs" style="margin-bottom:12px;"></div>
-            <div class="field" style="max-width:260px;margin-bottom:14px;">
-              <label>Unit (HM Sekarang)</label>
-              <select id="cbm-safety-unit"></select>
+            <div class="cbm-cp-bar">
+              <div class="field" style="max-width:260px;margin:0;">
+                <label>Unit (HM Sekarang)</label>
+                <select id="cbm-safety-unit"></select>
+              </div>
+              <div class="cbm-su-tools">
+                <input type="search" class="cbm-search" id="cbm-safety-search" placeholder="Cari part / lokasi…" autocomplete="off">
+                <div class="cbm-seg" id="cbm-safety-filter">
+                  <button type="button" class="active" data-cpf="all">Semua<span class="n" id="cbm-cpf-all">0</span></button>
+                  <button type="button" data-cpf="replace">Replace<span class="n" id="cbm-cpf-replace">0</span></button>
+                  <button type="button" data-cpf="due">Due Soon<span class="n" id="cbm-cpf-due">0</span></button>
+                  <button type="button" data-cpf="watch">Watch<span class="n" id="cbm-cpf-watch">0</span></button>
+                  <button type="button" data-cpf="ok">OK<span class="n" id="cbm-cpf-ok">0</span></button>
+                </div>
+              </div>
             </div>
             <div class="grid grid-4" style="margin-bottom:14px;">
               <div class="unit-card"><div class="cat-label">Model</div><div class="type" id="cbm-safety-kpi-model" style="font-size:16px;">—</div><div class="hint">Selected type</div></div>
               <div class="unit-card"><div class="cat-label">Total Parts</div><div class="type" id="cbm-safety-kpi-parts">0</div><div class="hint">Line items</div></div>
               <div class="unit-card"><div class="cat-label">HM Sekarang</div><div class="type" style="color:var(--yellow)" id="cbm-safety-kpi-hm">—</div><div class="hint">Selected unit</div></div>
-              <div class="unit-card"><div class="cat-label">≥ 100% Lifetime</div><div class="type" style="color:var(--red)" id="cbm-safety-kpi-due">0</div><div class="hint">Lifetime % ≥ 100%</div></div>
+              <div class="unit-card" id="cbm-safety-kpi-due-card"><div class="cat-label">≥ 100% Lifetime</div><div class="type" style="color:var(--red)" id="cbm-safety-kpi-due">0</div><div class="hint">Lifetime % ≥ 100%</div></div>
             </div>
+            <div class="cbm-cp-dist" id="cbm-safety-dist"></div>
             <div class="table-wrap">
               <table id="cbm-safety-table">
                 <thead><tr>
                   <th>No.</th>
                   <th>Critical Part</th>
+                  <th>Part Number</th>
+                  <th>Description</th>
                   <th>Function / Location</th>
                   <th>Q'ty</th>
                   <th>Replacement Interval</th>
@@ -6136,10 +6255,12 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
                   <th>HM Sekarang</th>
                   <th>Lifetime %</th>
                   <th>Status</th>
+                  <th id="cbm-safety-th-act" style="display:none;">Aksi</th>
                 </tr></thead>
                 <tbody id="cbm-safety-tbody"></tbody>
               </table>
             </div>
+            <div class="cbm-cp-note" id="cbm-safety-note"></div>
           </div>
         </div>
 
@@ -10613,6 +10734,7 @@ function isNavOrFilterControl(el){
   if(el.classList.contains('ps-subtab') || (el.dataset && el.dataset.psTab)) return true;
   if(el.closest('#cbm-tabs') || el.closest('.chip-tabs') || el.closest('.blk-tab-group')) return true;
   if(el.closest('#cbm-pareto-metric-tabs') || el.closest('#pk-metric-tabs') || el.closest('#pk-group-tabs') || el.closest('#cbm-safety-model-tabs')) return true;
+  if(el.closest('.cbm-su-tools') || el.closest('.cbm-cp-bar') || el.id==='cbm-safety-export' || el.id==='cbm-safety-add' || el.id==='cbm-asset-export') return true; /* filter/search/export CBM = read-only aman */
   if(el.closest('.sp-oil-type-tabs') || el.closest('.sp-oil-topbar')) return true;
   if(el.closest('.blk-filterbar') || el.closest('.cbm-backlog-kpis')) return true;
   if(el.closest('[role="tablist"]') || el.closest('.plan-tab-bar')) return true;
@@ -29307,6 +29429,95 @@ const CBM_SAFETY_PARTS = {
   ]
 };
 
+/* ===== Part Number dari Parts Book D85ESS-2 (LEPBD08208, S/N J11888-UP) =====
+   ✔ = kandidat kuat · ⚠ = ada beberapa kandidat di halaman yang sama, cek gambar parts book · ✖ = tidak ada di part book.
+   Bisa diedit di menu Critical Parts (hasil edit menimpa nilai ini). */
+const CBM_PB_D85ESS2 = {
+  1:{ partNo:"14X-04-11510", desc:"⚠ Verifikasi gambar · Fuel Line (Water Separator) — HOSE ASS'Y, isi: 14X-04-11520 / 14X-04-11530 / 14X-04-11540 · Parts Book hal. 090020 · S/N J10001-UP" },
+  2:{ partNo:"07271-01485 / 07271-11475", desc:"✔ Fuel Filter — HOSE ×1 masing-masing (total 2) · Parts Book hal. 010360 · S/N 1002678-UP" },
+  3:{ partNo:"6150-72-8640", desc:"⚠ Verifikasi gambar · Fuel Return — TUBE, OVER FLOW (tabel part book tidak memuat selang karet return) · Parts Book hal. 010390 · S/N 1002678-UP" },
+  4:{ partNo:"6150-71-5330", desc:"⚠ Verifikasi gambar · Injection Nozzle — TUBE, SPILL (tabel part book tidak memuat selang karet spill) · Parts Book hal. 010380 · S/N 1002678-UP" },
+  5:{ partNo:"07260-24713", desc:"✔ Power Line Application Piping (Suction & Delivery) — HOSE · Parts Book hal. 150016 · S/N J10001-UP" },
+  6:{ partNo:"07102-20607", desc:"⚠ Verifikasi gambar · Power Line Application Piping (Suction & Delivery) — HOSE (tertulis 0710220607) · Parts Book hal. 150016 · S/N J10001-UP" },
+  7:{ partNo:"07102-20611", desc:"⚠ Verifikasi gambar · Power Line Application Piping (Suction & Delivery) — HOSE · Parts Book hal. 150016 · S/N J10001-UP" },
+  8:{ partNo:"07102-20408", desc:"⚠ Verifikasi gambar · Power Line Application Piping (Suction & Delivery) — HOSE · Parts Book hal. 150016 · S/N J10001-UP" },
+  9:{ partNo:"07102-20612", desc:"✔ Power Line Application Piping (Lubrication) — HOSE · Parts Book hal. 150017 · S/N J10001-UP" },
+  10:{ partNo:"07102-20610", desc:"⚠ Verifikasi gambar · Power Line Application Piping (Lubrication) — HOSE · Parts Book hal. 150017 · S/N J10001-UP" },
+  11:{ partNo:"07102-20630", desc:"⚠ Verifikasi gambar · Power Line (Cooler Oil Line) — HOSE · Parts Book hal. 150090 · S/N J10001-UP" },
+  12:{ partNo:"07102-20627", desc:"⚠ Verifikasi gambar · Power Line (Cooler Oil Line) — HOSE · Parts Book hal. 150090 · S/N J10001-UP" },
+  13:{ partNo:"14X-49-11831", desc:"⚠ Verifikasi gambar · Power Line (Concentrated Piping) — HOSE ASS'Y pressure check, isi: 14X-49-11940, 17A-49-17710 ×3, 17A-49-17141, 17A-49-17571, 17A-49-17721 (total 7 selang = Mark 1–7) · Parts Book hal. 150100 · S/N J10001-UP" },
+  14:{ partNo:"14X-49-11831", desc:"⚠ Verifikasi gambar · Power Line (Concentrated Piping) — HOSE ASS'Y pressure check, isi: 14X-49-11940, 17A-49-17710 ×3, 17A-49-17141, 17A-49-17571, 17A-49-17721 (total 7 selang = Mark 1–7) · Parts Book hal. 150100 · S/N J10001-UP" },
+  15:{ partNo:"14X-49-11831", desc:"⚠ Verifikasi gambar · Power Line (Concentrated Piping) — HOSE ASS'Y pressure check, isi: 14X-49-11940, 17A-49-17710 ×3, 17A-49-17141, 17A-49-17571, 17A-49-17721 (total 7 selang = Mark 1–7) · Parts Book hal. 150100 · S/N J10001-UP" },
+  16:{ partNo:"14X-49-11831", desc:"⚠ Verifikasi gambar · Power Line (Concentrated Piping) — HOSE ASS'Y pressure check, isi: 14X-49-11940, 17A-49-17710 ×3, 17A-49-17141, 17A-49-17571, 17A-49-17721 (total 7 selang = Mark 1–7) · Parts Book hal. 150100 · S/N J10001-UP" },
+  17:{ partNo:"14X-49-11831", desc:"⚠ Verifikasi gambar · Power Line (Concentrated Piping) — HOSE ASS'Y pressure check, isi: 14X-49-11940, 17A-49-17710 ×3, 17A-49-17141, 17A-49-17571, 17A-49-17721 (total 7 selang = Mark 1–7) · Parts Book hal. 150100 · S/N J10001-UP" },
+  18:{ partNo:"", desc:"✖ Seat belt tidak ditemukan pada teks Parts Book (hal. 1 & 369 tidak terbaca; halaman Operator's Seat 240012–240015 tidak memuat seat belt)" },
+  19:{ partNo:"14Y-62-11131", desc:"⚠ Verifikasi gambar · Hydraulic Pump Line (Suction & Delivery) for Straight Tilt — HOSE · Parts Book hal. 180110 · S/N J11301-UP" },
+  20:{ partNo:"07260-25818", desc:"✔ Hydraulic Pump Line (Suction & Delivery) for Straight Tilt — HOSE · Parts Book hal. 180110 · S/N J11301-UP" },
+  21:{ partNo:"07102-21004", desc:"⚠ Verifikasi gambar · Hydraulic Pump Line (Filter Return) for Straight Tilt — HOSE · Parts Book hal. 180130 · S/N J11301-UP" },
+  22:{ partNo:"07123-00607", desc:"✔ Lift Cylinder Line for Straight Tilt — HOSE (qty 4: LH/RH Head & Rod) · Parts Book hal. 180231 · S/N J11301-UP" },
+  23:{ partNo:"07123-00607", desc:"✔ Lift Cylinder Line for Straight Tilt — HOSE (qty 4: LH/RH Head & Rod) · Parts Book hal. 180231 · S/N J11301-UP" },
+  24:{ partNo:"07123-00607", desc:"✔ Lift Cylinder Line for Straight Tilt — HOSE (qty 4: LH/RH Head & Rod) · Parts Book hal. 180231 · S/N J11301-UP" },
+  25:{ partNo:"07123-00607", desc:"✔ Lift Cylinder Line for Straight Tilt — HOSE (qty 4: LH/RH Head & Rod) · Parts Book hal. 180231 · S/N J11301-UP" },
+  26:{ partNo:"14Y-62-11211", desc:"⚠ Verifikasi gambar · Tilt Line (Tilt Valve Side) — HOSE (qty 2: Head & Rod) · Parts Book hal. 180250 · S/N J11301-UP" },
+  27:{ partNo:"14Y-62-11211", desc:"⚠ Verifikasi gambar · Tilt Line (Tilt Valve Side) — HOSE (qty 2: Head & Rod) · Parts Book hal. 180250 · S/N J11301-UP" },
+  28:{ partNo:"", desc:"✖ Tidak ada selang bernama ini pada Parts Book D85ESS-2: steering memakai steering clutch/brake (oli power train), bukan pompa steering hidrolik terpisah" },
+  29:{ partNo:"", desc:"✖ Tidak ada selang bernama ini pada Parts Book D85ESS-2 (lihat catatan no. 28)" },
+  30:{ partNo:"14Y-62-11710", desc:"⚠ Verifikasi gambar · P.P.C Suction & Delivery for Straight Tilt — HOSE · Parts Book hal. 180170 · S/N J11301-UP" },
+  31:{ partNo:"14X-43-14890", desc:"⚠ Verifikasi gambar · P.P.C Suction & Delivery for Straight Tilt — HOSE · Parts Book hal. 180170 · S/N J11301-UP" },
+  32:{ partNo:"07102-20435", desc:"⚠ Verifikasi gambar · Hydraulic Pump Line (Oil Cooler) for Straight Tilt — HOSE · Parts Book hal. 180190 · S/N J11301-UP" },
+  33:{ partNo:"07102-20432", desc:"⚠ Verifikasi gambar · Hydraulic Pump Line (Oil Cooler) for Straight Tilt — HOSE · Parts Book hal. 180190 · S/N J11301-UP" },
+  34:{ partNo:"14X-78-11120", desc:"⚠ Verifikasi gambar · Rear Hydraulic Line (Ripper Piping) — HOSE · Parts Book hal. 180270 · S/N J11587-UP" },
+  35:{ partNo:"14X-78-11260", desc:"⚠ Verifikasi gambar · Rear Hydraulic Line (Ripper Piping) — HOSE · Parts Book hal. 180270 · S/N J11587-UP" }
+};
+(function(){
+  const base = CBM_SAFETY_PARTS['D85ESS-2A'] || [];
+  base.forEach(p=>{ const x = CBM_PB_D85ESS2[p.no]; if(x){ p.partNo = x.partNo; p.desc = x.desc; } });
+  // Unit DZ-04 bertipe D85ESS-2 → model sendiri dengan daftar yang sama (katalog Dozer D85ESS-2)
+  CBM_SAFETY_PARTS['D85ESS-2'] = base.map(p=>Object.assign({}, p));
+})();
+
+/* ===== Critical Parts: data kustom (Part Number, Description, edit/tambah/hapus) =====
+   Disimpan di appStorage 'cbm-critical-parts-custom' (shared). Master bawaan (CBM_SAFETY_PARTS) tidak diubah:
+   { [model]: { edits:{ [partKey]:{...field} }, added:[{key,...}], deleted:[partKey] } } — partKey bawaan = 'b'+no. */
+let cbmCpCustom = {};
+async function loadCBMCriticalPartsCustom(){
+  try{
+    const raw = await appStorage.get('cbm-critical-parts-custom');
+    cbmCpCustom = raw ? JSON.parse(raw.value) : {};
+    if(!cbmCpCustom || typeof cbmCpCustom!=='object') cbmCpCustom = {};
+  }catch(e){ cbmCpCustom = {}; }
+}
+async function saveCBMCriticalPartsCustom(){
+  try{ await appStorage.set('cbm-critical-parts-custom', JSON.stringify(cbmCpCustom)); }
+  catch(e){ alert('Gagal menyimpan perubahan Critical Parts: '+(e&&e.message||e)); }
+}
+function cbmCpCanEdit(){
+  try{ return (typeof canEditPanel==='function' && canEditPanel('cbm')) || (typeof isFahmiFanani==='function' && isFahmiFanani()); }
+  catch(e){ return false; }
+}
+function cbmCpBucket(model){
+  if(!cbmCpCustom[model]) cbmCpCustom[model] = { edits:{}, added:[], deleted:[] };
+  const b = cbmCpCustom[model];
+  b.edits = b.edits||{}; b.added = b.added||[]; b.deleted = b.deleted||[];
+  return b;
+}
+/** Daftar part efektif model: master + edit + tambahan − hapus. Tiap item punya _key, _src ('base'|'new'), _mod. */
+function cbmSafetyParts(model){
+  const base = CBM_SAFETY_PARTS[model] || [];
+  const b = (cbmCpCustom && cbmCpCustom[model]) || { edits:{}, added:[], deleted:[] };
+  const out = [];
+  base.forEach(p=>{
+    const key = 'b'+p.no;
+    if((b.deleted||[]).includes(key)) return;
+    const ed = (b.edits||{})[key];
+    out.push(Object.assign({}, p, ed||{}, { _key:key, _src:'base', _mod: !!ed && Object.keys(ed).length>0 }));
+  });
+  (b.added||[]).forEach(a=> out.push(Object.assign({ qty:null, interval:'', targetHm:null }, a, { _key:a.key, _src:'new', _mod:false })));
+  let n = 0;
+  out.forEach(p=>{ n++; if(p._src==='new') p.no = n; });
+  return out;
+}
+
 let cbmSafetyModel = 'WA500-6R';
 let cbmSafetyUnitCode = '';
 
@@ -29353,6 +29564,33 @@ function cbmSafetyLifetimePctCell(pct){
   return `<b style="color:${color}">${Number(pct).toLocaleString('id-ID',{maximumFractionDigits:1})}%</b>`;
 }
 
+/** Kunci status (untuk filter, warna & export) dari cbmSafetyStatus(). */
+function cbmSafetyStatusKey(st){
+  if(!st) return 'na';
+  if(st.label==='REPLACE') return 'replace';
+  if(st.label==='DUE SOON') return 'due';
+  if(st.label==='WATCH') return 'watch';
+  if(st.label==='OK') return 'ok';
+  return 'na';
+}
+const CBM_SAFETY_COLORS = { replace:'#E5484D', due:'#FF6B35', watch:'#FFC72C', ok:'#4CAF6D', na:'#5b6575' };
+const CBM_SAFETY_LABELS = { replace:'Replace', due:'Due Soon', watch:'Watch', ok:'OK', na:'Kalender' };
+let cbmSafetyFilter = 'all';
+let cbmSafetySearch = '';
+
+/** Hitung distribusi status seluruh part model pada HM unit tertentu. */
+function cbmSafetyCounts(model, unitHm){
+  const parts = cbmSafetyParts(model);
+  const c = { replace:0, due:0, watch:0, ok:0, na:0, total:parts.length, maxPct:null };
+  parts.forEach(p=>{
+    const k = cbmSafetyStatusKey(cbmSafetyStatus(p, unitHm));
+    c[k]++;
+    const pct = cbmSafetyRemainPct(p.targetHm, unitHm);
+    if(pct!=null && (c.maxPct==null || pct>c.maxPct)) c.maxPct = pct;
+  });
+  return c;
+}
+
 function renderCBMSafety(){
   const models = cbmSafetyModels();
   if(!models.includes(cbmSafetyModel)) cbmSafetyModel = models[0] || 'WA500-6R';
@@ -29380,39 +29618,90 @@ function renderCBMSafety(){
   }
 
   const unitHm = cbmSafetyUnitCode ? cbmUnitCurrentHM(cbmSafetyUnitCode) : null;
-  const parts = CBM_SAFETY_PARTS[cbmSafetyModel] || CBM_SAFETY_PARTS['D85ESS-2A'] || [];
+  const parts = cbmSafetyParts(cbmSafetyModel);
+  const canEdit = cbmCpCanEdit();
+  const addBtn = document.getElementById('cbm-safety-add'); if(addBtn) addBtn.style.display = canEdit ? '' : 'none';
+  const thAct = document.getElementById('cbm-safety-th-act'); if(thAct) thAct.style.display = canEdit ? '' : 'none';
+  const COLS = canEdit ? 12 : 11;
+  const cnt = cbmSafetyCounts(cbmSafetyModel, unitHm);
 
   const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
   set('cbm-safety-kpi-model', cbmSafetyModel);
   set('cbm-safety-kpi-parts', parts.length);
+  { const filled = parts.filter(p=>String(p.partNo||'').trim()).length; const h = document.getElementById('cbm-safety-kpi-parts'); if(h && h.nextElementSibling) h.nextElementSibling.textContent = `Part No terisi ${filled}/${parts.length}`; }
   set('cbm-safety-kpi-hm', unitHm!=null ? Number(unitHm).toLocaleString('id-ID') : '—');
-  const dueCount = parts.filter(p=>{
-    if(p.targetHm==null || !(Number(p.targetHm)>0) || unitHm==null || isNaN(Number(unitHm))) return false;
-    const pct = cbmSafetyRemainPct(p.targetHm, unitHm);
-    return pct!=null && pct >= 100;
-  }).length;
-  set('cbm-safety-kpi-due', dueCount);
+  set('cbm-safety-kpi-due', cnt.replace);
+  const dueCard = document.getElementById('cbm-safety-kpi-due-card');
+  if(dueCard){ dueCard.classList.toggle('k-red', cnt.replace>0); }
+
+  // filter chips + counts
+  set('cbm-cpf-all', parts.length);
+  ['replace','due','watch','ok'].forEach(k=> set('cbm-cpf-'+k, cnt[k]));
+  document.querySelectorAll('#cbm-safety-filter button').forEach(b=> b.classList.toggle('active', b.dataset.cpf===cbmSafetyFilter));
+
+  // distribusi status
+  const dist = document.getElementById('cbm-safety-dist');
+  if(dist){
+    const tot = Math.max(1, cnt.replace+cnt.due+cnt.watch+cnt.ok);
+    const seg = ['replace','due','watch','ok'].map(k=> cnt[k] ? `<i style="width:${cnt[k]/tot*100}%;background:${CBM_SAFETY_COLORS[k]}" title="${CBM_SAFETY_LABELS[k]}: ${cnt[k]}"></i>` : '').join('');
+    const leg = ['replace','due','watch','ok'].map(k=>`<span><em style="background:${CBM_SAFETY_COLORS[k]}"></em>${CBM_SAFETY_LABELS[k]}<b>${cnt[k]}</b></span>`).join('')
+      + (cnt.na ? `<span><em style="background:${CBM_SAFETY_COLORS.na}"></em>Interval kalender<b>${cnt.na}</b></span>` : '');
+    dist.innerHTML = unitHm==null
+      ? '<div class="hint">HM unit belum tersedia — status lifetime tidak dapat dihitung.</div>'
+      : `<div class="track">${seg}</div><div class="legend">${leg}</div>`;
+  }
 
   const tbody = document.getElementById('cbm-safety-tbody');
   if(!tbody) return;
   if(!parts.length){
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="9">No critical parts list for this model.</td></tr>';
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="${COLS}">Belum ada critical part untuk model ini.${canEdit?' Klik “＋ Tambah Part”.':''}</td></tr>`;
+    set('cbm-safety-note','');
     return;
   }
-  tbody.innerHTML = parts.map(p=>{
-    const targetHm = p.targetHm;
-    const pct = cbmSafetyRemainPct(targetHm, unitHm);
+  const q = cbmSafetySearch.trim().toLowerCase();
+  const rows = parts.map(p=>{
     const st = cbmSafetyStatus(p, unitHm);
+    return { p, st, key: cbmSafetyStatusKey(st), pct: cbmSafetyRemainPct(p.targetHm, unitHm) };
+  }).filter(r=>{
+    if(cbmSafetyFilter!=='all' && r.key!==cbmSafetyFilter) return false;
+    if(q){
+      const hay = ((r.p.name||'')+' '+(r.p.partNo||'')+' '+(r.p.desc||'')+' '+(r.p.location||'')+' '+(r.p.group||'')+' '+(r.p.interval||'')).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  set('cbm-safety-note', `Menampilkan ${rows.length} dari ${parts.length} part · Lifetime % = HM Sekarang ÷ Target HM × 100 · Replace ≥100% · Due Soon ≥80% · Watch ≥60%`);
+  if(!rows.length){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="${COLS}">Tidak ada part yang cocok dengan filter.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(({p, st, key, pct})=>{
+    const targetHm = p.targetHm;
+    const col = CBM_SAFETY_COLORS[key];
     const pctCell = pct!=null
-      ? cbmSafetyLifetimePctCell(pct)
+      ? `<div class="cbm-lt"><div class="bar"><i style="width:${Math.min(100,Math.max(0,pct))}%;background:${col}"></i></div><b style="color:${col}">${Number(pct).toLocaleString('id-ID',{maximumFractionDigits:1})}%</b></div>`
       : (p.targetYears!=null ? `<span class="hint">${p.targetYears} yr calendar</span>` : '—');
     const statusPill = st.cls
       ? `<span class="pill ${st.cls}">${st.label}</span>`
       : `<span class="pill">${st.label}</span>`;
     const loc = p.location || (p.group && p.group!=='Critical Hydraulic Hose' ? p.group : '') || '—';
-    return `<tr>
+    const cls = key==='na' ? '' : ' class="cp-'+key+'"';
+    const k = escUH(p._key);
+    const badge = (p._src==='new' ? '<span class="pill cp-new">BARU</span>' : (p._mod ? '<span class="pill cp-mod">EDIT</span>' : ''));
+    const pnCell = canEdit
+      ? `<input type="text" class="cbm-cp-in pn" value="${escUH(p.partNo||'')}" placeholder="Part number…" data-cpk="${k}" data-cpf="partNo" maxlength="60">`
+      : (p.partNo ? `<span class="cbm-cp-txt pn">${escUH(p.partNo)}</span>` : '<span class="hint">—</span>');
+    const descCell = canEdit
+      ? `<input type="text" class="cbm-cp-in" value="${escUH(p.desc||'')}" placeholder="Description…" data-cpk="${k}" data-cpf="desc" maxlength="500" title="${escUH(p.desc||'')}">`
+      : (p.desc ? `<span class="cbm-cp-txt">${escUH(p.desc)}</span>` : '<span class="hint">—</span>');
+    const actCell = canEdit
+      ? `<td><div class="cbm-cp-act"><button type="button" title="Edit lengkap" onclick="cbmCpOpenModal('${k}')">✎</button><button type="button" class="del" title="${p._src==='new'?'Hapus part':'Sembunyikan part'}" onclick="cbmCpDelete('${k}')">🗑</button></div></td>`
+      : '';
+    return `<tr${cls}>
       <td>${p.no}</td>
-      <td style="text-align:left;white-space:normal;min-width:200px;">${escUH(p.name)}${p.group==='Critical Hydraulic Hose'?' <span class="pill" style="margin-left:4px;font-size:9px;">HYD HOSE</span>':''}</td>
+      <td style="text-align:left;white-space:normal;min-width:200px;">${escUH(p.name)}${p.group==='Critical Hydraulic Hose'?' <span class="pill" style="margin-left:4px;font-size:9px;">HYD HOSE</span>':''}${badge}</td>
+      <td style="text-align:left;min-width:140px;">${pnCell}</td>
+      <td style="text-align:left;min-width:180px;">${descCell}</td>
       <td style="text-align:left;white-space:normal;min-width:160px;font-size:11px;color:var(--text-dim)">${escUH(loc)}</td>
       <td>${p.qty!=null?p.qty:'—'}</td>
       <td style="text-align:left;white-space:normal;min-width:150px;font-size:11px;color:var(--text-dim)">${escUH(p.interval||'')}</td>
@@ -29420,8 +29709,190 @@ function renderCBMSafety(){
       <td>${unitHm!=null?Number(unitHm).toLocaleString('id-ID'):'—'}</td>
       <td>${pctCell}</td>
       <td>${statusPill}</td>
+      ${actCell}
     </tr>`;
   }).join('');
+}
+
+/* ---- aksi edit / tambah / hapus Critical Parts ---- */
+function cbmCpFind(key){ return cbmSafetyParts(cbmSafetyModel).find(p=>p._key===key) || null; }
+async function cbmCpSetField(key, field, value){
+  if(!cbmCpCanEdit()){ alert('Anda tidak memiliki hak edit pada menu CBM.'); renderCBMSafety(); return; }
+  const m = cbmSafetyModel, b = cbmCpBucket(m);
+  value = String(value||'').trim();
+  if(key.charAt(0)==='b'){
+    const base = (CBM_SAFETY_PARTS[m]||[]).find(p=>'b'+p.no===key);
+    const baseVal = base ? String(base[field]||'') : '';
+    b.edits[key] = b.edits[key] || {};
+    if(value===baseVal) delete b.edits[key][field]; else b.edits[key][field] = value;
+    if(!Object.keys(b.edits[key]).length) delete b.edits[key];
+  } else {
+    const a = b.added.find(x=>x.key===key); if(a) a[field] = value;
+  }
+  await saveCBMCriticalPartsCustom();
+  renderCBMSafety();
+}
+window.cbmCpDelete = async function(key){
+  if(!cbmCpCanEdit()) return;
+  const p = cbmCpFind(key); if(!p) return;
+  if(!confirm(p._src==='new' ? `Hapus part "${p.name}"?` : `Sembunyikan part bawaan "${p.name}" dari daftar model ${cbmSafetyModel}?`)) return;
+  const b = cbmCpBucket(cbmSafetyModel);
+  if(p._src==='new') b.added = b.added.filter(x=>x.key!==key);
+  else { if(!b.deleted.includes(key)) b.deleted.push(key); }
+  await saveCBMCriticalPartsCustom();
+  renderCBMSafety();
+};
+window.cbmCpOpenModal = function(key){
+  if(!cbmCpCanEdit()){ alert('Anda tidak memiliki hak edit pada menu CBM.'); return; }
+  const isNew = !key;
+  const p = isNew ? { name:'', partNo:'', desc:'', location:'', qty:'', interval:'', targetHm:'', _src:'new' } : cbmCpFind(key);
+  if(!p) return;
+  const old = document.getElementById('cbm-cp-modal-bg'); if(old) old.remove();
+  const bg = document.createElement('div');
+  bg.className = 'cbm-cp-modal-bg'; bg.id = 'cbm-cp-modal-bg';
+  const v = x => escUH(x==null?'':x);
+  const loc = p.location || (p.group && p.group!=='Critical Hydraulic Hose' ? p.group : '') || '';
+  bg.innerHTML = `<div class="cbm-cp-modal" role="dialog" aria-modal="true">
+    <header><h3>${isNew?'Tambah Critical Part':'Edit Critical Part'} · ${escUH(cbmSafetyModel)}</h3><button type="button" data-x="close" aria-label="Tutup">×</button></header>
+    <div class="body">
+      <div class="full"><label>Critical Part *</label><input id="cpm-name" value="${v(p.name)}" maxlength="160" placeholder="mis. Fuel hose (fuel tank - water separator)"></div>
+      <div><label>Part Number</label><input id="cpm-pn" value="${v(p.partNo)}" maxlength="60" placeholder="mis. 6251-71-6120"></div>
+      <div><label>Q'ty</label><input id="cpm-qty" type="number" min="0" step="1" value="${v(p.qty)}"></div>
+      <div class="full"><label>Description</label><textarea id="cpm-desc" maxlength="500" placeholder="Deskripsi part / spesifikasi / catatan">${v(p.desc)}</textarea></div>
+      <div class="full"><label>Function / Location</label><input id="cpm-loc" value="${v(loc)}" maxlength="160"></div>
+      <div class="full"><label>Replacement Interval</label><input id="cpm-int" value="${v(p.interval)}" maxlength="200" placeholder="mis. Every 2 years or every 8000 hours"></div>
+      <div><label>Target HM</label><input id="cpm-hm" type="number" min="0" step="1" value="${v(p.targetHm)}"></div>
+      <div><label>Target (tahun, opsional)</label><input id="cpm-yr" type="number" min="0" step="0.5" value="${v(p.targetYears)}"></div>
+    </div>
+    <footer>
+      <div>${(!isNew && p._mod) ? '<button type="button" class="btn small secondary" data-x="reset">↺ Kembalikan ke bawaan</button>' : ''}</div>
+      <div class="r"><button type="button" class="btn small secondary" data-x="close">Batal</button><button type="button" class="btn small" data-x="save">Simpan</button></div>
+    </footer></div>`;
+  document.body.appendChild(bg);
+  const close = ()=>{ bg.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e=>{ if(e.key==='Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  bg.addEventListener('mousedown', e=>{ if(e.target===bg) close(); });
+  bg.addEventListener('click', async e=>{
+    const x = e.target.closest('[data-x]'); if(!x) return;
+    const act = x.dataset.x;
+    if(act==='close') return close();
+    const m = cbmSafetyModel, b = cbmCpBucket(m);
+    if(act==='reset'){
+      delete b.edits[key]; await saveCBMCriticalPartsCustom(); close(); renderCBMSafety(); return;
+    }
+    if(act==='save'){
+      const g = id => document.getElementById(id).value.trim();
+      const name = g('cpm-name');
+      if(!name){ alert('Nama Critical Part wajib diisi.'); return; }
+      const numOrNull = id => { const t = g(id); if(t==='') return null; const n = Number(t); return isNaN(n) ? null : n; };
+      const fields = { name, partNo:g('cpm-pn'), desc:g('cpm-desc'), location:g('cpm-loc'), interval:g('cpm-int'),
+                       qty:numOrNull('cpm-qty'), targetHm:numOrNull('cpm-hm'), targetYears:numOrNull('cpm-yr') };
+      if(isNew){
+        b.added.push(Object.assign({ key:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5) }, fields));
+      } else if(key.charAt(0)==='b'){
+        const base = (CBM_SAFETY_PARTS[m]||[]).find(q=>'b'+q.no===key) || {};
+        const ed = {};
+        Object.keys(fields).forEach(f=>{
+          const bv = base[f]==null ? '' : base[f];
+          const nv = fields[f]==null ? '' : fields[f];
+          if(f==='location' && !base.location && nv===loc) return;
+          if(String(bv)!==String(nv)) ed[f] = fields[f];
+        });
+        if(Object.keys(ed).length) b.edits[key] = ed; else delete b.edits[key];
+      } else {
+        const a = b.added.find(q=>q.key===key); if(a) Object.assign(a, fields);
+      }
+      await saveCBMCriticalPartsCustom();
+      close(); renderCBMSafety();
+    }
+  });
+  setTimeout(()=>{ const f = document.getElementById(isNew?'cpm-name':'cpm-pn'); if(f) f.focus(); }, 30);
+};
+
+/** Warna sel status untuk Excel (gaya conditional format Excel). */
+const CBM_XL_STATUS = {
+  replace:{ fill:'FFC7CE', font:'9C0006' }, due:{ fill:'FFE0CC', font:'9C4A00' },
+  watch:{ fill:'FFEB9C', font:'7F6000' },   ok:{ fill:'C6EFCE', font:'006100' }, na:{ fill:'E7E9ED', font:'4B5563' }
+};
+function cbmXlPaintStatusCol(XS, ws, colIdx, keyOf){
+  const rg = XS.utils.decode_range(ws['!ref']);
+  for(let r=0;r<=rg.e.r;r++){
+    const c = ws[XS.utils.encode_cell({r, c:colIdx})];
+    if(!c || c.t!=='s' || !c.s) continue;
+    const k = keyOf(String(c.v||''));
+    if(!k) continue;
+    const col = CBM_XL_STATUS[k];
+    c.s.fill = { patternType:'solid', fgColor:{ rgb:col.fill } };
+    c.s.font = Object.assign({}, c.s.font||{}, { bold:true, color:{ rgb:col.font } });
+    c.s.alignment = Object.assign({}, c.s.alignment||{}, { horizontal:'center' });
+  }
+}
+const CBM_XL_STATUS_BY_LABEL = { 'REPLACE':'replace', 'DUE SOON':'due', 'WATCH':'watch', 'OK':'ok', 'CRITICAL':'replace', 'GOOD':'ok' };
+
+function cbmXlPeriodLine(){
+  const f = (typeof cbmGetFilters==='function') ? cbmGetFilters() : {};
+  const per = (f.start||f.end) ? `Periode: ${f.start||'…'} s/d ${f.end||'…'}` : 'Periode: Semua';
+  return per + ' · Diunduh: ' + new Date().toLocaleString('id-ID');
+}
+function cbmXlDate(){ return new Date().toISOString().slice(0,10); }
+
+/** Export Excel — Critical Parts — Periodic Replacement. */
+function cbmExportSafetyExcel(){
+  if(typeof XLSX==='undefined'){ alert('Library Excel belum termuat.'); return; }
+  const model = cbmSafetyModel;
+  const parts = cbmSafetyParts(model);
+  if(!parts.length){ alert('Tidak ada data Critical Parts untuk model ini.'); return; }
+  const unitCode = cbmSafetyUnitCode || '';
+  const unitHm = unitCode ? cbmUnitCurrentHM(unitCode) : null;
+  const num = v => (v==null||isNaN(Number(v))) ? '' : Number(v);
+  const hmTxt = unitHm!=null ? Number(unitHm).toLocaleString('id-ID') : '—';
+
+  const head = ['No','Critical Part','Part Number','Description','Function / Location','Qty','Replacement Interval','Target HM','HM Sekarang','Sisa HM','Lifetime (%)','Status'];
+  const a1 = [
+    ['Critical Parts — Periodic Replacement'],
+    [`Model: ${model} · Unit: ${unitCode||'—'} · HM Sekarang: ${hmTxt}`],
+    [cbmXlPeriodLine()],
+    [],
+    head
+  ];
+  parts.forEach(p=>{
+    const st = cbmSafetyStatus(p, unitHm);
+    const pct = cbmSafetyRemainPct(p.targetHm, unitHm);
+    const loc = p.location || (p.group && p.group!=='Critical Hydraulic Hose' ? p.group : '') || '';
+    const sisa = (p.targetHm>0 && unitHm!=null) ? Number(p.targetHm) - Number(unitHm) : '';
+    a1.push([p.no, p.name+(p.group==='Critical Hydraulic Hose'?' [HYD HOSE]':''), p.partNo||'', p.desc||'', loc, num(p.qty), p.interval||'', num(p.targetHm), unitHm!=null?Number(unitHm):'', sisa, pct!=null?pct:'', st.label]);
+  });
+  const ws1 = XLSX.utils.aoa_to_sheet(a1);
+  ws1['!cols'] = [{wch:6},{wch:46},{wch:20},{wch:34},{wch:28},{wch:6},{wch:38},{wch:11},{wch:13},{wch:11},{wch:12},{wch:12}];
+
+  // Ringkasan semua unit se-model
+  const a2 = [
+    [`Ringkasan Critical Parts per Unit — Model ${model}`],
+    [`Jumlah part: ${parts.length} · ${cbmXlPeriodLine()}`],
+    [],
+    ['Unit','Category','HM Sekarang','Replace (≥100%)','Due Soon (≥80%)','Watch (≥60%)','OK','Lifetime Tertinggi (%)','Status Unit']
+  ];
+  cbmSafetyUnitsForModel(model).forEach(u=>{
+    const hm = cbmUnitCurrentHM(u.code);
+    const c = cbmSafetyCounts(model, hm);
+    const worst = c.replace ? 'REPLACE' : c.due ? 'DUE SOON' : c.watch ? 'WATCH' : (hm!=null ? 'OK' : '—');
+    a2.push([u.code, u.category||'', hm!=null?Number(hm):'', c.replace, c.due, c.watch, c.ok, c.maxPct!=null?c.maxPct:'', worst]);
+  });
+  if(a2.length===4) a2.push(['—','Tidak ada unit untuk model ini','','','','','','','']);
+  const ws2 = XLSX.utils.aoa_to_sheet(a2);
+  ws2['!cols'] = [{wch:12},{wch:18},{wch:13},{wch:16},{wch:16},{wch:14},{wch:8},{wch:20},{wch:14}];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws1, 'Critical Parts');
+  XLSX.utils.book_append_sheet(wb, ws2, 'Ringkasan Unit');
+  xlSaveStyled(wb, `CBM_Critical_Parts_${model}_${unitCode||'all'}_${cbmXlDate()}.xlsx`, {
+    editable: true,   // sel isi tidak terkunci; hanya judul + header tabel yang terkunci
+    decorate: function(XS, ws, name){
+      if(name==='Critical Parts') cbmXlPaintStatusCol(XS, ws, 11, v=> CBM_XL_STATUS_BY_LABEL[v] || (/YR$/.test(v)?'na':null));
+      else if(name==='Ringkasan Unit') cbmXlPaintStatusCol(XS, ws, 8, v=> CBM_XL_STATUS_BY_LABEL[v] || null);
+    }
+  });
 }
 
 function switchCBMTab(tab){
@@ -29598,6 +30069,32 @@ function cbmBuildUnitCardModel(unit, allRows, stats){
   return { unit, unitHm, healths, overall, eventCount: unitRows.length, unplanCount: unitRows.filter(r=>cbmIsUnplan(r.planUnplan)).length };
 }
 
+/** Baris breakdown CBM (per unit bila unitCode diisi) sesuai filter periode — dasar kartu & export. */
+function cbmAssetBaseRows(f, unitCode, ignoreUnitFilter){
+  const list = (typeof dailyRecords!=='undefined' && Array.isArray(dailyRecords)) ? dailyRecords : [];
+  return list.filter(r=>{
+    if(r.category!=='Breakdown') return false;
+    if(unitCode && r.unitCode!==unitCode) return false;
+    if(!ignoreUnitFilter && f.unit && r.unitCode!==f.unit) return false;
+    if(f.start && r.tanggal && r.tanggal < f.start) return false;
+    if(f.end && r.tanggal && r.tanggal > f.end) return false;
+    const comp = normalizeCBMComponent(bdCatPrimary(r)||r.bdcategory, r.jobDesc);
+    if(!comp) return false;
+    const unit = cbmUnitByCode(r.unitCode);
+    if(!cbmIsCompKeyAllowedForUnit(comp, unit)) return false;
+    r._cbmComp = comp;
+    return true;
+  });
+}
+/** Status unit dari Overall Health: ≥80 GOOD, 60–79 WATCH, <60 CRITICAL. */
+function cbmUnitState(overall){
+  if(overall>=80) return { key:'good',  label:'Good',     color:'#4CAF6D' };
+  if(overall>=60) return { key:'watch', label:'Watch',    color:'#FFC72C' };
+  return               { key:'crit',  label:'Critical', color:'#E5484D' };
+}
+let cbmSuFilter = 'all';
+let cbmSuSearch = '';
+
 function renderCBMUnitCards(rows, stats){
   const wrap = document.getElementById('cbm-unit-cards');
   if(!wrap) return;
@@ -29612,46 +30109,141 @@ function renderCBMUnitCards(rows, stats){
   if(titleEl) titleEl.style.display = '';
   const f = cbmGetFilters();
   const units = (UNITS||[]).filter(u => !f.unit || u.code===f.unit);
-  // use unfiltered-by-comp rows for unit cards so health reflects full unit picture under date/unit filter
-  const baseRows = (()=>{
-    const list = (typeof dailyRecords!=='undefined' && Array.isArray(dailyRecords)) ? dailyRecords : [];
-    return list.filter(r=>{
-      if(r.category!=='Breakdown') return false;
-      if(f.unit && r.unitCode!==f.unit) return false;
-      if(f.start && r.tanggal && r.tanggal < f.start) return false;
-      if(f.end && r.tanggal && r.tanggal > f.end) return false;
-      const comp = normalizeCBMComponent(bdCatPrimary(r)||r.bdcategory, r.jobDesc);
-      if(!comp) return false;
-       const unit = cbmUnitByCode(r.unitCode);
-       if(!cbmIsCompKeyAllowedForUnit(comp, unit)) return false;
-       r._cbmComp = comp;
-      return true;
-    });
-  })();
+  const baseRows = cbmAssetBaseRows(f, '', false);
 
   if(!units.length){ wrap.innerHTML = '<div class="hint">No units available.</div>'; return; }
 
-  wrap.innerHTML = units.map(u=>{
-    const model = cbmBuildUnitCardModel(u, baseRows, stats);
+  const models = units.map(u=>({ u, model: cbmBuildUnitCardModel(u, baseRows, stats) }));
+  const cnt = { all:models.length, crit:0, watch:0, good:0 };
+  models.forEach(m=>{ cnt[cbmUnitState(m.model.overall).key]++; });
+  const setTxt=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  ['all','crit','watch','good'].forEach(k=> setTxt('cbm-su-n-'+k, cnt[k]));
+  document.querySelectorAll('#cbm-su-filter button').forEach(b=> b.classList.toggle('active', b.dataset.su===cbmSuFilter));
+  const avg = models.length ? Math.round(models.reduce((a,m)=>a+m.model.overall,0)/models.length) : 0;
+  setTxt('cbm-su-sub', `${models.length} unit · rata-rata health ${avg}% · ${cnt.crit} critical · ${cnt.watch} watch`);
+
+  const q = cbmSuSearch.trim().toLowerCase();
+  const shown = models.filter(({u, model})=>{
+    if(cbmSuFilter!=='all' && cbmUnitState(model.overall).key!==cbmSuFilter) return false;
+    if(q && !((u.code||'')+' '+(u.type||'')+' '+(u.category||'')+' '+(u.serial||'')).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if(!shown.length){ wrap.innerHTML = '<div class="cbm-su-empty">Tidak ada unit yang cocok dengan filter / pencarian.</div>'; return; }
+
+  wrap.innerHTML = shown.map(({u, model})=>{
     const active = cbmSelectedUnit===u.code ? ' active' : '';
-    const photo = (typeof getUnitPhoto==='function') ? getUnitPhoto(u.category, u.type) : null;
-    const topHealth = model.healths.slice(0,4);
-    const bars = topHealth.map(h=>`
+    const stt = cbmUnitState(model.overall);
+    // 3 komponen dengan health terendah — paling relevan untuk dipantau
+    const worst = model.healths.slice().sort((a,b)=>a.health-b.health).slice(0,3);
+    const bars = worst.map(h=>`
       <div class="cbm-health-row">
-        <span class="hn" title="${h.key}">${cbmComponentIcon(h.key)}${h.key}</span>
+        <span class="hn" title="${escUH(h.key)}">${cbmComponentIcon(h.key)}${escUH(h.key)}</span>
         <div class="cbm-health-bar"><i style="width:${h.health}%;background:${cbmHealthColor(h.health)}"></i></div>
         <span class="hp" style="color:${cbmHealthColor(h.health)}">${h.health}%</span>
       </div>`).join('');
-    return `<div class="cbm-asset-card${active}" onclick="cbmSelectUnit('${u.code}')">
+    // ringkasan Critical Parts (model unit sama)
+    let cpHtml = '';
+    if(CBM_SAFETY_PARTS[u.type] && model.unitHm!=null){
+      const c = cbmSafetyCounts(u.type, model.unitHm);
+      cpHtml = `<div class="cbm-su-sec">Critical Parts · ${c.total}</div>
+        <div class="cbm-su-cp"><span class="${c.replace?'r':''}">${c.replace} replace</span><span class="${c.due?'d':''}">${c.due} due</span><span class="${c.watch?'w':''}">${c.watch} watch</span><span class="o">${c.ok} ok</span></div>`;
+    }
+    return `<div class="cbm-asset-card${active}" style="--sc:${stt.color}" onclick="cbmSelectUnit('${u.code}')">
       <div class="cbm-asset-body">
-        <div class="cbm-asset-code">${escUH(u.code)}</div>
-        <div class="cbm-asset-meta">${escUH(u.type)} · ${escUH(u.category||'')}</div>
-        <div class="cbm-asset-hm">HM ${model.unitHm!=null?model.unitHm.toLocaleString('id-ID'):'—'} · Health <b style="color:${cbmHealthColor(model.overall)}">${model.overall}%</b></div>
+        <div class="cbm-su-top">
+          <div>
+            <div class="cbm-asset-code">${escUH(u.code)}</div>
+            <div class="cbm-asset-meta" title="${escUH(u.type)} · ${escUH(u.category||'')}">${escUH(u.type)} · ${escUH(u.category||'')}</div>
+            <div class="cbm-asset-hm">HM ${model.unitHm!=null?model.unitHm.toLocaleString('id-ID'):'—'}</div>
+          </div>
+          <div class="cbm-ring" style="--p:${model.overall};--c:${stt.color}" title="Overall health ${model.overall}%"><b>${model.overall}</b></div>
+        </div>
+        <span class="cbm-su-state">${stt.label}</span>
+        <div class="cbm-su-sec">Komponen terendah</div>
         ${bars}
+        ${cpHtml}
         <div class="hint" style="margin-top:8px;">BD ${model.eventCount} · Unplan ${model.unplanCount}</div>
       </div>
     </div>`;
   }).join('');
+}
+
+/** Export Excel Asset Analysis. unitCode kosong = seluruh unit; diisi = satu unit (+ breakdown terbaru). */
+function cbmExportAssetExcel(unitCode){
+  if(typeof XLSX==='undefined'){ alert('Library Excel belum termuat.'); return; }
+  const f = cbmGetFilters();
+  const all = (UNITS||[]).filter(u => unitCode ? u.code===unitCode : (!f.unit || u.code===f.unit));
+  if(!all.length){ alert('Tidak ada unit untuk diexport.'); return; }
+  const baseRows = cbmAssetBaseRows(f, '', true);
+  const models = all.map(u=>({ u, m: cbmBuildUnitCardModel(u, baseRows, null) }));
+  const nz = v => (v==null||isNaN(Number(v))) ? '' : Number(v);
+  const scope = unitCode ? `Unit ${unitCode}` : `${models.length} unit`;
+
+  const a1 = [
+    ['Asset Analysis — Ringkasan Unit'],
+    [`${scope} · ${cbmXlPeriodLine()}`],
+    [],
+    ['Unit','Type','Category','Serial','HM Sekarang','Overall Health (%)','Status','Breakdown','Plan','Unplan','Durasi (jam)','Komponen Critical (<60%)','Komponen Watch (60-79%)','Critical Parts ≥100%','Critical Parts Due Soon']
+  ];
+  const a2 = [
+    ['Asset Analysis — Detail Komponen & Life Time'],
+    [`${scope} · Lifetime % = HM Sekarang ÷ Target Life × 100 · ${cbmXlPeriodLine()}`],
+    [],
+    ['Unit','Type','Group','Component','Health (%)','Status','Target Life (HM)','HM Sekarang','Sisa HM','Lifetime (%)','Events','Plan','Unplan','Durasi (jam)','Avg HM Gap (HM)']
+  ];
+  const jam = v => Math.round((Number(v)||0)*10)/10;
+  models.forEach(({u,m})=>{
+    const uRows = baseRows.filter(r=>r.unitCode===u.code && r._cbmComp);
+    const planCount = uRows.filter(r=>cbmIsPlan(r.planUnplan)).length;
+    const totalJam = jam(uRows.reduce((s,r)=>s+(Number(r.duration)||0),0));
+    const uType = String(u.type||'').trim();
+    const stt = cbmUnitState(m.overall);
+    const crit = m.healths.filter(h=>h.health<60).length;
+    const watch = m.healths.filter(h=>h.health>=60 && h.health<80).length;
+    let cpR='', cpD='';
+    if(CBM_SAFETY_PARTS[u.type] && m.unitHm!=null){ const c = cbmSafetyCounts(u.type, m.unitHm); cpR=c.replace; cpD=c.due; }
+    a1.push([u.code, u.type||'', u.category||'', u.serial||'', nz(m.unitHm), m.overall, stt.label.toUpperCase(), m.eventCount, planCount, m.unplanCount, totalJam, crit, watch, cpR, cpD]);
+    m.healths.forEach(h=>{
+      const target = Number(h.targetLife)||0;
+      const used = m.unitHm;
+      const sisa = (used!=null && target>0) ? target - Number(used) : '';
+      const pct = (used!=null && target>0) ? Math.round(Number(used)/target*1000)/10 : '';
+      const hs = h.health>=80 ? 'GOOD' : h.health>=60 ? 'WATCH' : 'CRITICAL';
+      const planComp = uRows.filter(r=>cbmIsPlan(r.planUnplan) && cbmEventMatchesCompDef(h, r._cbmComp, uType)).length;
+      a2.push([u.code, u.type||'', h.group||h.cbmKey||h.key, h.key, h.health, hs, target||'', nz(used), sisa, pct, h.count, planComp, h.unplan, jam(h.hours), h.avgGap!=null?Math.round(h.avgGap):'']);
+    });
+  });
+  const ws1 = XLSX.utils.aoa_to_sheet(a1);
+  ws1['!cols'] = [{wch:12},{wch:14},{wch:16},{wch:18},{wch:13},{wch:18},{wch:11},{wch:11},{wch:9},{wch:9},{wch:13},{wch:24},{wch:24},{wch:20},{wch:22}];
+  const ws2 = XLSX.utils.aoa_to_sheet(a2);
+  ws2['!cols'] = [{wch:12},{wch:14},{wch:18},{wch:26},{wch:11},{wch:11},{wch:16},{wch:13},{wch:12},{wch:12},{wch:9},{wch:9},{wch:9},{wch:13},{wch:16}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws1, 'Ringkasan Unit');
+  XLSX.utils.book_append_sheet(wb, ws2, 'Detail Komponen');
+
+  // Sheet Breakdown: rincian Plan/Unplan + Durasi (export semua unit ditambah kolom Unit)
+  const codes = new Set(all.map(u=>u.code));
+  const rec = baseRows.filter(r=>codes.has(r.unitCode)).sort((a,b)=>
+    String(a.unitCode||'').localeCompare(String(b.unitCode||'')) || String(b.tanggal||'').localeCompare(String(a.tanggal||'')));
+  const unitCol = v => unitCode ? [] : [v];
+  const a3 = [
+    [`Breakdown / Unplan — ${unitCode || scope}`],
+    [cbmXlPeriodLine()],
+    [],
+    [...unitCol('Unit'),'Tanggal','Component','Plan / Unplan','HM','Durasi (jam)','Deskripsi']
+  ];
+  rec.forEach(r=> a3.push([ ...unitCol(r.unitCode), (typeof formatDateDMY==='function'?formatDateDMY(r.tanggal):r.tanggal)||'', r._cbmComp||'', r.planUnplan||'', nz(r.hm), r.duration!=null?Math.round(Number(r.duration)*10)/10:'', String(r.jobDesc||'') ]));
+  if(a3.length===4) a3.push([...unitCol('—'),'—','Tidak ada breakdown pada periode ini','','','','']);
+  const ws3 = XLSX.utils.aoa_to_sheet(a3);
+  ws3['!cols'] = [...unitCol({wch:12}),{wch:13},{wch:22},{wch:14},{wch:10},{wch:13},{wch:60}];
+  XLSX.utils.book_append_sheet(wb, ws3, 'Breakdown');
+  xlSaveStyled(wb, `CBM_Asset_Analysis_${unitCode||'ALL'}_${cbmXlDate()}.xlsx`, {
+    editable: true,   // sel isi tidak terkunci; hanya judul + header tabel yang terkunci
+    decorate: function(XS, ws, name){
+      if(name==='Ringkasan Unit') cbmXlPaintStatusCol(XS, ws, 6, v=> CBM_XL_STATUS_BY_LABEL[v] || (v==='WATCH'?'watch':null));
+      else if(name==='Detail Komponen') cbmXlPaintStatusCol(XS, ws, 5, v=> CBM_XL_STATUS_BY_LABEL[v] || null);
+    }
+  });
 }
 
 window.cbmSelectUnit = function(code){
@@ -32155,6 +32747,32 @@ function renderCBM(){
     cbmSafetyUnitCode = e.target.value || '';
     renderCBMSafety();
   });
+  document.getElementById('cbm-safety-filter')?.addEventListener('click', (e)=>{
+    const b = e.target.closest('[data-cpf]'); if(!b) return;
+    cbmSafetyFilter = b.dataset.cpf || 'all';
+    renderCBMSafety();
+  });
+  document.getElementById('cbm-safety-search')?.addEventListener('input', (e)=>{
+    cbmSafetySearch = e.target.value || '';
+    clearTimeout(window.__cbmCpT); window.__cbmCpT = setTimeout(renderCBMSafety, 120);
+  });
+  document.getElementById('cbm-safety-export')?.addEventListener('click', cbmExportSafetyExcel);
+  document.getElementById('cbm-safety-add')?.addEventListener('click', ()=> cbmCpOpenModal(''));
+  document.getElementById('cbm-safety-tbody')?.addEventListener('change', (e)=>{
+    const inp = e.target.closest('input[data-cpk]'); if(!inp) return;
+    cbmCpSetField(inp.dataset.cpk, inp.dataset.cpf, inp.value);
+  });
+  document.getElementById('cbm-su-filter')?.addEventListener('click', (e)=>{
+    const b = e.target.closest('[data-su]'); if(!b) return;
+    cbmSuFilter = b.dataset.su || 'all';
+    renderCBMActiveTab();
+  });
+  document.getElementById('cbm-su-search')?.addEventListener('input', (e)=>{
+    cbmSuSearch = e.target.value || '';
+    clearTimeout(window.__cbmSuT); window.__cbmSuT = setTimeout(renderCBMActiveTab, 150);
+  });
+  document.getElementById('cbm-su-export')?.addEventListener('click', ()=> cbmExportAssetExcel(''));
+  document.getElementById('cbm-asset-export')?.addEventListener('click', ()=> cbmExportAssetExcel(cbmSelectedUnit||''));
   ['cbm-filter-unit','cbm-filter-start','cbm-filter-end','cbm-filter-comp'].forEach(id=>{
     document.getElementById(id)?.addEventListener('change', ()=>{
       if(id==='cbm-filter-unit'){
@@ -34810,6 +35428,7 @@ async function xlSaveStyled(wb, fname, opts){
       const ws = wb.Sheets[n]; if(!ws || !ws['!ref']) return;
       const h = heads[n] = xlAddUserLine(XS, ws, n);
       xlStyleSheetGeneric(XS, ws, i, h);
+      if(opts && typeof opts.decorate==='function'){ try{ opts.decorate(XS, ws, n, h); }catch(e){ console.warn('decorate export gagal', e); } }
       Object.keys(ws).forEach(function(k){ const c=ws[k]; if(k.charAt(0)!=='!' && c && c.oilIn && c.s){ c.s.fill={ patternType:'solid', fgColor:{rgb:'C6EFCE'} }; } });
     });
     let JZ = null; try{ JZ = await spLoadJsZip(); }catch(e){ JZ = null; }
@@ -36228,6 +36847,7 @@ function subscribeDailyRealtime(){
   await loadPasswordOverrides();
   await loadUserPanelAccess();
   await loadCBMTargetLifeOverrides();
+  await loadCBMCriticalPartsCustom();
   await loadActiveUser();
   if(loggedInUser){
     hideLoginScreen();
