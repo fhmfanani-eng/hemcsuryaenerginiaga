@@ -26783,6 +26783,7 @@ function normalizeHmSheetRow(r){
       hmAkhir,
       hmTotal: isNaN(hmTotal) ? null : hmTotal,
       fuel: Number(r.fuel || r.Fuel) || 0,
+      hasFuel: [r.fuel, r.Fuel].some(v=> v!==undefined && v!==null && v!==''),
       keterangan: String(r.keterangan || r.Keterangan || '').trim(),
       fromSheet: true
     };
@@ -26811,11 +26812,96 @@ function normalizeHmSheetRow(r){
       hmAkhir,
       hmTotal: Number(r[9]),
       fuel: Number(r[10])||0,
+      hasFuel: r[10]!==undefined && r[10]!==null && r[10]!=='',
       keterangan: String(r[11]||'').trim(),
       fromSheet: true
     };
   }
   return null;
+}
+
+// Isi fuel yang masih kosong dari riwayat HM bawaan aplikasi (cocok: tanggal, unit, shift, HM akhir)
+function fillFuelFromHistory(records, history){
+  const key = r=>{
+    const u = (typeof resolveUnitCode==='function' && resolveUnitCode(r.unitCode)) || r.unitCode;
+    return [String(r.tanggal||'').slice(0,10), String(u||'').trim().toUpperCase(),
+      String(r.shift||'').trim().toLowerCase(), Number(r.hmAkhir).toFixed(1)].join('|');
+  };
+  const fuel = new Map();
+  (history||[]).forEach(r=>{ if(Number(r.fuel)>0) fuel.set(key(r), Number(r.fuel)); });
+  let n = 0;
+  (records||[]).forEach(r=>{
+    if(!(Number(r.fuel)>0) && fuel.has(key(r))){ r.fuel = fuel.get(key(r)); n++; }
+  });
+  return n;
+}
+
+function mergeHmSheetRows(existing, incoming){
+  const records = (existing||[]).slice();
+  const txt = v=> String(v||'').trim().toLowerCase();
+  const num = v=> (v===null || v===undefined || v==='' || isNaN(Number(v))) ? '' : Number(v).toFixed(1);
+  const unit = v=>{
+    const c = (typeof resolveUnitCode==='function') ? resolveUnitCode(v) : '';
+    return String(c || v || '').trim().toUpperCase();
+  };
+  const base = r=> [String(r.tanggal||'').slice(0,10), unit(r.unitCode), txt(r.shift)].join('|');
+  const byHm = r=> base(r)+'|'+num(r.hmAwal)+'|'+num(r.hmAkhir);
+  const byName = r=> base(r)+'|'+txt(r.nama);
+
+  // baris sheet yang sama persis (diinput dua kali) hanya dihitung sekali
+  const seen = new Set();
+  const rows = incoming.filter(r=>{
+    const k = byHm(r)+'|'+txt(r.nama)+'|'+num(r.fuel);
+    if(seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+
+  const used = new Set();
+  const match = new Map();
+  const pass = (keyFn, needName)=>{
+    const index = new Map();
+    records.forEach(r=>{
+      if(used.has(r) || (needName && !txt(r.nama))) return;
+      const k = keyFn(r);
+      if(!index.has(k)) index.set(k, []);
+      index.get(k).push(r);
+    });
+    rows.forEach(row=>{
+      if(match.has(row) || (needName && !txt(row.nama))) return;
+      const list = (index.get(keyFn(row)) || []).filter(r=>!used.has(r));
+      const hit = list.find(r=> txt(r.nama)===txt(row.nama)) || list[0];
+      if(hit){ match.set(row, hit); used.add(hit); }
+    });
+  };
+  pass(byHm, false);   // HM sama → update fuel / keterangan
+  pass(byName, true);  // operator sama → koreksi angka HM
+
+  const ids = new Set(records.map(r=>r.id));
+  let added = 0, updated = 0;
+  rows.forEach(row=>{
+    const data = Object.assign({}, row);
+    const hasFuel = data.hasFuel;
+    delete data.hasFuel;
+    const prev = match.get(row);
+    if(!prev){
+      let id = data.id, n = 2;
+      while(ids.has(id)) id = data.id+'-'+(n++);
+      data.id = id; ids.add(id);
+      records.push(data);
+      added++;
+      return;
+    }
+    let changed = false;
+    ['hmAwal','hmAkhir','hmTotal'].forEach(f=>{
+      if(num(data[f])!=='' && num(data[f])!==num(prev[f])){ prev[f] = data[f]; changed = true; }
+    });
+    if(hasFuel && Number(data.fuel)>0 && Number(data.fuel)!==Number(prev.fuel||0)){ prev.fuel = data.fuel; changed = true; }
+    ['pekerjaan','nama','category','user','keterangan'].forEach(f=>{
+      if(data[f] && data[f]!==prev[f]){ prev[f] = data[f]; changed = true; }
+    });
+    if(changed){ prev.fromSheet = true; updated++; }
+  });
+  return { records, added, updated };
 }
 
 /**
@@ -26862,34 +26948,11 @@ async function fetchHMFromSheets(opts){
       if(opts.manual) alert('⚠ Sync Monitoring HM: baris sheet tidak bisa diparsing (cek format tanggal & HM Akhir).');
       return { ok:false, error:'parse_empty' };
     }
-    // Merge: key tanggal+unit+shift → update HM; sisanya tetap
-    const byKey = new Map();
-    (hmRecords||[]).forEach(r=>{
-      const k = [String(r.tanggal||'').slice(0,10), String(r.unitCode||'').trim().toUpperCase(), String(r.shift||'').trim().toLowerCase()].join('|');
-      byKey.set(k, r);
-    });
-    let added = 0, updated = 0;
-    incoming.forEach(row=>{
-      const k = [row.tanggal, row.unitCode.toUpperCase(), String(row.shift||'').trim().toLowerCase()].join('|');
-      const prev = byKey.get(k);
-      if(prev){
-        if(Number(prev.hmAkhir) !== Number(row.hmAkhir) || Number(prev.hmAwal) !== Number(row.hmAwal)){
-          Object.assign(prev, {
-            hmAwal: row.hmAwal, hmAkhir: row.hmAkhir, hmTotal: row.hmTotal,
-            pekerjaan: row.pekerjaan || prev.pekerjaan,
-            nama: row.nama || prev.nama,
-            category: row.category || prev.category,
-            user: row.user || prev.user,
-            fromSheet: true
-          });
-          updated++;
-        }
-      } else {
-        byKey.set(k, row);
-        added++;
-      }
-    });
-    hmRecords = Array.from(byKey.values());
+    // Merge per baris (HM + fuel). Dua operator pada unit/shift yang sama tetap 2 baris.
+    const merged = mergeHmSheetRows(hmRecords, incoming);
+    hmRecords = merged.records;
+    const added = merged.added;
+    const updated = merged.updated + fillFuelFromHistory(hmRecords, typeof HM_SEED!=='undefined' ? HM_SEED : []);
     // Canonicalize unitCode lama (PC-11 → PC-11) pada record yang sudah tersimpan
     try{
       if(typeof resolveUnitCode==='function'){
@@ -26901,7 +26964,8 @@ async function fetchHMFromSheets(opts){
       }
     }catch(_c){}
     _hmLastFetchAt = Date.now();
-    try{ await appStorage.set('hm-records', JSON.stringify(hmRecords)); }catch(_e){}
+    // Simpan hanya bila ada perubahan → memicu Live Sync ke spreadsheet database
+    if(added+updated > 0){ try{ await saveHM(); }catch(_e){} }
     // Setelah HM masuk, enrich performance (HEX) bila mapaData sudah ada
     try{
       if(mapaData && mapaData.rows && typeof enrichMapaDataFromHm==='function'){
@@ -26934,6 +26998,12 @@ async function ensureHmSynced(opts){
   })();
   return _hmSyncInFlight;
 }
+
+// Auto-cek update HM & fuel tiap 3 menit selama aplikasi terbuka dan sudah login
+setInterval(()=>{
+  if(typeof loggedInUser==='undefined' || !loggedInUser) return;
+  ensureHmSynced({ force:true }).catch(e=>console.warn('auto sync HM/fuel', e));
+}, 3*60*1000);
 
 /**
  * Pastikan data performance terbaru (auto). Silent by default.
