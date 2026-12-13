@@ -400,6 +400,30 @@ body.role-backlog-sync-allowed .sync-backlog-allowed{
 .sp-oil-monthly-table tfoot td.col-month{text-align:left;color:#c5d4a8}
 .sp-oil-monthly-hint{padding:0 16px 12px;font-size:11px;color:#8a9480;line-height:1.4}
 #sp-tabs .chip[data-sp-tab="oil"].active{background:linear-gradient(135deg,rgba(74,144,217,.22),rgba(74,144,217,.08))!important;border-color:rgba(74,144,217,.5)!important;color:#8ec0f5!important}
+#sp-tabs .chip[data-sp-tab="fuel"].active{background:linear-gradient(135deg,rgba(255,199,44,.22),rgba(255,107,53,.10))!important;border-color:rgba(255,199,44,.55)!important;color:#FFC72C!important}
+#sp-fuel-kpi .sp-kpi-val{color:#FFC72C}
+#sp-fuel-tbody td:nth-child(7),#sp-fuel-summary-tbody td:nth-child(4){color:#FFC72C;font-weight:700}
+#sp-fuel-tbody td:nth-child(8),#sp-fuel-summary-tbody td:nth-child(5){color:#8ec0f5;font-weight:600}
+
+.sp-fuel-charts{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin:0 0 14px}
+.sp-fuel-chart-card{position:relative;overflow:hidden;border-radius:14px;border:1px solid rgba(255,199,44,.18);background:linear-gradient(165deg,#141a14,#0d1210);box-shadow:0 10px 28px rgba(0,0,0,.22);padding:14px 16px 12px;min-height:320px}
+.sp-fuel-chart-card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 90% 0%,rgba(255,199,44,.08),transparent 40%);pointer-events:none}
+.sp-fuel-chart-card.is-rate{border-color:rgba(74,144,217,.22)}
+.sp-fuel-chart-card.is-rate::before{background:radial-gradient(circle at 90% 0%,rgba(74,144,217,.10),transparent 42%)}
+.sp-fuel-chart-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.sp-fuel-chart-head h3{margin:0;font:600 13px/1.2 'Oswald',sans-serif;letter-spacing:.4px;color:#f0f3f7}
+.sp-fuel-chart-head .sub{display:block;margin-top:3px;font:500 10.5px 'Inter',sans-serif;color:#8a949e}
+.sp-fuel-chart-badge{font:700 9px 'JetBrains Mono',monospace;letter-spacing:.5px;padding:3px 8px;border-radius:6px;background:rgba(255,199,44,.14);color:#FFC72C;white-space:nowrap}
+.sp-fuel-chart-badge.blue{background:rgba(74,144,217,.14);color:#8ec0f5}
+.sp-fuel-chart-body{position:relative;height:250px}
+.sp-fuel-chart-body svg{width:100%;height:250px;display:block;overflow:visible}
+.sp-fuel-chart-empty{height:250px;display:flex;align-items:center;justify-content:center;color:#7a8490;font-size:12.5px}
+.sp-fuel-chart-card{min-height:310px}
+.sp-fuel-chart-legend{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sp-fuel-chart-legend .leg{display:inline-flex;align-items:center;gap:6px;font:600 10px 'JetBrains Mono',monospace;color:#aeb7c2}
+.sp-fuel-chart-legend .dot{width:8px;height:8px;border-radius:50%;box-shadow:0 0 8px currentColor}
+@media(max-width:980px){.sp-fuel-charts{grid-template-columns:1fr}}
+
 @media(max-width:1000px){.sp-oil-form{grid-template-columns:repeat(3,1fr)}.sp-oil-form .form-actions{grid-column:1/-1}}
 @media(max-width:900px){.sp-oil-tb-stats{grid-template-columns:repeat(2,1fr);width:100%}.sp-oil-tb-actions{margin-left:0;width:100%}}
 
@@ -6425,17 +6449,18 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
     <section class="view" id="view-meeting" lang="en"><div id="mp-root"></div></section>
       <section class="view" id="view-sparepart">
 
-        <div class="sp-kpi-grid" id="sp-kpi-grid">
-          <div class="sp-kpi"><div class="sp-kpi-label">Total Budget</div><div class="sp-kpi-val" id="sp-kpi-total">—</div></div>
+        <div class="sp-kpi-grid" id="sp-kpi-grid" style="display:none;" data-sp-kpi-scope="budget">
+          <div class="sp-kpi"><div class="sp-kpi-label">Total Budget</div><div class="sp-kpi-val" id="sp-kpi-total">—</div><div class="sp-kpi-sub" id="sp-kpi-total-sub">Plan Schedule</div></div>
           <div class="sp-kpi"><div class="sp-kpi-label">Service Events</div><div class="sp-kpi-val" id="sp-kpi-events">—</div><div class="sp-kpi-sub" id="sp-kpi-events-sub">Plan Schedule</div></div>
-          <div class="sp-kpi"><div class="sp-kpi-label">Models Covered</div><div class="sp-kpi-val" id="sp-kpi-models">3</div><div class="sp-kpi-sub">WA500 · Dozer · Exca</div></div>
-          <div class="sp-kpi"><div class="sp-kpi-label">Oil Catalog</div><div class="sp-kpi-val" id="sp-kpi-oil">5</div><div class="sp-kpi-sub">Drum / Liter</div></div>
+          <div class="sp-kpi"><div class="sp-kpi-label">Units Covered</div><div class="sp-kpi-val" id="sp-kpi-models">—</div><div class="sp-kpi-sub" id="sp-kpi-models-sub">Unit berjadwal</div></div>
+          <div class="sp-kpi"><div class="sp-kpi-label">Avg Cost / Event</div><div class="sp-kpi-val" id="sp-kpi-oil">—</div><div class="sp-kpi-sub" id="sp-kpi-oil-sub">Biaya rata-rata</div></div>
         </div>
 
         <div class="chip-tabs" id="sp-tabs">
           <button type="button" class="chip active" data-sp-tab="catalog">Sparepart Catalog</button>
           <button type="button" class="chip" data-sp-tab="oil">Oil Consumable</button>
           <button type="button" class="chip" data-sp-tab="budget">Budget Plan Schedule</button>
+          <button type="button" class="chip" data-sp-tab="fuel">Fuel Consumption</button>
           <button type="button" class="chip" data-sp-tab="monthly">Rekap Bulanan</button>
         </div>
 
@@ -6740,6 +6765,95 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
             <div id="sp-monthly-detail"></div>
           </div>
         </div>
+
+        <div id="sp-tab-fuel" style="display:none;">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Fuel Consumption <span class="tag">LIVE SYNC HM + FUEL</span></h2>
+              <div class="toolbar">
+                <div class="sp-ms" id="sp-fuel-unit-filter" data-sp-ms="unit" data-sp-scope="fuel"><button type="button" class="sp-ms-btn" aria-haspopup="true">All Units</button><div class="sp-ms-panel"></div></div>
+                <button type="button" class="btn small" id="sp-fuel-export-xlsx" title="Download Excel fuel consumption sesuai filter">⬇ Excel</button>
+                <button type="button" class="btn small secondary" id="sp-fuel-export-csv" title="Download CSV sesuai filter">⬇ CSV</button>
+              </div>
+            </div>
+            <div class="panel period-panel" id="sp-fuel-period-panel" style="margin-bottom:14px; padding:14px 16px;">
+              <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <span class="period-range-label">Filter Periode</span>
+                <div class="field period-input-group" style="margin-bottom:0; min-width:140px;">
+                  <span class="period-input-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+                  <select id="sp-fuel-period-year" data-sp-period="fuel" title="Filter Tahun" style="min-width:100px;"><option value="">Semua Tahun</option></select>
+                  <span class="period-input-caret">▾</span>
+                </div>
+                <div class="field period-input-group" style="margin-bottom:0; min-width:150px;">
+                  <span class="period-input-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg></span>
+                  <select id="sp-fuel-period-month" data-sp-period="fuel" title="Filter Bulan" style="min-width:120px;"><option value="">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select>
+                  <span class="period-input-caret">▾</span>
+                </div>
+                <button type="button" class="btn secondary small" id="sp-fuel-period-reset-btn" data-sp-period-reset="fuel" title="Tampilkan semua periode">✕ Reset</button>
+                <button type="button" class="btn small secondary" id="sp-fuel-period-this-month-btn" data-sp-period-now="fuel" title="Filter ke bulan berjalan">Bulan Ini</button>
+              </div>
+            </div>
+            <div class="sp-kpi-grid" id="sp-fuel-kpi" style="margin-bottom:14px;">
+              <div class="sp-kpi"><div class="sp-kpi-label">Total Fuel</div><div class="sp-kpi-val" id="sp-fuel-kpi-fuel">—</div><div class="sp-kpi-sub">Liter (filtered)</div></div>
+              <div class="sp-kpi"><div class="sp-kpi-label">Total HM</div><div class="sp-kpi-val" id="sp-fuel-kpi-hm">—</div><div class="sp-kpi-sub">Hour Meter</div></div>
+              <div class="sp-kpi"><div class="sp-kpi-label">Avg Rate</div><div class="sp-kpi-val" id="sp-fuel-kpi-rate">—</div><div class="sp-kpi-sub">L / HM</div></div>
+              <div class="sp-kpi"><div class="sp-kpi-label">Records</div><div class="sp-kpi-val" id="sp-fuel-kpi-rows">—</div><div class="sp-kpi-sub" id="sp-fuel-kpi-scope">Semua Periode</div></div>
+            </div>
+            <div class="sp-fuel-charts" id="sp-fuel-charts">
+              <div class="sp-fuel-chart-card">
+                <div class="sp-fuel-chart-head">
+                  <div>
+                    <h3>Fuel by Unit</h3>
+                    <span class="sub">Total liter per unit (filter aktif)</span>
+                  </div>
+                  <span class="sp-fuel-chart-badge">BAR · LITER</span>
+                </div>
+                <div class="sp-fuel-chart-body" id="sp-fuel-chart-unit"></div>
+                <div class="sp-fuel-chart-legend" id="sp-fuel-chart-unit-leg"></div>
+              </div>
+              <div class="sp-fuel-chart-card is-rate">
+                <div class="sp-fuel-chart-head">
+                  <div>
+                    <h3 id="sp-fuel-trend-title">Fuel Trend</h3>
+                    <span class="sub" id="sp-fuel-trend-sub">Agregasi liter &amp; rate (L/HM)</span>
+                  </div>
+                  <span class="sp-fuel-chart-badge blue">TREND · DUAL</span>
+                </div>
+                <div class="sp-fuel-chart-body" id="sp-fuel-chart-trend"></div>
+                <div class="sp-fuel-chart-legend">
+                  <span class="leg"><span class="dot" style="color:#FFC72C;background:#FFC72C"></span>Fuel (L)</span>
+                  <span class="leg"><span class="dot" style="color:#4A90D9;background:#4A90D9"></span>Rate (L/HM)</span>
+                </div>
+              </div>
+            </div>
+            <div class="panel" style="margin-bottom:14px;padding:0;overflow:hidden;border:1px solid rgba(255,199,44,.18);border-radius:12px;">
+              <div class="panel-head" style="border-bottom:1px solid rgba(255,255,255,.06);">
+                <h2 style="font-size:14px;">Rekap per Unit <span class="tag">SUMMARY</span></h2>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr>
+                    <th>Unit</th><th>Records</th><th>Total HM</th><th>Total Fuel (L)</th><th>Rate (L/HM)</th><th>Last Date</th>
+                  </tr></thead>
+                  <tbody id="sp-fuel-summary-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr>
+                  <th>Tanggal</th><th>Unit</th><th>Shift</th><th>HM Awal</th><th>HM Akhir</th><th>HM Total</th><th>Fuel (L)</th><th>Rate (L/HM)</th><th>Operator</th><th>Pekerjaan</th><th>Keterangan</th>
+                </tr></thead>
+                <tbody id="sp-fuel-tbody"></tbody>
+              </table>
+            </div>
+            <div style="margin-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
+              <span class="hint" style="font-size:11.5px;color:var(--text-dim);">Data live dari Monitoring HM (kolom Fuel + HM). Sinkron otomatis saat data HM diperbarui.</span>
+              <span>Filtered Fuel: <span class="sp-cost-badge" id="sp-fuel-filtered-total">—</span></span>
+            </div>
+          </div>
+        </div>
+
       </section>
 
 
@@ -9021,7 +9135,32 @@ const UNIT_CODE_ALIASES = {
   'XAZIS-17': 'PC-17',
   'HEX-11': 'PC-11',
   'HEX-12': 'PC-12',
-  'HEX-17': 'PC-17'
+  'HEX-17': 'PC-17',
+  /* Fuel / HM: gabungkan varian penulisan unit ke kode kanonik operasional */
+  'SBD-103': 'SBD-103',
+  'DZ-103': 'SBD-103',
+  'DZ103': 'SBD-103',
+  'DZ 103': 'SBD-103',
+  'AR.DZ-103': 'SBD-103',
+  'AR.DZ 103': 'SBD-103',
+  'AR DZ-103': 'SBD-103',
+  'AR DZ 103': 'SBD-103',
+  'ARDZ-103': 'SBD-103',
+  'ARDZ103': 'SBD-103',
+  'PC-07LONG': 'PC-07LONG',
+  'PC07LONG': 'PC-07LONG',
+  'PC-07 LONG': 'PC-07LONG',
+  'PC 07 LONG': 'PC-07LONG',
+  'PC-07LONG': 'PC-07LONG',
+  'LONG ARM 07': 'PC-07LONG',
+  'LONGARM 07': 'PC-07LONG',
+  'LONG-ARM-07': 'PC-07LONG',
+  'LONG ARM-07': 'PC-07LONG',
+  'LONGARM-07': 'PC-07LONG',
+  'LONG ARM07': 'PC-07LONG',
+  'LONGARM07': 'PC-07LONG',
+  'LA-07': 'PC-07LONG',
+  'LA07': 'PC-07LONG'
 };
 /** Kode kanonik (PC-xx). Input HEX-11 / EX-11 / "PC-11 DTJ" / PC-11 → PC-11. */
 const _ruc_cache = new Map();
@@ -9040,6 +9179,19 @@ function _resolveUnitCodeRaw(code){
   if(!u) return '';
   u = u.replace(/[\s_-]*DTJ$/i, '').trim();
   if(UNIT_CODE_ALIASES[u]) return UNIT_CODE_ALIASES[u];
+  /* normalisasi spasi/titik agar "AR.DZ 103" / "LONG  ARM  07" ikut alias */
+  const compact = u.replace(/[.\s_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if(UNIT_CODE_ALIASES[compact]) return UNIT_CODE_ALIASES[compact];
+  const nospace = u.replace(/[.\s_-]+/g, '');
+  if(UNIT_CODE_ALIASES[nospace]) return UNIT_CODE_ALIASES[nospace];
+  /* DZ 103 / AR DZ 103 / DZ-103 → SBD-103 */
+  if(/(?:^|\bAR[.\s-]*)?DZ[\s._-]*103\b/.test(u) || nospace==='DZ103' || nospace==='ARDZ103'){
+    return 'SBD-103';
+  }
+  /* LONG ARM 07 / PC-07Long / PC07LONG → PC-07LONG */
+  if(/LONG\s*ARM\s*0?7\b/.test(u) || /PC[\s_-]*0?7[\s_-]*LONG/.test(u) || nospace==='LONGARM07' || nospace==='PC07LONG' || nospace==='LA07'){
+    return 'PC-07LONG';
+  }
   const m = u.match(/^PC[\s_-]?(\d{1,2})$/i);
   if(m){
     const key = 'PC-' + m[1];
@@ -33448,10 +33600,19 @@ function spFmtNum(n){
 function switchSparepartTab(tab){
   spActiveTab = tab || 'catalog';
   document.querySelectorAll('#sp-tabs .chip').forEach(c=> c.classList.toggle('active', c.dataset.spTab===spActiveTab));
-  ['catalog','oil','budget','monthly'].forEach(t=>{
+  ['catalog','oil','budget','fuel','monthly'].forEach(t=>{
     const p = document.getElementById('sp-tab-'+t);
     if(p) p.style.display = t===spActiveTab ? '' : 'none';
   });
+  /* KPI budget di atas top bar hanya tampil di tab Budget Plan & Rekap Bulanan */
+  const kpiGrid = document.getElementById('sp-kpi-grid');
+  if(kpiGrid){
+    const showKpi = (spActiveTab==='budget' || spActiveTab==='monthly');
+    kpiGrid.style.display = showKpi ? '' : 'none';
+    if(showKpi){
+      try{ renderSparepartKPIs(); }catch(_e){}
+    }
+  }
   renderSparepartActiveTab();
 }
 
@@ -33459,6 +33620,7 @@ function renderSparepartActiveTab(){
   if(spActiveTab==='catalog') renderSpCatalog();
   else if(spActiveTab==='oil') renderSpOil();
   else if(spActiveTab==='budget') renderSpBudget();
+  else if(spActiveTab==='fuel') renderSpFuel();
   else if(spActiveTab==='monthly') renderSpMonthly();
 }
 
@@ -33576,7 +33738,7 @@ async function spOilLoad(){
 async function spOilSave(){
   if(!Array.isArray(spOilTxns)) return;
   try{ if(typeof appStorage!=='undefined'&&appStorage.set) await appStorage.set('sp-oil-stock-ledger', JSON.stringify(spOilTxns)); }catch(e){}
-  try{ const el=document.getElementById('sp-kpi-oil'); if(el) el.textContent=String(spOilTxns.length); }catch(_e){}
+  try{ /* sp-kpi-oil reserved for budget KPI; oil has own panel */ }catch(_e){}
 }
 
 function spOilSorted(){
@@ -34489,6 +34651,346 @@ function renderSpPcBudgetSummary(live){
     +'<div class="sp-hint-line">* PS 4000 Hrs belum termasuk Hydraulic Oil 46HN (200 L), Coolant Long Life (26 L) dan Air Breather — harga belum ada di lampiran. Oli dihitung per liter (pail 20 L). Detail part ada di tab Katalog → ZX200-5G.</div>';
 }
 
+
+/* ===== FUEL CONSUMPTION (live from hmRecords: HM + Fuel) ===== */
+function spFuelNormalizeUnit(code){
+  code = String(code==null?'':code).trim().toUpperCase();
+  if(typeof resolveUnitCode==='function'){
+    try{ const c = resolveUnitCode(code); if(c) return String(c).trim().toUpperCase(); }catch(_e){}
+  }
+  return code;
+}
+function spFuelMonthKey(tanggal){
+  const s = String(tanggal||'').trim();
+  const m = s.match(/^(\d{4})-(\d{2})/);
+  return m ? (m[1]+'-'+m[2]) : '';
+}
+function spFuelFmtNum(n, dig){
+  n = Number(n);
+  if(!isFinite(n)) return '—';
+  dig = dig==null ? 1 : dig;
+  return n.toLocaleString('id-ID', { minimumFractionDigits: dig, maximumFractionDigits: dig });
+}
+function spFuelGetRows(){
+  const src = (typeof hmRecords!=='undefined' && Array.isArray(hmRecords)) ? hmRecords : [];
+  const rows = [];
+  src.forEach(r=>{
+    if(!r) return;
+    const unit = spFuelNormalizeUnit(r.unitCode || r.unit || r.kodeUnit || '');
+    if(!unit) return;
+    if(typeof kpiIsExcludedUnit==='function' && kpiIsExcludedUnit(unit)) return;
+    const tanggal = String(r.tanggal || r.date || '').slice(0,10);
+    if(!tanggal) return;
+    const hmAwal = Number(r.hmAwal); const hmAkhir = Number(r.hmAkhir);
+    let hmTotal = Number(r.hmTotal);
+    if(!isFinite(hmTotal) || hmTotal===0){
+      if(isFinite(hmAwal) && isFinite(hmAkhir) && hmAkhir>=hmAwal) hmTotal = hmAkhir - hmAwal;
+      else hmTotal = 0;
+    }
+    const fuel = Number(r.fuel || r.Fuel) || 0;
+    if(!(fuel>0 || hmTotal>0)) return;
+    const rate = (hmTotal>0 && fuel>0) ? (fuel / hmTotal) : null;
+    rows.push({
+      tanggal, unit, shift: String(r.shift||'').trim(),
+      hmAwal: isFinite(hmAwal)?hmAwal:null,
+      hmAkhir: isFinite(hmAkhir)?hmAkhir:null,
+      hmTotal, fuel, rate,
+      nama: String(r.nama||r.name||'').trim(),
+      pekerjaan: String(r.pekerjaan||'').trim(),
+      keterangan: String(r.keterangan||'').trim(),
+      monthKey: spFuelMonthKey(tanggal)
+    });
+  });
+  rows.sort((a,b)=> String(b.tanggal).localeCompare(String(a.tanggal)) || String(a.unit).localeCompare(String(b.unit)));
+  return rows;
+}
+function spFuelApplyFilter(list, sel){
+  sel = sel || spFuelSel;
+  const us = sel.unit;
+  return list.filter(r=>
+    spPeriodMatch(r.monthKey, sel) &&
+    (!us.size || us.has(r.unit) || Array.from(us).some(u=>spFuelNormalizeUnit(u)===r.unit))
+  );
+}
+function spFuelFillYears(rows){
+  const el = document.getElementById('sp-fuel-period-year');
+  if(!el) return;
+  const years = new Set();
+  const nowY = new Date().getFullYear();
+  for(let y = nowY-2; y <= nowY+1; y++) years.add(String(y));
+  (rows||[]).forEach(r=>{ const y = String(r.monthKey||'').slice(0,4); if(y.length===4) years.add(y); });
+  const sorted = Array.from(years).sort();
+  if(el.dataset.key !== sorted.join()){
+    el.dataset.key = sorted.join();
+    el.innerHTML = '<option value="">Semua Tahun</option>' + sorted.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+  }
+  el.value = spFuelSel.year;
+}
+
+function spFuelNiceMax(v){
+  v = Math.max(0, Number(v)||0);
+  if(v<=0) return 10;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v/p;
+  const nice = n<=1?1 : n<=2?2 : n<=5?5 : 10;
+  return nice*p;
+}
+function spFuelUnitBarSVG(items){
+  // items: [{label, fuel, hm, rate}]
+  const W=640, H=240, padL=46, padR=16, padT=22, padB=72;
+  const baseY=H-padB, chartH=baseY-padT, chartW=W-padL-padR;
+  if(!items.length){
+    return `<svg viewBox="0 0 ${W} ${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#7a8490" font-size="12" font-family="Inter,sans-serif">Belum ada data</text></svg>`;
+  }
+  const maxV = spFuelNiceMax(Math.max.apply(null, items.map(x=>x.fuel||0)));
+  const n=items.length;
+  const gap = Math.max(4, Math.min(14, 32-n*0.8));
+  const barW = Math.max(8, (chartW - gap*(n-1))/n);
+  const grid = [0,0.25,0.5,0.75,1].map(f=>{
+    const y = baseY - chartH*f;
+    const val = maxV*f;
+    const lbl = val>=1000?(val/1000).toFixed(1)+'k':(val%1?val.toFixed(1):String(Math.round(val)));
+    return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <text x="${padL-6}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="9" fill="#6b7480" font-family="JetBrains Mono,monospace">${lbl}</text>`;
+  }).join('');
+  const palette=['#FFC72C','#FF6B35','#4A90D9','#4CAF6D','#E5484D','#c3a6ff','#7fe0e0','#ff9fcb','#8ec0f5','#f28b8e'];
+  // skip tiny bars labels on top if too dense
+  const showValEvery = n>12 ? 2 : 1;
+  let bars='';
+  items.forEach((it,i)=>{
+    const x = padL + i*(barW+gap);
+    const h = Math.max(2, chartH * Math.min(1, (it.fuel||0)/maxV));
+    const y = baseY - h;
+    const color = palette[i%palette.length];
+    const label = String(it.label||'');
+    // keep full code but rotate; truncate only extreme length
+    const short = label.length>10 ? label.slice(0,9)+'…' : label;
+    const cx = x + barW/2;
+    const valTxt = (i%showValEvery===0 || it.fuel===0)
+      ? `<text x="${cx.toFixed(1)}" y="${(y-6).toFixed(1)}" text-anchor="middle" font-size="${n>12?8:9}" font-weight="700" fill="${color}" font-family="JetBrains Mono,monospace">${(it.fuel||0)>=100?Math.round(it.fuel):(it.fuel||0).toFixed(1)}</text>`
+      : '';
+    // rotated labels — anchor at end so they hang under the bar cleanly
+    bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3.5" fill="${color}" opacity="0.92"/>
+      ${valTxt}
+      <text x="${cx.toFixed(1)}" y="${(baseY+10).toFixed(1)}" text-anchor="end" font-size="${n>14?8:9.5}" fill="#c5cdd6" font-family="JetBrains Mono,monospace"
+        transform="rotate(-42 ${cx.toFixed(1)} ${(baseY+10).toFixed(1)})">${short}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+    <line x1="${padL}" y1="${baseY}" x2="${W-padR}" y2="${baseY}" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    ${grid}${bars}
+  </svg>`;
+}
+function spFuelTrendSVG(points){
+  // points: [{label, fuel, rate}]
+  const W=520, H=240, padL=46, padR=46, padT=20, padB=52;
+  const baseY=H-padB, chartH=baseY-padT, chartW=W-padL-padR;
+  if(!points.length){
+    return `<svg viewBox="0 0 ${W} ${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#7a8490" font-size="12" font-family="Inter,sans-serif">Belum ada data</text></svg>`;
+  }
+  const maxFuel = spFuelNiceMax(Math.max.apply(null, points.map(p=>p.fuel||0)));
+  const maxRate = spFuelNiceMax(Math.max.apply(null, points.map(p=>p.rate||0))*1.15 || 1);
+  const n=points.length;
+  const stepX = n>1 ? chartW/(n-1) : 0;
+  const coords = points.map((p,i)=>{
+    const x = padL + (n>1 ? stepX*i : chartW/2);
+    const yF = baseY - chartH * Math.min(1, (p.fuel||0)/maxFuel);
+    const yR = baseY - chartH * Math.min(1, (p.rate||0)/maxRate);
+    return {x,yF,yR,label:p.label,fuel:p.fuel,rate:p.rate};
+  });
+  const grid = [0,0.25,0.5,0.75,1].map(f=>{
+    const y = baseY - chartH*f;
+    const vf = maxFuel*f, vr = maxRate*f;
+    const fmt=v=> v>=1000?(v/1000).toFixed(1)+'k':(v%1?v.toFixed(1):String(Math.round(v)));
+    return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <text x="${padL-6}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="9" fill="#FFC72C" font-family="JetBrains Mono,monospace" opacity=".75">${fmt(vf)}</text>
+      <text x="${W-padR+6}" y="${(y+3).toFixed(1)}" text-anchor="start" font-size="9" fill="#8ec0f5" font-family="JetBrains Mono,monospace" opacity=".75">${fmt(vr)}</text>`;
+  }).join('');
+  const fuelLine = coords.map((c,i)=> (i?'L':'M')+c.x.toFixed(1)+' '+c.yF.toFixed(1)).join(' ');
+  const area = fuelLine + ` L ${coords[coords.length-1].x.toFixed(1)} ${baseY.toFixed(1)} L ${coords[0].x.toFixed(1)} ${baseY.toFixed(1)} Z`;
+  const rateLine = coords.map((c,i)=> (i?'L':'M')+c.x.toFixed(1)+' '+c.yR.toFixed(1)).join(' ');
+  // adaptive label density + slight rotation when many points
+  const showEvery = Math.max(1, Math.ceil(n/7));
+  const rotate = n>10;
+  const labels = coords.map((c,i)=>{
+    if(i%showEvery!==0 && i!==n-1) return '';
+    if(rotate){
+      return `<text x="${c.x.toFixed(1)}" y="${(baseY+12).toFixed(1)}" text-anchor="end" font-size="8.5" fill="#aeb7c2" font-family="JetBrains Mono,monospace"
+        transform="rotate(-40 ${c.x.toFixed(1)} ${(baseY+12).toFixed(1)})">${c.label}</text>`;
+    }
+    return `<text x="${c.x.toFixed(1)}" y="${H-14}" text-anchor="middle" font-size="9" fill="#aeb7c2" font-family="JetBrains Mono,monospace">${c.label}</text>`;
+  }).join('');
+  const dotsF = coords.map(c=>`<circle cx="${c.x.toFixed(1)}" cy="${c.yF.toFixed(1)}" r="3.2" fill="#15171b" stroke="#FFC72C" stroke-width="2"/>`).join('');
+  const dotsR = coords.map(c=>`<circle cx="${c.x.toFixed(1)}" cy="${c.yR.toFixed(1)}" r="2.8" fill="#15171b" stroke="#4A90D9" stroke-width="2"/>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+    <line x1="${padL}" y1="${baseY}" x2="${W-padR}" y2="${baseY}" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    ${grid}
+    <path d="${area}" fill="rgba(255,199,44,0.12)"/>
+    <path d="${fuelLine}" fill="none" stroke="#FFC72C" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${rateLine}" fill="none" stroke="#4A90D9" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dotsF}${dotsR}${labels}
+  </svg>`;
+}
+function spFuelBuildChartSeries(list){
+  const byUnit = new Map();
+  list.forEach(r=>{
+    if(!byUnit.has(r.unit)) byUnit.set(r.unit,{label:r.unit,fuel:0,hm:0});
+    const u=byUnit.get(r.unit); u.fuel+=Number(r.fuel)||0; u.hm+=Number(r.hmTotal)||0;
+  });
+  const units = Array.from(byUnit.values()).map(u=>({
+    label:u.label, fuel:u.fuel, hm:u.hm, rate:(u.hm>0&&u.fuel>0)?(u.fuel/u.hm):0
+  })).sort((a,b)=>b.fuel-a.fuel);
+
+  // trend granularity: day if single month selected, else month
+  const sel = spFuelSel;
+  const dayMode = !!(sel.year && sel.mon);
+  const map = new Map();
+  list.forEach(r=>{
+    let key, label;
+    if(dayMode){
+      key = r.tanggal;
+      label = String(r.tanggal||'').slice(8,10); // DD
+    } else {
+      key = r.monthKey || String(r.tanggal||'').slice(0,7);
+      const m = String(key).slice(5,7);
+      const y = String(key).slice(2,4);
+      const BN=['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      label = (BN[Number(m)]||m)+(" '"+y);
+    }
+    if(!key) return;
+    if(!map.has(key)) map.set(key,{key,label,fuel:0,hm:0});
+    const o=map.get(key); o.fuel+=Number(r.fuel)||0; o.hm+=Number(r.hmTotal)||0;
+  });
+  const points = Array.from(map.values()).sort((a,b)=>String(a.key).localeCompare(String(b.key)))
+    .map(o=>({label:o.label, fuel:o.fuel, rate:(o.hm>0&&o.fuel>0)?(o.fuel/o.hm):0, hm:o.hm}));
+  return { units, points, dayMode };
+}
+function renderSpFuelCharts(list){
+  const unitHost = document.getElementById('sp-fuel-chart-unit');
+  const trendHost = document.getElementById('sp-fuel-chart-trend');
+  const leg = document.getElementById('sp-fuel-chart-unit-leg');
+  if(!unitHost || !trendHost) return;
+  const { units, points, dayMode } = spFuelBuildChartSeries(list||[]);
+  const title = document.getElementById('sp-fuel-trend-title');
+  const sub = document.getElementById('sp-fuel-trend-sub');
+  if(title) title.textContent = dayMode ? 'Fuel Trend (Harian)' : 'Fuel Trend (Bulanan)';
+  if(sub) sub.textContent = dayMode
+    ? 'Liter harian & rate L/HM dalam bulan terfilter'
+    : 'Liter bulanan & rate L/HM (agregat filter)';
+  unitHost.innerHTML = spFuelUnitBarSVG(units);
+  trendHost.innerHTML = spFuelTrendSVG(points);
+  if(leg){
+    const palette=['#FFC72C','#FF6B35','#4A90D9','#4CAF6D','#E5484D','#c3a6ff','#7fe0e0','#ff9fcb','#8ec0f5','#f28b8e'];
+    leg.innerHTML = units.slice(0,8).map((u,i)=>`<span class="leg"><span class="dot" style="color:${palette[i%palette.length]};background:${palette[i%palette.length]}"></span>${escUH(u.label)}</span>`).join('');
+  }
+}
+
+function renderSpFuel(){
+  const tbody = document.getElementById('sp-fuel-tbody');
+  const sumBody = document.getElementById('sp-fuel-summary-tbody');
+  if(!tbody) return;
+  const all = spFuelGetRows();
+  spFuelFillYears(all);
+  try{ spMsSetOptions('unit', SP_FILTER_UNITS.map(u=>({val:u,label:u})), 'fuel'); }catch(_e){}
+  const list = spFuelApplyFilter(all, spFuelSel);
+  const totalFuel = list.reduce((s,r)=>s+(Number(r.fuel)||0),0);
+  const totalHm = list.reduce((s,r)=>s+(Number(r.hmTotal)||0),0);
+  const avgRate = totalHm>0 ? (totalFuel/totalHm) : null;
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  set('sp-fuel-kpi-fuel', spFuelFmtNum(totalFuel,1)+' L');
+  set('sp-fuel-kpi-hm', spFuelFmtNum(totalHm,1));
+  set('sp-fuel-kpi-rate', avgRate==null?'—':spFuelFmtNum(avgRate,2));
+  set('sp-fuel-kpi-rows', String(list.length));
+  set('sp-fuel-kpi-scope', spPeriodLabel(spFuelSel));
+  set('sp-fuel-filtered-total', spFuelFmtNum(totalFuel,1)+' L');
+  try{ renderSpFuelCharts(list); }catch(err){ console.error('renderSpFuelCharts', err); }
+
+  const byUnit = new Map();
+  list.forEach(r=>{
+    if(!byUnit.has(r.unit)) byUnit.set(r.unit, { unit:r.unit, n:0, hm:0, fuel:0, last:'' });
+    const u = byUnit.get(r.unit);
+    u.n++; u.hm += Number(r.hmTotal)||0; u.fuel += Number(r.fuel)||0;
+    if(String(r.tanggal)>String(u.last)) u.last = r.tanggal;
+  });
+  const unitRows = Array.from(byUnit.values()).sort((a,b)=> a.unit.localeCompare(b.unit));
+  if(sumBody){
+    if(!unitRows.length){
+      sumBody.innerHTML = '<tr class="empty-row"><td colspan="6">Belum ada data fuel/HM untuk filter ini.</td></tr>';
+    } else {
+      sumBody.innerHTML = unitRows.map(u=>{
+        const rate = u.hm>0 && u.fuel>0 ? (u.fuel/u.hm) : null;
+        return `<tr>
+          <td><b>${escUH(u.unit)}</b></td>
+          <td>${u.n}</td>
+          <td>${spFuelFmtNum(u.hm,1)}</td>
+          <td>${spFuelFmtNum(u.fuel,1)}</td>
+          <td>${rate==null?'—':spFuelFmtNum(rate,2)}</td>
+          <td>${escUH(u.last||'—')}</td>
+        </tr>`;
+      }).join('');
+    }
+  }
+
+  if(!list.length){
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="11">Belum ada data Fuel/HM untuk filter ini. Data tersinkron live dari Monitoring HM (kolom Fuel &amp; HM).</td></tr>';
+    return;
+  }
+  const MAX = 800;
+  const show = list.slice(0, MAX);
+  tbody.innerHTML = show.map(r=>{
+    return `<tr>
+      <td>${escUH(r.tanggal)}</td>
+      <td><b>${escUH(r.unit)}</b></td>
+      <td>${escUH(r.shift||'—')}</td>
+      <td>${r.hmAwal==null?'—':spFuelFmtNum(r.hmAwal,1)}</td>
+      <td>${r.hmAkhir==null?'—':spFuelFmtNum(r.hmAkhir,1)}</td>
+      <td>${spFuelFmtNum(r.hmTotal,1)}</td>
+      <td>${r.fuel>0?spFuelFmtNum(r.fuel,1):'—'}</td>
+      <td>${r.rate==null?'—':spFuelFmtNum(r.rate,2)}</td>
+      <td>${escUH(r.nama||'—')}</td>
+      <td>${escUH(r.pekerjaan||'—')}</td>
+      <td>${escUH(r.keterangan||'—')}</td>
+    </tr>`;
+  }).join('') + (list.length>MAX ? `<tr class="empty-row"><td colspan="11">Menampilkan ${MAX} dari ${list.length} baris. Gunakan filter periode/unit atau export Excel untuk data lengkap.</td></tr>` : '');
+}
+function exportSpFuelCsv(){
+  const list = spFuelApplyFilter(spFuelGetRows(), spFuelSel);
+  const head = ['Tanggal','Unit','Shift','HM Awal','HM Akhir','HM Total','Fuel (L)','Rate (L/HM)','Operator','Pekerjaan','Keterangan'];
+  const lines = [head.join(',')];
+  list.forEach(r=>{
+    const cells = [r.tanggal,r.unit,r.shift,r.hmAwal,r.hmAkhir,r.hmTotal,r.fuel,r.rate==null?'':Number(r.rate).toFixed(3),r.nama,r.pekerjaan,r.keterangan]
+      .map(v=>{ const s=String(v==null?'':v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; });
+    lines.push(cells.join(','));
+  });
+  const blob = new Blob([lines.join('\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download = 'HEMC-Fuel-Consumption.csv'; a.click(); URL.revokeObjectURL(a.href);
+}
+function exportSpFuelXlsx(){
+  if(typeof XLSX==='undefined'){ exportSpFuelCsv(); return; }
+  const list = spFuelApplyFilter(spFuelGetRows(), spFuelSel);
+  const rows = list.map(r=>({
+    Tanggal:r.tanggal, Unit:r.unit, Shift:r.shift,
+    'HM Awal':r.hmAwal, 'HM Akhir':r.hmAkhir, 'HM Total':r.hmTotal,
+    'Fuel (L)':r.fuel, 'Rate (L/HM)': r.rate==null?'':Math.round(r.rate*1000)/1000,
+    Operator:r.nama, Pekerjaan:r.pekerjaan, Keterangan:r.keterangan
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows.length?rows:[{Tanggal:'',Unit:'',Shift:'','HM Awal':'','HM Akhir':'','HM Total':'','Fuel (L)':'','Rate (L/HM)':'',Operator:'',Pekerjaan:'',Keterangan:''}]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Fuel Consumption');
+  const byUnit = new Map();
+  list.forEach(r=>{
+    if(!byUnit.has(r.unit)) byUnit.set(r.unit,{Unit:r.unit,Records:0,'Total HM':0,'Total Fuel (L)':0,'Rate (L/HM)':''});
+    const u=byUnit.get(r.unit); u.Records++; u['Total HM']+=Number(r.hmTotal)||0; u['Total Fuel (L)']+=Number(r.fuel)||0;
+  });
+  const sum = Array.from(byUnit.values()).map(u=>{
+    u['Rate (L/HM)'] = u['Total HM']>0 ? Math.round((u['Total Fuel (L)']/u['Total HM'])*1000)/1000 : '';
+    return u;
+  });
+  const ws2 = XLSX.utils.json_to_sheet(sum.length?sum:[{Unit:'',Records:0,'Total HM':0,'Total Fuel (L)':0,'Rate (L/HM)':''}]);
+  XLSX.utils.book_append_sheet(wb, ws2, 'Summary Unit');
+  XLSX.writeFile(wb, 'HEMC-Fuel-Consumption.xlsx');
+}
+
 function renderSpBudget(){
   const tbody = document.getElementById('sp-budget-tbody');
   if(!tbody) return;
@@ -34674,8 +35176,13 @@ function renderSpMonthly(){
 /* ---- Multi-select filter Periode & Unit (Budget Plan Schedule) ---- */
 const spBudgetSel = { year:'', mon:'', unit:new Set() };
 const spMonthlySel = { year:'', mon:'', unit:new Set() };
+const spFuelSel = { year:'', mon:'', unit:new Set() };
 const spMonthlyOpen = new Set();
-function spSelOf(scope){ return scope==='monthly' ? spMonthlySel : spBudgetSel; }
+function spSelOf(scope){
+  if(scope==='monthly') return spMonthlySel;
+  if(scope==='fuel') return spFuelSel;
+  return spBudgetSel;
+}
 const SP_FILTER_UNITS = ['SWA-101','SWA-102','SBD-103','SPC-104','DZ-04','DZ-09','WA-10','PC-11','PC-12','PC-17'];
 const spMsOptions = { month:[], unit:SP_FILTER_UNITS.map(u=>({val:u,label:u})) };
 const SP_MS_ALL = { month:'All Months', unit:'All Units' };
@@ -34758,22 +35265,31 @@ function spGetBudgetKpiFilter(){
   };
 }
 
-/** Total Budget & Service Events mengikuti filter di Budget Plan Schedule Service. */
+/** KPI budget di atas top bar — hanya relevan untuk tab Budget Plan / Rekap Bulanan. */
 function renderSparepartKPIs(){
+  const kpiGrid = document.getElementById('sp-kpi-grid');
+  if(kpiGrid && kpiGrid.style.display==='none') return;
   const live = spGetLiveBudget();
-  const { mf, uf } = spGetBudgetKpiFilter();
-  let list = spBudgetApplyFilter((live.budgetPlan||[]).slice());
+  const onMonthly = (typeof spActiveTab!=='undefined' && spActiveTab==='monthly');
+  const sel = onMonthly ? spMonthlySel : spBudgetSel;
+  let list = spBudgetApplyFilter((live.budgetPlan||[]).slice(), sel);
   const grand = list.reduce((s,r)=>s+(Number(r.cost)||0),0);
   const events = list.length;
+  const units = new Set(list.map(r=>String(r.unit||'').trim()).filter(Boolean));
+  const avg = events ? Math.round(grand/events) : 0;
   const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
   set('sp-kpi-total', 'Rp '+spFmtIDR(grand));
   set('sp-kpi-events', events);
-  set('sp-kpi-models', '3');
-  set('sp-kpi-oil', (SPAREPART_DATA.oil||[]).length);
-  const evSub = document.getElementById('sp-kpi-events-sub');
-  if(evSub){
-    evSub.textContent = (mf || uf.length) ? 'Filtered Plan Schedule' : 'Plan Schedule';
-  }
+  set('sp-kpi-models', String(units.size));
+  set('sp-kpi-oil', events ? ('Rp '+spFmtIDR(avg)) : '—');
+  const filtered = spPeriodActive(sel) || (sel.unit && sel.unit.size);
+  const scope = onMonthly ? 'Rekap Bulanan' : 'Plan Schedule';
+  const scopeTxt = filtered ? ('Filtered · '+scope) : scope;
+  const setSub=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  setSub('sp-kpi-total-sub', scopeTxt);
+  setSub('sp-kpi-events-sub', scopeTxt);
+  setSub('sp-kpi-models-sub', filtered ? 'Unit terfilter' : 'Unit berjadwal');
+  setSub('sp-kpi-oil-sub', 'Biaya rata-rata event');
 }
 
 function renderSparepart(){
@@ -36272,7 +36788,9 @@ function dpcCellHtml(r){
     const m = document.getElementById('sp-'+scope+'-period-month');
     if(y) y.value = year;
     if(m) m.value = mon;
-    if(scope==='monthly') renderSpMonthly(); else { renderSpBudget(); renderSparepartKPIs(); }
+    if(scope==='monthly'){ renderSpMonthly(); renderSparepartKPIs(); }
+    else if(scope==='fuel') renderSpFuel();
+    else { renderSpBudget(); renderSparepartKPIs(); }
   };
   document.querySelectorAll('select[data-sp-period]').forEach(el=>el.addEventListener('change', ()=>{
     const sc = el.dataset.spPeriod;
@@ -36286,8 +36804,10 @@ function dpcCellHtml(r){
   /* Multi-select unit */
   spMsSetOptions('unit', spMsOptions.unit);
   spMsSetOptions('unit', spMsOptions.unit, 'monthly');
+  spMsSetOptions('unit', spMsOptions.unit, 'fuel');
   const spMsRefresh = (scope)=>{
-    if(scope==='monthly'){ renderSpMonthly(); }
+    if(scope==='monthly'){ renderSpMonthly(); renderSparepartKPIs(); }
+    else if(scope==='fuel'){ renderSpFuel(); }
     else { renderSpBudget(); renderSparepartKPIs(); }
   };
   document.addEventListener('click', (e)=>{
@@ -36327,6 +36847,8 @@ function dpcCellHtml(r){
   document.getElementById('sp-budget-export-xlsx')?.addEventListener('click', ()=> exportSpBudgetXlsx());
   document.getElementById('sp-budget-export-csv')?.addEventListener('click', ()=> exportSpBudgetCsv());
   document.getElementById('sp-monthly-export-xlsx')?.addEventListener('click', ()=> exportSpMonthlyXlsx());
+  document.getElementById('sp-fuel-export-xlsx')?.addEventListener('click', ()=> exportSpFuelXlsx());
+  document.getElementById('sp-fuel-export-csv')?.addEventListener('click', ()=> exportSpFuelCsv());
 /* =====================================================================
  * EXPORT EXCEL PLAN SERVICE (SEN / DTJ) — desain tabel mengikuti Plan Budgeting
  * Kop + logo grup, header berwarna per kelompok kolom, zebra, baris TOTAL, freeze pane,
