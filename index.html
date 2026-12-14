@@ -5708,7 +5708,7 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
           <div class="panel-head"><h2><span class="tag">RUTIN</span> Daily Greasing Schedule Unit A2B</h2></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Hari</th><th>Unit</th><th>Unit</th></tr></thead>
+              <thead><tr><th>Hari &amp; Tanggal</th><th>Unit SEN</th><th>Unit DTJ</th></tr></thead>
               <tbody id="pdm-greasing-tbody"></tbody>
             </table>
           </div>
@@ -6923,6 +6923,30 @@ const UNITS = [
   { type:'Zaxis ZX200-5G', code:'PC-12', category:'HITACHI Excavator', serial:'PC-12' },
   { type:'Zaxis ZX200-5G', code:'PC-17', category:'HITACHI Excavator', serial:'PC-17' },
 ];
+/* ===== UNIT PERFORMANCE-ONLY =====
+   Tampil di tabel Performance (menu Performance) saja.
+   TIDAK masuk KPI (Dashboard KPI / MTBS / MTTR / PMR / SA / MA / PA fleet),
+   Plan Schedule, Budget, maupun CBM. */
+const PERF_ONLY_UNITS = [
+  { type:'WA380-6 (PJA)', code:'WA-14', category:'KOMATSU Wheel Loader · PJA', serial:'WA-14', perfOnly:true, site:'PJA' },
+  { type:'PC210-10MO (BBA)', code:'PC-07LONG', category:'KOMATSU Excavator Long Arm', serial:'PC-07LONG', perfOnly:true, dailyInput:true },
+];
+/* Unit yang Standby / Total Jam Kerja-nya baru dihitung sejak PERTAMA KALI operasi menurut Monitoring HM. */
+const HM_FIRST_OP_UNITS = ['WA-14'];
+/** Tanggal pertama unit beroperasi (HM Total > 0) di Monitoring HM, atau '' bila belum pernah. */
+function hmFirstOpDate(unitCode){
+  return (hmRecordsForUnit(unitCode)||[]).reduce((first,r)=>
+    (r.tanggal && Number(r.hmTotal)>0 && (!first || r.tanggal<first)) ? r.tanggal : first, '');
+}
+function isPerfOnlyUnit(code){
+  const u = String(code==null?'':code).trim().toUpperCase().replace(/[\s_-]*PJA$/i,'').trim();
+  const canon = (typeof resolveUnitCode==='function') ? (resolveUnitCode(code)||u) : u;
+  return PERF_ONLY_UNITS.some(x=> x.code===canon || x.code===u);
+}
+/** Daftar unit untuk tabel Performance = fleet UNITS + unit perf-only. */
+function performanceUnitList(){
+  return (UNITS||[]).concat(PERF_ONLY_UNITS||[]);
+}
 /* ===== UNIT LV (Light Vehicle) =====
    Sengaja TERPISAH dari UNITS: dipakai untuk Daily Maintenance saja dan
    TIDAK dihitung dalam Performance, KPI, maupun CBM. */
@@ -8880,6 +8904,19 @@ const HM_SEED = [
     tanggal,user,category,nama,shift,unitCode,pekerjaan,hmAwal,hmAkhir,hmTotal,fuel,keterangan
   };
 });
+/** Normalisasi unitCode HM (WA-14 PJA → WA-14, Long Arm 07 → PC-07LONG, …) — sumber file/sheet Monitoring HM. */
+function canonicalizeHmUnitCodes(list){
+  if(!Array.isArray(list) || typeof resolveUnitCode!=='function') return 0;
+  let n = 0;
+  list.forEach(r=>{
+    if(!r) return;
+    const raw = r.unitCode;
+    const c = resolveUnitCode(raw);
+    if(c && String(c) !== String(raw||'').trim()){ r.unitCode = c; n++; }
+  });
+  return n;
+}
+
 
 /* ================= UNIVERSAL STORAGE — MULTI BACKEND =================
    Aplikasi ini bisa berjalan dengan 4 mode penyimpanan data, dipilih otomatis
@@ -9149,6 +9186,9 @@ const UNIT_CODE_ALIASES = {
   'ARDZ103': 'SBD-103',
   'PC-07LONG': 'PC-07LONG',
   'PC07LONG': 'PC-07LONG',
+  'PC-07': 'PC-07LONG',
+  'PC07': 'PC-07LONG',
+  'PC 07': 'PC-07LONG',
   'PC-07 LONG': 'PC-07LONG',
   'PC 07 LONG': 'PC-07LONG',
   'PC-07LONG': 'PC-07LONG',
@@ -9160,7 +9200,25 @@ const UNIT_CODE_ALIASES = {
   'LONG ARM07': 'PC-07LONG',
   'LONGARM07': 'PC-07LONG',
   'LA-07': 'PC-07LONG',
-  'LA07': 'PC-07LONG'
+  'LA07': 'PC-07LONG',
+  /* WA-14 PJA — performance only · data HM dari file/sheet Monitoring HM */
+  'WA-14': 'WA-14',
+  'WA14': 'WA-14',
+  'WA 14': 'WA-14',
+  'WA-14 PJA': 'WA-14',
+  'WA14 PJA': 'WA-14',
+  'WA 14 PJA': 'WA-14',
+  'WA-14-PJA': 'WA-14',
+  'WA14PJA': 'WA-14',
+  'WA-14PJA': 'WA-14',
+  'PJA-WA-14': 'WA-14',
+  'PJA WA-14': 'WA-14',
+  'PJA WA14': 'WA-14',
+  'PJAWA-14': 'WA-14',
+  'WA380-14': 'WA-14',
+  'WA380 PJA': 'WA-14',
+  'WA380-6 PJA': 'WA-14',
+  'WA380-6 (PJA)': 'WA-14'
 };
 /** Kode kanonik (PC-xx). Input HEX-11 / EX-11 / "PC-11 DTJ" / PC-11 → PC-11. */
 const _ruc_cache = new Map();
@@ -9191,6 +9249,11 @@ function _resolveUnitCodeRaw(code){
   /* LONG ARM 07 / PC-07Long / PC07LONG → PC-07LONG */
   if(/LONG\s*ARM\s*0?7\b/.test(u) || /PC[\s_-]*0?7[\s_-]*LONG/.test(u) || nospace==='LONGARM07' || nospace==='PC07LONG' || nospace==='LA07'){
     return 'PC-07LONG';
+  }
+  /* WA-14 / WA-14 PJA / WA380 PJA → WA-14 (performance only, sumber HM file) */
+  if(/\bWA[\s_-]*14\b/.test(u) || /\bWA380[\s_-]*6?\b.*\bPJA\b/.test(u) || /\bPJA\b.*\bWA[\s_-]*14\b/.test(u)
+     || nospace==='WA14' || nospace==='WA14PJA' || nospace==='PJAWA14' || nospace==='WA380PJA' || nospace==='WA3806PJA'){
+    return 'WA-14';
   }
   const m = u.match(/^PC[\s_-]?(\d{1,2})$/i);
   if(m){
@@ -9795,6 +9858,7 @@ async function loadData(){
   try{
     const hm = await appStorage.get('hm-records');
     hmRecords = hm ? JSON.parse(hm.value) : [];
+    try{ if(typeof canonicalizeHmUnitCodes==='function') canonicalizeHmUnitCodes(hmRecords); }catch(_e){}
   }catch(e){ hmRecords = []; }
   try{
     const ht = await appStorage.get('hm-telemetry');
@@ -9819,6 +9883,7 @@ async function loadData(){
   }catch(e){ hmSeeded = false; }
   if(!hmSeeded && hmRecords.length===0){
     hmRecords = HM_SEED.slice();
+    try{ if(typeof canonicalizeHmUnitCodes==='function') canonicalizeHmUnitCodes(hmRecords); }catch(_e){}
     await saveHM();
     try{ await appStorage.set('hm-seeded-flag', JSON.stringify(true)); }catch(e){}
   }
@@ -9838,6 +9903,7 @@ async function loadData(){
     const toAdd = HM_SEED.filter(r=>!existingIds.has(r.id));
     if(toAdd.length){
       hmRecords = hmRecords.concat(toAdd);
+      try{ if(typeof canonicalizeHmUnitCodes==='function') canonicalizeHmUnitCodes(hmRecords); }catch(_e){}
       await saveHM();
     }
     try{ await appStorage.set('hm-seed-topup-flag', JSON.stringify(true)); }catch(e){}
@@ -11843,6 +11909,19 @@ function _hmIndexByUnit(){
   }
   return _hmIdxC.map;
 }
+/** Baris Monitoring HM per unit (alias file: WA-14 PJA → WA-14). */
+function hmRecordsForUnit(unitCode){
+  const canon = (typeof resolveUnitCode==='function') ? resolveUnitCode(unitCode) : String(unitCode||'').trim().toUpperCase();
+  const idx = _hmIndexByUnit();
+  let rows = (idx.get(canon) || []).slice();
+  if(!rows.length && canon){
+    idx.forEach((arr, key)=>{
+      if(key===canon) return;
+      if((typeof resolveUnitCode==='function' ? resolveUnitCode(key) : key)===canon) rows = rows.concat(arr||[]);
+    });
+  }
+  return rows;
+}
 function _dailyIndexByUnit(){
   if(!_dailyIdxC || _dailyIdxC.src!==dailyRecords || _dailyIdxC.n!==(dailyRecords||[]).length){
     _dailyIdxC = { src:dailyRecords, n:(dailyRecords||[]).length, map:_buildUnitIndex(dailyRecords) };
@@ -11912,11 +11991,65 @@ function recMaintDayHours(r){
   }
   return [[r.tanggal, dur]];
 }
+/* Total Breakdown: BD Tanggal/Jam → Repair End (waktu tunggu + repair). null bila data tidak lengkap
+   atau tidak masuk akal (lebih pendek dari Total Repair) → dipakai Total Repair seperti sebelumnya. */
+function recDownInterval(r){
+  const a = _recClockMs(r.breakdownDate, r.breakdownTime), b = _recClockMs(r.endDate, r.end);
+  if(a===null || b===null || b<=a) return null;
+  if((b-a)/3600000 < (Number(r.duration)||0) - 1) return null;
+  return [a, b];
+}
 function _maintDayMap(canon){
-  const map = {};
-  (_dailyIndexByUnit().get(canon) || []).forEach(r=>{
+  const map = {}, spans = [];
+  const idx = _dailyIndexByUnit();
+  let rows = idx.get(canon) || [];
+  /* fallback: gabungkan baris yang resolve ke canon yang sama (alias WA-14 PJA, dll.) */
+  if(!rows.length && canon){
+    const all = [];
+    idx.forEach((arr, key)=>{
+      if(key===canon) return;
+      if((typeof resolveUnitCode==='function' ? resolveUnitCode(key) : key)===canon) all.push.apply(all, arr||[]);
+    });
+    rows = all;
+  }
+  const hm = {};
+  hmRecordsForUnit(canon).forEach(r=>{ if(r.tanggal && Number(r.hmTotal)>0) hm[r.tanggal] = (hm[r.tanggal]||0) + Number(r.hmTotal); });
+  const hmDays = Object.keys(hm);
+  rows.forEach(r=>{
     if(r.approvalStatus!=='Approved') return;
-    recMaintDayHours(r).forEach(([d,h])=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(d)) map[d] = (map[d]||0) + h; });
+    let iv = recDownInterval(r);
+    if(iv){
+      /* Unit tercatat beroperasi di hari ANTARA hari breakdown dan hari mulai repair → tidak sedang
+         menunggu dalam keadaan down, jadi laporan ini dihitung dari Total Repair saja. */
+      const from = new Date(iv[0]).toISOString().slice(0,10);
+      const to = String(_normYmd(r.startDate || r.endDate)||'');
+      if(hmDays.some(d=>d>from && d<to)) iv = null;
+    }
+    let parts = recMaintDayHours(r);
+    if(iv){
+      spans.push(iv);
+      /* Total Repair lintas hari tetap dibagi per hari; yang satu hari dicatat di tanggal mulai repair. */
+      if(parts.length===1) parts = [[String(_normYmd(r.startDate || r.endDate)), parts[0][1]]];
+    }
+    parts.forEach(([d,h])=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(d)) map[d] = (map[d]||0) + h; });
+  });
+  /* Laporan yang waktunya tumpang tindih dihitung satu kali, lalu dibagi per hari kalender. */
+  spans.sort((x,y)=>x[0]-y[0]);
+  const merged = [];
+  spans.forEach(([a,b])=>{
+    const last = merged[merged.length-1];
+    if(last && a <= last[1]) last[1] = Math.max(last[1], b); else merged.push([a,b]);
+  });
+  const down = {};
+  merged.forEach(([a,b])=>{
+    for(let day = Math.floor(a/86400000)*86400000; day < b; day += 86400000){
+      const d = new Date(day).toISOString().slice(0,10);
+      down[d] = (down[d]||0) + (Math.min(b, day+86400000) - Math.max(a, day)) / 3600000;
+    }
+  });
+  /* Waktu tunggu tidak boleh memotong jam operasi HM; Total Repair tetap dihitung penuh. */
+  Object.keys(down).forEach(d=>{
+    map[d] = Math.max(map[d]||0, Math.min(down[d], Math.max(0, MINE_WORK_HOURS_PER_DAY - (hm[d]||0))));
   });
   return map;
 }
@@ -12024,16 +12157,28 @@ function _hmWSRForUnitRaw(unitCode, startStr, endStr){
     ? unitCodeMatchSet(unitCode)
     : new Set([String(unitCode||'').trim().toUpperCase()]);
   const _canonU = resolveUnitCode(unitCode);
-  let recs = _hmIndexByUnit().get(_canonU) || [];
+  let recs = (typeof hmRecordsForUnit==='function') ? hmRecordsForUnit(unitCode) : (_hmIndexByUnit().get(_canonU) || []);
   if(startStr) recs = recs.filter(r=>r.tanggal && r.tanggal>=startStr);
   if(endStr) recs = recs.filter(r=>r.tanggal && r.tanggal<=endStr);
   const open = openBdForUnit(unitCode, startStr, endStr);
-  if(!recs.length && !open.length) return null;
+  /* Juga hitung maintenance/breakdown Approved (tanpa HM) — penting utk unit perf-only spt WA-14 PJA */
+  const closedMap = _maintDayMap(_canonU);
+  const closedDates = Object.keys(closedMap||{});
+  const hasClosedMaint = closedDates.length > 0;
+  if(!recs.length && !open.length && !hasClosedMaint) return null;
   let rangeStart = startStr, rangeEnd = endStr;
+  /* WA-14 PJA: patokan awal hanya dari HM — hari sebelum operasi pertama tidak dihitung Standby/Breakdown. */
+  const fromFirstOp = HM_FIRST_OP_UNITS.indexOf(_canonU) >= 0;
+  const firstOp = fromFirstOp ? hmFirstOpDate(unitCode) : '';
+  if(fromFirstOp){
+    if(!firstOp) return null;
+    if(!rangeStart || rangeStart < firstOp) rangeStart = firstOp;
+  }
   if(!rangeStart || !rangeEnd){
     const dates = recs.map(r=>r.tanggal).filter(Boolean);
     // Tanggal semua maintenance Approved ikut menentukan rentang, supaya pekerjaan di luar tanggal HM tidak terbuang
     dates.push(...approvedMaintDates(_canonU));
+    dates.push(...closedDates);
     // Maintenance berjalan memperpanjang rentang s/d hari ini walau HM sudah tidak diinput lagi
     if(open.length) dates.push(kpiTodayWita(), ...open.map(o=>o.start.date));
     dates.sort();
@@ -12044,7 +12189,8 @@ function _hmWSRForUnitRaw(unitCode, startStr, endStr){
   // W = jam operasi HM — keduanya dibatasi per hari kalender (18 jam/hari), lihat _wsrDaily.
   const c = _wsrDaily(unitCode, recs, open, rangeStart, rangeEnd);
   if(!(c.T>0)) return null;
-  if(!recs.length && !(c.openH>0)) return null;
+  /* Izinkan unit yang hanya punya jam breakdown/maintenance Approved (tanpa HM & tanpa open) */
+  if(!recs.length && !(c.openH>0) && !(c.R>0)) return null;
   const S = Math.max(c.T - c.W - c.R, 0);
   return { W:c.W, S, R:c.R, T:c.T, openH:c.openH, noHm: !recs.length };
 }
@@ -12093,7 +12239,7 @@ function totalHMByUnit(records){
 }
 
 function hmWSRGlobal(startStr, endStr){
-  let recs = hmRecords.slice();
+  let recs = hmRecords.filter(r=>!isPerfOnlyUnit(r.unitCode)); // unit performance-only tidak ikut agregat
   if(startStr) recs = recs.filter(r=>r.tanggal && r.tanggal>=startStr);
   if(endStr) recs = recs.filter(r=>r.tanggal && r.tanggal<=endStr);
   if(!recs.length) return null;
@@ -12518,6 +12664,7 @@ function getUnitWorkingHours(unitCode, startStr, endStr){
     const T = (hmwsr.T != null && hmwsr.T > 0) ? hmwsr.T : (hmwsr.W + hmwsr.S + hmwsr.R);
     return { w: hmwsr.W, s: hmwsr.S, r: hmwsr.R, t: T, source:'hm' };
   }
+  if(HM_FIRST_OP_UNITS.indexOf(resolveUnitCode(unitCode)) >= 0) return { w:null, s:null, r:null, t:null, source:null };
   try{
     const code = (typeof resolveUnitCode==='function') ? resolveUnitCode(unitCode) : String(unitCode||'').trim().toUpperCase();
     const perfMap = (typeof getPerformanceWByUnit==='function') ? getPerformanceWByUnit() : {};
@@ -13074,18 +13221,45 @@ function perfTblClass(key, val){
   const p = kpiAchievePct(key, Number(val)||0);
   return p>=100 ? 'g' : p>=80 ? 'y' : 'r';
 }
+/* Penanda grup ditulis di kolom Unit pada tabel Performance; kolom Type tanpa penanda. */
+function perfGroupTag(r){
+  const m = /\(([A-Z]+)\)\s*$/.exec(r.u.type || '');
+  return m ? m[1] : r.grp;
+}
+function perfTypeLabel(r){
+  return String(r.u.type || '').replace(/\s*\([A-Z]+\)\s*$/, '');
+}
 function buildUnitPerfRows(weekPeriod, rangeStart, rangeEnd){
   const keys = ['mtbs','mttr','pmr','sa','ma','pa'];
   const totalW = keys.reduce((s,k)=> s + (KPI_WEIGHT[k]||0), 0);
-  return UNITS.map(u=>{
-    let jobs = dailyRecords.filter(r=>r.unitCode===u.code);
+  const list = (typeof performanceUnitList==='function') ? performanceUnitList() : (UNITS||[]);
+  return list.map(u=>{
+    const matchCodes = (typeof unitCodeMatchSet==='function') ? unitCodeMatchSet(u.code) : new Set([u.code]);
+    let jobs = (dailyRecords||[]).filter(r=> matchCodes.has(String(r.unitCode||'').trim().toUpperCase()) || r.unitCode===u.code);
     if(weekPeriod) jobs = jobs.filter(r=>r.tanggal && r.tanggal>=rangeStart && r.tanggal<=rangeEnd);
-    const wh = getUnitWorkingHours(u.code, rangeStart, rangeEnd);
-    const k = computeUnitKPIsFor(u.code, weekPeriod);
+    let rs = rangeStart, re = rangeEnd;
+    if(weekPeriod){ /* keep filter range */ }
+    else { rs = rangeStart||null; re = rangeEnd||null; }
+    const wh = getUnitWorkingHours(u.code, rs, re);
+    const perfOnly = !!(u.perfOnly || (typeof isPerfOnlyUnit==='function' && isPerfOnlyUnit(u.code)));
+    /* Unit perf-only: MA/PA dari jam operasi + breakdown (R), tanpa skor KPI fleet */
+    let k;
+    if(perfOnly){
+      const ok = wh && wh.t!=null && wh.t>0;
+      const div = (n,d)=> (d>0 ? n/d*100 : null);
+      k = {
+        mtbs:0, mttr:0, pmr:0, sa:0,
+        pa: ok ? div((Number(wh.w)||0)+(Number(wh.s)||0), Number(wh.t)||0) : null,
+        ma: ok ? div(Number(wh.w)||0, (Number(wh.w)||0)+(Number(wh.r)||0)) : null
+      };
+    } else {
+      k = computeUnitKPIsFor(u.code, weekPeriod);
+    }
     const sumSc = keys.reduce((s,key)=> s + kpiWeightedScore(key, k[key]||0), 0);
     const avgAch = totalW>0 ? (sumSc/totalW*100) : 0;
-    const hasData = jobs.length>0 || (wh.t!=null && wh.t>0);
-    return { u, grp: PERF_SEN_UNITS.indexOf(u.code)>=0 ? 'SEN' : 'DTJ', jobs: jobs.length, wh, k, avgAch, hasData };
+    const hasData = jobs.length>0 || (wh && wh.t!=null && wh.t>0) || (wh && Number(wh.r)>0);
+    const grp = PERF_SEN_UNITS.indexOf(u.code)>=0 ? 'SEN' : (u.site==='PJA' || perfOnly ? 'PJA' : 'DTJ');
+    return { u, grp, jobs: jobs.length, wh: wh||{w:null,s:null,r:null,t:null}, k, avgAch, hasData, perfOnly };
   });
 }
 /* ---- Indikator naik/turun (panah) di samping persentase PA/MA/UA/EU ----
@@ -13199,9 +13373,10 @@ function renderUnitPerfTable(weekPeriod, rangeStart, rangeEnd, weekPeriodLabel){
   const body = rows.map(r=>{
     const dim = (r.hasData && r.wh.t!=null) ? '' : 'dim';
     const rt = r.ratio;
-    return `<tr class="${r.hasData?'':'empty'}">
-      <td class="u"><b>${escUH(r.u.code)}</b></td>
-      <td class="t">${escUH(r.u.type)}</td>
+    const badge = ' <span class="perf-only-badge">('+escUH(perfGroupTag(r))+')</span>';
+    return `<tr class="${r.hasData?'':'empty'}${r.perfOnly?' perf-only-row':''}">
+      <td class="u"><b>${escUH(r.u.code)}</b>${badge}</td>
+      <td class="t">${escUH(perfTypeLabel(r))}</td>
       <td class="${dim}">${n1(r.wh.w)}</td><td class="${dim}">${n1(r.wh.s)}</td><td class="${dim}">${n1(r.wh.r)}</td><td class="${dim}">${n1(r.wh.t)}</td>
       <td class="${colOf('pa',rt.pa)}">${pc(rt.pa)}${r.tr.pa}</td><td class="${colOf('ma',rt.ma)}">${pc(rt.ma)}${r.tr.ma}</td>
       <td class="${colOf('ua',rt.ua)}">${pc(rt.ua)}${r.tr.ua}</td><td class="${colOf('eu',rt.eu)}">${pc(rt.eu)}${r.tr.eu}</td>
@@ -13237,7 +13412,7 @@ function exportUnitPerfTable(){
   const head = ['Unit','Type','Waktu Operasi','Standby','Breakdown','Total Jam Kerja','PA (%)','MA (%)','UA (%)','EU (%)'];
   const num = v => (v==null||isNaN(v)) ? '' : Math.round(Number(v)*10)/10;
   const aoa = [['Performance per Unit'],[d.weekPeriod ? ('Periode: '+d.weekPeriodLabel) : 'Periode: All Periods'],[],head];
-  d.rows.forEach(r=> aoa.push([r.u.code,r.u.type||'',num(r.wh.w),num(r.wh.s),num(r.wh.r),num(r.wh.t),num(r.ratio.pa),num(r.ratio.ma),num(r.ratio.ua),num(r.ratio.eu)]));
+  d.rows.forEach(r=> aoa.push([r.u.code+' ('+perfGroupTag(r)+')',perfTypeLabel(r),num(r.wh.w),num(r.wh.s),num(r.wh.r),num(r.wh.t),num(r.ratio.pa),num(r.ratio.ma),num(r.ratio.ua),num(r.ratio.eu)]));
   aoa.push(['TOTAL','',num(d.W),num(d.S),num(d.R),num(d.T),num(d.tot.pa),num(d.tot.ma),num(d.tot.ua),num(d.tot.eu)]);
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   ws['!cols'] = [{wch:12},{wch:18},{wch:15},{wch:11},{wch:12},{wch:16},{wch:9},{wch:9},{wch:9},{wch:9}];
@@ -13480,11 +13655,14 @@ document.getElementById('lv-check-btn')?.addEventListener('click', async ()=>{
 /* ================= DAILY MAINTENANCE ================= */
 const dUnitSelect = document.getElementById('d-unitcode');
 fillUnitSelectCodeOnly(dUnitSelect);
+/* Unit performance-only yang laporan Daily Maintenance-nya diinput di aplikasi (PC-07). */
+const DAILY_EXTRA_UNITS = PERF_ONLY_UNITS.filter(u=>u.dailyInput);
+dUnitSelect.insertAdjacentHTML('beforeend', DAILY_EXTRA_UNITS.map(u=>`<option value="${u.code}">${u.code}</option>`).join(''));
 const dUnitLv = document.getElementById('d-unitlv');
 dUnitLv.insertAdjacentHTML('beforeend', LV_UNITS.map(u=>`<option value="${u.code}">${u.code}</option>`).join(''));
 let lastA2bUnit = dUnitSelect.value;
 function syncTypeFromUnit(selectEl, typeEl){
-  const u = UNITS.find(x=>x.code===selectEl.value) || LV_UNITS.find(x=>x.code===selectEl.value);
+  const u = UNITS.find(x=>x.code===selectEl.value) || LV_UNITS.find(x=>x.code===selectEl.value) || PERF_ONLY_UNITS.find(x=>x.code===selectEl.value);
   typeEl.value = u ? u.type : '';
 }
 dUnitSelect.addEventListener('change', ()=>syncTypeFromUnit(dUnitSelect, document.getElementById('d-typeunit')));
@@ -13873,13 +14051,14 @@ window.editDaily = function(id){
   document.getElementById('d-tanggal').value = r.tanggal || '';
   document.getElementById('d-shift').value = r.shift || 'Shift 1';
   const isLvRecord = LV_UNITS.some(u=>u.code===r.unitCode);
-  const isKnownUnit = UNITS.some(u=>u.code===r.unitCode);
+  const extraUnit = DAILY_EXTRA_UNITS.find(u=>u.code===resolveUnitCode(r.unitCode));
+  const isKnownUnit = !!extraUnit || UNITS.some(u=>u.code===r.unitCode);
   dUnitLv.value = isLvRecord ? r.unitCode : '';
   if(isLvRecord){
     document.getElementById('d-unitcode-new').value = '';
     document.getElementById('d-typeunit-new').value = '';
   }else if(isKnownUnit){
-    dUnitSelect.value = r.unitCode || '';
+    dUnitSelect.value = extraUnit ? extraUnit.code : (r.unitCode || '');
     document.getElementById('d-unitcode-new').value = '';
     document.getElementById('d-typeunit-new').value = '';
   }else{
@@ -19817,17 +19996,34 @@ function getPdmUnitsArray(r){
    Jadwal rutin mingguan. Otomatis tampil sebagai Plan Daily Maintenance sesuai hari (WITA).
    Baris ini TIDAK disimpan ke database, sehingga tidak menimpa/menggandakan data input manual.
    PENTING: kalau jadwal diubah, ubah juga di skrip pengirim WA (KirimGreasingWA.gs). */
-function getGreasingSchedule(){
+/* Sejak GREASING_2HARI_MULAI: tiap unit A2B di-greasing 2 hari sekali, dua kelompok bergantian per TANGGAL
+   (bukan per nama hari), jadi unit yang sama tidak pernah muncul dua hari berturut-turut. */
+const GREASING_2HARI_MULAI = '2026-12-15';
+const GREASING_KELOMPOK = [
+  [['SWA-102','SPC-104'], ['DZ-09','PC-12','PC-17']],   // 15, 17, 19 Des, dst.
+  [['SWA-101','SBD-103'], ['DZ-04','WA-10','PC-11']]    // 16, 18, 20 Des, dst.
+];
+/* Jadwal mingguan lama — hanya dipakai untuk tanggal sebelum GREASING_2HARI_MULAI (riwayat). */
+function getGreasingScheduleLama(){
   // urutan index = Date.getUTCDay(): 0=Minggu ... 6=Sabtu
   return [
-    { hari:'Minggu', groups:[['DZ-04','SBD-103','WA-10'], ['SWA-101','PC-11','PC-17']] },
-    { hari:'Senin',  groups:[['SWA-101','PC-11','WA-10'], ['DZ-04','SBD-103']] },
-    { hari:'Selasa', groups:[['DZ-09','SPC-104','PC-17'], ['SWA-102','PC-12']] },
-    { hari:'Rabu',   groups:[['PC-11','SBD-103'],         ['SWA-101','DZ-09','WA-10']] },
-    { hari:'Kamis',  groups:[['SWA-102','DZ-04'],         ['PC-12','SPC-104']] },
-    { hari:'Jumat',  groups:[['SWA-101','PC-12','WA-10'], ['DZ-04','SBD-103','PC-17']] },
-    { hari:'Sabtu',  groups:[['PC-11','SPC-104'],         ['SWA-102','DZ-09']] }
+    [['DZ-04','SBD-103','WA-10'], ['SWA-101','PC-11','PC-17']],
+    [['SWA-101','PC-11','WA-10'], ['DZ-04','SBD-103']],
+    [['DZ-09','SPC-104','PC-17'], ['SWA-102','PC-12']],
+    [['PC-11','SBD-103'],         ['SWA-101','DZ-09','WA-10']],
+    [['SWA-102','DZ-04'],         ['PC-12','SPC-104']],
+    [['SWA-101','PC-12','WA-10'], ['DZ-04','SBD-103','PC-17']],
+    [['PC-11','SPC-104'],         ['SWA-102','DZ-09']]
   ];
+}
+/** Jadwal greasing satu tanggal (YYYY-MM-DD): { hari, groups } atau null bila tanggal tidak valid. */
+function getGreasingDay(date){
+  const t = Date.parse(date+'T00:00:00Z');
+  if(!isFinite(t)) return null;
+  const hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][new Date(t).getUTCDay()];
+  if(date < GREASING_2HARI_MULAI) return { hari, groups:getGreasingScheduleLama()[new Date(t).getUTCDay()] };
+  const selisih = Math.round((t - Date.parse(GREASING_2HARI_MULAI+'T00:00:00Z'))/86400000);
+  return { hari, groups:GREASING_KELOMPOK[selisih % 2] };
 }
 function getGreasingNotes(){
   return [
@@ -19841,7 +20037,7 @@ function getTodayWita(){
   return new Date(Date.now() + 8*3600*1000).toISOString().slice(0,10);
 }
 function buildGreasingRecord(date){
-  const day = getGreasingSchedule()[new Date(date+'T00:00:00Z').getUTCDay()];
+  const day = getGreasingDay(date);
   if(!day) return null;
   return {
     id: 'greasing-'+date,
@@ -19854,12 +20050,13 @@ function buildGreasingRecord(date){
 function renderGreasingSchedule(){
   const tbody = document.getElementById('pdm-greasing-tbody');
   if(!tbody) return;
-  const todayIdx = new Date(getTodayWita()+'T00:00:00Z').getUTCDay();
-  const sched = getGreasingSchedule();
-  tbody.innerHTML = [1,2,3,4,5,6,0].map(i=>{
-    const hl = i===todayIdx ? ' style="background:rgba(250,204,21,0.18);"' : '';
-    return `<tr${hl}><td><b>${sched[i].hari}</b>${i===todayIdx?' (Hari ini)':''}</td>`+
-      sched[i].groups.map(g=>`<td>${g.join('<br>')}</td>`).join('')+'</tr>';
+  const today = Date.parse(getTodayWita()+'T00:00:00Z');
+  tbody.innerHTML = [0,1,2,3,4,5,6].map(i=>{
+    const date = new Date(today + i*86400000).toISOString().slice(0,10);
+    const day = getGreasingDay(date);
+    const hl = i===0 ? ' style="background:rgba(250,204,21,0.18);"' : '';
+    return `<tr${hl}><td><b>${day.hari}</b> ${formatDateDMY(date)}${i===0?' (Hari ini)':''}</td>`+
+      day.groups.map(g=>`<td>${g.join('<br>')}</td>`).join('')+'</tr>';
   }).join('');
   const notes = document.getElementById('pdm-greasing-notes');
   if(notes) notes.innerHTML = getGreasingNotes().map(n=>`<li>${n}</li>`).join('');
@@ -21361,7 +21558,7 @@ window.rejectPreInspection = async function(id){
 
 const hUnitSelect = document.getElementById('h-unit');
 function fillHistoryUnitFilter(){
-  hUnitSelect.innerHTML = '<option value="">Semua Unit</option>' + UNITS.map(u=>`<option value="${u.code}">${u.code}</option>`).join('');
+  hUnitSelect.innerHTML = '<option value="">Semua Unit</option>' + UNITS.concat(PERF_ONLY_UNITS.filter(u=>u.dailyInput)).map(u=>`<option value="${u.code}">${u.code}</option>`).join('');
   document.getElementById('h-unit-lv').innerHTML = '<option value="">Unit LV: —</option>' + LV_UNITS.map(u=>`<option value="${u.code}">${u.code}</option>`).join('');
   // Hanya satu filter unit aktif: memilih A2B mengosongkan LV, dan sebaliknya.
   document.getElementById('h-unit-lv').addEventListener('change', e=>{ if(e.target.value) hUnitSelect.value = ''; });
@@ -21383,7 +21580,7 @@ function filterHistoryRows(){
   const from = document.getElementById('h-from').value;
   const to = document.getElementById('h-to').value;
   return dailyRecords.filter(r=>{
-    if(unit && (lvCanonical(r.unitCode) || r.unitCode)!==unit) return false;
+    if(unit && (lvCanonical(r.unitCode) || (DAILY_EXTRA_UNITS.some(u=>u.code===resolveUnitCode(r.unitCode)) ? resolveUnitCode(r.unitCode) : r.unitCode))!==unit) return false;
     if(cat && r.category!==cat) return false;
     if(status && r.status!==status) return false;
     if(approval && (r.approvalStatus||'Pending')!==approval) return false;
@@ -23487,6 +23684,7 @@ let kpiScope = null;        // null = semua unit; 'SEN' | 'DTJ' = hitung KPI han
 /** Unit (kode apa pun: PC-11 / PC-11 / "DZ-09 DTJ") termasuk scope aktif? */
 function kpiScopeOk(code){
   if(lvCanonical(code)) return false; // unit LV tidak pernah masuk KPI
+  if(typeof isPerfOnlyUnit==='function' && isPerfOnlyUnit(code)) return false; // WA-14 PJA dll: performance only
   if(!kpiScope) return true;
   const u = (typeof resolveUnitCode==='function') ? resolveUnitCode(code) : String(code||'').trim().toUpperCase();
   return kpiUnitIsSen(u) === (kpiScope === 'SEN');
@@ -23527,7 +23725,7 @@ function kpiUnitIsSen(code){ return PERF_SEN_UNITS.indexOf(String(code||'').toUp
 function kpiUnitScope(){
   const all = (typeof UNITS!=='undefined' && Array.isArray(UNITS)) ? UNITS : [];
   const wantSen = kpiUnitGroup !== 'DTJ';
-  return all.filter(u => kpiUnitIsSen(u.code) === wantSen);
+  return all.filter(u => !u.perfOnly && !(typeof isPerfOnlyUnit==='function' && isPerfOnlyUnit(u.code)) && kpiUnitIsSen(u.code) === wantSen);
 }
 function onKpiUnitGroupChange(g){
   kpiUnitGroup = (g==='DTJ') ? 'DTJ' : 'SEN';
@@ -27107,11 +27305,12 @@ async function fetchHMFromSheets(opts){
     const updated = merged.updated + fillFuelFromHistory(hmRecords, typeof HM_SEED!=='undefined' ? HM_SEED : []);
     // Canonicalize unitCode lama (PC-11 → PC-11) pada record yang sudah tersimpan
     try{
-      if(typeof resolveUnitCode==='function'){
+      if(typeof canonicalizeHmUnitCodes==='function') canonicalizeHmUnitCodes(hmRecords);
+      else if(typeof resolveUnitCode==='function'){
         hmRecords.forEach(r=>{
           if(!r) return;
           const c = resolveUnitCode(r.unitCode);
-          if(c && c !== String(r.unitCode||'').trim().toUpperCase()) r.unitCode = c;
+          if(c) r.unitCode = c;
         });
       }
     }catch(_c){}
@@ -38265,6 +38464,17 @@ html:has(.app.launcher-mode:not([style*="display: none"]))::-webkit-scrollbar, b
   #unit-perf-table td.t{ color:#8b95a3 !important; font-size:clamp(10px,.75vw,12px) !important; }
   #unit-perf-table tfoot td{ padding:3px 6px !important; }
   #unit-perf-table-panel .perf-tbl-note{ margin-top:6px !important; font-size:10px !important; }
+}
+</style>
+<style id="sen-perf-short-screen">
+/* Layar lebar tapi pendek (laptop): baris dirapatkan dan header filter tidak menempel, supaya tabel tidak tertutup. Murni CSS. */
+@media (min-width:861px) and (max-height:820px){
+  #view-database .perf-sticky{ position:static; margin:0 0 10px; padding-top:0; box-shadow:none; }
+  #view-database .perf-sticky .panel-head{ margin-bottom:6px !important; }
+  #view-database .perf-sticky .period-panel{ padding-top:8px !important; padding-bottom:8px !important; margin-bottom:0 !important; }
+  #unit-perf-table-panel{ padding-top:8px !important; }
+  #unit-perf-table thead th{ padding-top:5px !important; padding-bottom:5px !important; }
+  #unit-perf-table tbody td, #unit-perf-table tfoot td{ height:clamp(21px, calc((100vh - 380px) / 14), 32px) !important; padding-top:0 !important; padding-bottom:0 !important; }
 }
 </style>
 <script id="sen-perf-hover">
