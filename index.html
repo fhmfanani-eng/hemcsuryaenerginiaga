@@ -476,9 +476,11 @@ body.role-backlog-sync-allowed .sync-backlog-allowed{
 .sp-ms.has-sel .sp-ms-btn{color:var(--yellow);}
 .sp-ms-panel{display:none;position:absolute;z-index:200;top:calc(100% + 4px);left:0;min-width:100%;max-height:280px;overflow:auto;background:var(--panel);border:1px solid rgba(255,199,44,0.3);border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.5);padding:6px;}
 .sp-ms.open .sp-ms-panel{display:block;}
+/* daftar pilihan harus tampil di atas tabel/KPI di bawah panel filter */
+.period-panel:has(.sp-ms.open){position:relative!important;z-index:150!important;overflow:visible!important;}
 .sp-ms-opt{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:13px;color:var(--text);cursor:pointer;white-space:nowrap;}
 .sp-ms-opt:hover{background:rgba(255,199,44,0.08);}
-.sp-ms-opt input{accent-color:var(--yellow);margin:0;}
+.sp-ms-opt input{accent-color:var(--yellow);margin:0;width:16px!important;min-width:16px;height:16px;flex:0 0 16px;}
 .sp-ms-reset{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,0.08);color:var(--text-dim);font:inherit;font-size:12px;padding:6px 8px 8px;margin-bottom:4px;cursor:pointer;}
 .sp-ms-reset:hover{color:var(--yellow);}
 .sp-hint-line{margin:8px 2px 0;font-size:12px;color:var(--text-dim);}
@@ -5409,25 +5411,7 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
                 </select>
                 <span class="period-input-caret">▾</span>
               </div>
-              <div class="field period-input-group" style="margin-bottom:0; min-width:150px;">
-                <span class="period-input-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg></span>
-                <select id="plan-period-month" title="Filter Bulan — hanya jadwal Open" style="min-width:120px;">
-                  <option value="">Semua Bulan</option>
-                  <option value="01">Januari</option>
-                  <option value="02">Februari</option>
-                  <option value="03">Maret</option>
-                  <option value="04">April</option>
-                  <option value="05">Mei</option>
-                  <option value="06">Juni</option>
-                  <option value="07">Juli</option>
-                  <option value="08">Agustus</option>
-                  <option value="09">September</option>
-                  <option value="10">Oktober</option>
-                  <option value="11">November</option>
-                  <option value="12">Desember</option>
-                </select>
-                <span class="period-input-caret">▾</span>
-              </div>
+              <div class="sp-ms" id="sp-planperiod-month-filter" data-sp-ms="month" data-sp-scope="planperiod" style="min-width:170px" title="Filter Bulan (bisa lebih dari satu) — hanya jadwal Open"><button type="button" class="sp-ms-btn" aria-haspopup="true">Semua Bulan</button><div class="sp-ms-panel"></div></div>
               <button type="button" class="btn secondary small" id="plan-period-reset-btn" title="Tampilkan semua jadwal Open">✕ Reset</button>
               <button type="button" class="btn small secondary" id="plan-period-this-month-btn" title="Filter ke bulan berjalan (Open)">Bulan Ini</button>
             </div>
@@ -6651,6 +6635,35 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
           </div>
 
           <!-- keep empty panels container for legacy JS selectors (hidden) -->
+          <div class="panel" id="sp-oil-need-panel" style="margin-top:14px">
+            <div class="panel-head">
+              <h2>Kebutuhan Oli <span class="tag">DARI PLAN SERVICE</span></h2>
+              <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <div class="sp-ms" id="sp-oilneed-unit-filter" data-sp-ms="unit" data-sp-scope="oilneed"><button type="button" class="sp-ms-btn" aria-haspopup="true">All Units</button><div class="sp-ms-panel"></div></div>
+                <select id="sp-oil-need-year" title="Filter Tahun" style="width:auto"></select>
+                <div class="sp-ms" id="sp-oilneed-month-filter" data-sp-ms="month" data-sp-scope="oilneed" style="min-width:170px" title="Filter Bulan (bisa lebih dari satu)"><button type="button" class="sp-ms-btn" aria-haspopup="true">Semua Bulan</button><div class="sp-ms-panel"></div></div>
+                <select id="sp-oil-need-status" title="Status plan" style="width:auto"><option value="open">Belum dikerjakan</option><option value="all">Semua plan</option></select>
+                <button type="button" class="btn small" id="sp-oil-need-xlsx">⬇ Excel</button>
+              </div>
+            </div>
+            <style>
+html body #view-sparepart #sp-oil-need-panel table thead tr th{font-size:clamp(8.5px,.72vw,10.5px)!important;letter-spacing:0!important;padding:6px 2px!important;text-transform:none!important}
+#sp-oil-need-panel .table-wrap{overflow-x:hidden}
+#sp-oil-need-panel table{width:100%!important;min-width:0!important;table-layout:fixed}
+#sp-oil-need-panel table th,#sp-oil-need-panel table td{min-width:0!important;padding:6px 4px;text-align:right;font-size:clamp(10px,1vw,12.5px);overflow-wrap:anywhere}
+#sp-oil-need-panel table th{white-space:normal!important;font-size:clamp(9px,.75vw,10.5px)!important;letter-spacing:0!important;padding-left:3px!important;padding-right:3px!important;vertical-align:bottom;overflow-wrap:break-word}
+#sp-oil-need-panel table th:first-child,#sp-oil-need-panel table td:first-child{text-align:left}
+#sp-oil-need-panel table tr:last-child td,#sp-oil-need-panel table td:last-child{color:#FFC72C}
+@media (max-width:700px){ /* HP: tiap bulan jadi satu kartu */
+  #sp-oil-need-panel table,#sp-oil-need-panel table tbody,#sp-oil-need-panel table tr,#sp-oil-need-panel table td{display:block;width:auto!important}
+  #sp-oil-need-panel table thead{display:none}
+  #sp-oil-need-panel table tr{border-bottom:1px solid rgba(255,199,44,.3);padding:6px 0}
+  #sp-oil-need-panel table td{display:flex;justify-content:space-between;gap:8px;border:0;padding:2px 8px;height:auto;font-size:12px;text-align:right}
+  #sp-oil-need-panel table td:not(:first-child)::before{content:attr(data-label);text-align:left;opacity:.7}
+}
+</style>
+            <div id="sp-oil-need-body"></div>
+          </div>
           <div class="sp-oil-type-panels" id="sp-oil-type-panels" hidden>
             <div class="sp-oil-type-panel" data-oil-id="engine-15w40"><div class="table-wrap"><table class="sp-oil-type-table"><tbody data-oil-tbody="engine-15w40"></tbody></table></div></div>
             <div class="sp-oil-type-panel" data-oil-id="trans-to10"><div class="table-wrap"><table class="sp-oil-type-table"><tbody data-oil-tbody="trans-to10"></tbody></table></div></div>
@@ -6704,11 +6717,7 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
                   <select id="sp-budget-period-year" data-sp-period="budget" title="Filter Tahun" style="min-width:100px;"><option value="">Semua Tahun</option></select>
                   <span class="period-input-caret">▾</span>
                 </div>
-                <div class="field period-input-group" style="margin-bottom:0; min-width:150px;">
-                  <span class="period-input-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg></span>
-                  <select id="sp-budget-period-month" data-sp-period="budget" title="Filter Bulan" style="min-width:120px;"><option value="">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select>
-                  <span class="period-input-caret">▾</span>
-                </div>
+                <div class="sp-ms" id="sp-budget-month-filter" data-sp-ms="month" data-sp-scope="budget" style="min-width:170px" title="Filter Bulan (bisa lebih dari satu)"><button type="button" class="sp-ms-btn" aria-haspopup="true">Semua Bulan</button><div class="sp-ms-panel"></div></div>
                 <button type="button" class="btn secondary small" id="sp-budget-period-reset-btn" data-sp-period-reset="budget" title="Tampilkan semua periode">✕ Reset</button>
                 <button type="button" class="btn small secondary" id="sp-budget-period-this-month-btn" data-sp-period-now="budget" title="Filter ke bulan berjalan">Bulan Ini</button>
               </div>
@@ -6744,11 +6753,7 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
                   <select id="sp-monthly-period-year" data-sp-period="monthly" title="Filter Tahun" style="min-width:100px;"><option value="">Semua Tahun</option></select>
                   <span class="period-input-caret">▾</span>
                 </div>
-                <div class="field period-input-group" style="margin-bottom:0; min-width:150px;">
-                  <span class="period-input-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg></span>
-                  <select id="sp-monthly-period-month" data-sp-period="monthly" title="Filter Bulan" style="min-width:120px;"><option value="">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select>
-                  <span class="period-input-caret">▾</span>
-                </div>
+                <div class="sp-ms" id="sp-monthly-month-filter" data-sp-ms="month" data-sp-scope="monthly" style="min-width:170px" title="Filter Bulan (bisa lebih dari satu)"><button type="button" class="sp-ms-btn" aria-haspopup="true">Semua Bulan</button><div class="sp-ms-panel"></div></div>
                 <button type="button" class="btn secondary small" id="sp-monthly-period-reset-btn" data-sp-period-reset="monthly" title="Tampilkan semua periode">✕ Reset</button>
                 <button type="button" class="btn small secondary" id="sp-monthly-period-this-month-btn" data-sp-period-now="monthly" title="Filter ke bulan berjalan">Bulan Ini</button>
               </div>
@@ -6784,11 +6789,7 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
                   <select id="sp-fuel-period-year" data-sp-period="fuel" title="Filter Tahun" style="min-width:100px;"><option value="">Semua Tahun</option></select>
                   <span class="period-input-caret">▾</span>
                 </div>
-                <div class="field period-input-group" style="margin-bottom:0; min-width:150px;">
-                  <span class="period-input-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg></span>
-                  <select id="sp-fuel-period-month" data-sp-period="fuel" title="Filter Bulan" style="min-width:120px;"><option value="">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select>
-                  <span class="period-input-caret">▾</span>
-                </div>
+                <div class="sp-ms" id="sp-fuel-month-filter" data-sp-ms="month" data-sp-scope="fuel" style="min-width:170px" title="Filter Bulan (bisa lebih dari satu)"><button type="button" class="sp-ms-btn" aria-haspopup="true">Semua Bulan</button><div class="sp-ms-panel"></div></div>
                 <button type="button" class="btn secondary small" id="sp-fuel-period-reset-btn" data-sp-period-reset="fuel" title="Tampilkan semua periode">✕ Reset</button>
                 <button type="button" class="btn small secondary" id="sp-fuel-period-this-month-btn" data-sp-period-now="fuel" title="Filter ke bulan berjalan">Bulan Ini</button>
               </div>
@@ -17514,36 +17515,23 @@ function getMaxHmEksekusiForUnit(unitCode){
  * Fallback: HM service Close terakhir.
  */
 /** Filter Plan Service: Tahun + Bulan (hanya Open ditampilkan di schedule). */
+/** Bulan terpilih di Plan Service (multi-pilih, komponen sp-ms). Kosong = semua bulan. */
+var planPeriodPick = { month:new Set() };
 function getPlanPeriodYearMonth(){
   const yEl = document.getElementById('plan-period-year');
-  const mEl = document.getElementById('plan-period-month');
   const year = (yEl && yEl.value) ? String(yEl.value).trim() : '';
-  const month = (mEl && mEl.value) ? String(mEl.value).trim().padStart(2,'0') : '';
-  return { year, month };
+  const months = Array.from(planPeriodPick.month).sort();
+  return { year, months };
 }
 function getPlanPeriodRange(){
-  const { year, month } = getPlanPeriodYearMonth();
-  if(!year && !month) return { start:'', end:'' };
-  if(year && month){
-    const y = Number(year), m = Number(month);
-    const lastDay = new Date(y, m, 0).getDate();
-    const mm = String(m).padStart(2,'0');
-    return {
-      start: year+'-'+mm+'-01',
-      end: year+'-'+mm+'-'+String(lastDay).padStart(2,'0')
-    };
-  }
-  if(year){
-    return { start: year+'-01-01', end: year+'-12-31' };
-  }
-  const cy = new Date().getFullYear();
-  const m = Number(month);
-  const lastDay = new Date(cy, m, 0).getDate();
-  const mm = String(m).padStart(2,'0');
-  return {
-    start: cy+'-'+mm+'-01',
-    end: cy+'-'+mm+'-'+String(lastDay).padStart(2,'0')
-  };
+  const { year, months } = getPlanPeriodYearMonth();
+  if(!year && !months.length) return { start:'', end:'' };
+  if(!months.length) return { start: year+'-01-01', end: year+'-12-31' };
+  // Beberapa bulan: rentang dari awal bulan pertama s/d akhir bulan terakhir yang dipilih
+  const y = year || String(new Date().getFullYear());
+  const first = months[0], last = months[months.length-1];
+  const lastDay = new Date(Number(y), Number(last), 0).getDate();
+  return { start: y+'-'+first+'-01', end: y+'-'+last+'-'+String(lastDay).padStart(2,'0') };
 }
 function getPlanPeriodAsOfDate(){
   const { end } = getPlanPeriodRange();
@@ -18416,17 +18404,17 @@ function updatePlanDailyWhStatusUI(){
 
   try{ populatePlanPeriodYearOptions(); }catch(_e){}
   try{ updatePlanDailyWhStatusUI(); }catch(_e){}
-  const { year: filterYear, month: filterMonth } = getPlanPeriodYearMonth();
+  const { year: filterYear, months: filterMonths } = getPlanPeriodYearMonth();
   const asOfDate = getPlanPeriodAsOfDate() || today;
 
   const rows = openPlans.map(enrichPlanRow).filter(x=>{
     const pd = String(x.planDateAuto || x.r.planDate || '').slice(0,10);
-    if(filterYear || filterMonth){
+    if(filterYear || filterMonths.length){
       if(!pd || pd.length < 7) return false;
       const y = pd.slice(0,4);
       const m = pd.slice(5,7);
       if(filterYear && y !== filterYear) return false;
-      if(filterMonth && m !== filterMonth) return false;
+      if(filterMonths.length && !filterMonths.includes(m)) return false;
     }
     return true;
   });
@@ -18453,7 +18441,7 @@ function updatePlanDailyWhStatusUI(){
 
   // Unit grup aktif yang tidak punya jadwal Open di periode terpilih → tampilkan catatan (tidak hilang diam-diam)
   let _missingNote = '';
-  if(filterYear || filterMonth){
+  if(filterYear || filterMonths.length){
     const _have = new Set(rows.map(x=>(typeof resolveUnitCode==='function' ? resolveUnitCode(x.r.unitCode) : '') || String(x.r.unitCode||'').trim().toUpperCase()));
     const _miss = (typeof psGroupUnitCodes==='function' ? psGroupUnitCodes() : []).filter(c=>!_have.has(c));
     if(_miss.length){
@@ -18805,6 +18793,12 @@ document.getElementById('ps-wh-shifts')?.addEventListener('change', e=>{
   PLAN_WH_CFG.shifts = Number(e.target.value)||2; onPlanWhCfgChange();
 });
 
+function setPlanPeriodMonths(list){
+  planPeriodPick.month.clear();
+  list.forEach(v=>planPeriodPick.month.add(v));
+  document.querySelectorAll('#sp-planperiod-month-filter input[type=checkbox]').forEach(c=>{ c.checked = planPeriodPick.month.has(c.value); });
+  spMsUpdateButton('month', 'planperiod');
+}
 async function onPlanPeriodChange(){
   // 1) Sync HM terakhir per unit dari sheet View-SEN-HM (HM Akhir)
   try{ if(typeof ensureHmSynced==='function') await ensureHmSynced({ force:true }); }catch(_e){}
@@ -18818,7 +18812,6 @@ async function onPlanPeriodChange(){
   try{ if(typeof renderCBM==='function') renderCBM(); }catch(_e){}
 }
 document.getElementById('plan-period-year')?.addEventListener('change', onPlanPeriodChange);
-document.getElementById('plan-period-month')?.addEventListener('change', onPlanPeriodChange);
 document.getElementById('btn-sync-daily-wh')?.addEventListener('click', async ()=>{
   if(!isFahmiFanani()){ alert('Fitur Sync hanya tersedia untuk user Fahmi Fanani.'); return; }
   const btn = document.getElementById('btn-sync-daily-wh');
@@ -18836,15 +18829,13 @@ document.getElementById('btn-sync-daily-wh')?.addEventListener('click', async ()
 });
 document.getElementById('plan-period-reset-btn')?.addEventListener('click', ()=>{
   const y = document.getElementById('plan-period-year');
-  const m = document.getElementById('plan-period-month');
   if(y) y.value = '';
-  if(m) m.value = '';
+  setPlanPeriodMonths([]);
   onPlanPeriodChange();
 });
 document.getElementById('plan-period-this-month-btn')?.addEventListener('click', ()=>{
   const now = new Date();
   const y = document.getElementById('plan-period-year');
-  const m = document.getElementById('plan-period-month');
   if(y){
     const ys = String(now.getFullYear());
     if(!Array.from(y.options).some(o=>o.value===ys)){
@@ -18854,7 +18845,7 @@ document.getElementById('plan-period-this-month-btn')?.addEventListener('click',
     }
     y.value = ys;
   }
-  if(m) m.value = String(now.getMonth()+1).padStart(2,'0');
+  setPlanPeriodMonths([String(now.getMonth()+1).padStart(2,'0')]);
   onPlanPeriodChange();
 });
 
@@ -34585,7 +34576,203 @@ function spOilRenderStock(){
   if(tfoot) tfoot.innerHTML='<tr><td colspan="2">TOTAL</td>'+['in','out','bal','input','after'].map(k=>'<td>'+spOilNum(total[k])+'</td>').join('')+'<td></td></tr>';
 }
 
+/* ===== KEBUTUHAN OLI dari Plan Service: jumlah liter per jenis oli mengikuti katalog service tiap model. ===== */
+const SP_OIL_NEED_TYPES = [
+  { key:'eng',   label:'Engine 15W40-DH',        test:/^15W40/ },
+  { key:'engh',  label:'Engine Hitachi DH-1',    test:/^HTCDH1/ },
+  { key:'to10',  label:'Transmisi TO-10',        test:/^TO-?10/ },
+  { key:'to30',  label:'TO-30',                  test:/^TO-?30/ },
+  { key:'axle',  label:'Axle AXO80',             test:/^(AXO|SYZ-AXO)/ },
+  { key:'hyd',   label:'Hydraulic HO46 / VG46',  test:/^(VG46|HO46|KGO)/ },
+  { key:'hydh',  label:'Hydraulic Hitachi 46HN', test:/^HTC46/ },
+  { key:'gear',  label:'Gear GL-4 90 Hitachi',   test:/^HTCGL490/ }
+];
+let spOilNeedInit = false;
+const spOilNeedPick = { unit:new Set(), month:new Set() };   // filter multi-unit (komponen sp-ms, sama seperti Plan Budgeting)
+/** Hitung kebutuhan oli. sel = {year, mon, status:'open'|'all'}. */
+function spOilNeedData(sel){
+  const closedIds = new Set((Array.isArray(planRecords)?planRecords:[])
+    .filter(r=>r && typeof isPlanClosed==='function' && isPlanClosed(r)).map(r=>String(r.id)));
+  const out = { types:{}, months:{}, units:{}, detail:[], total:0, cost:0, noPrice:0, services:0, warranty:0, noOil:{} };
+  (spGetLiveBudget().budgetPlan||[]).forEach(ev=>{
+    if(!spPeriodMatch(ev.monthKey, sel)) return;
+    if(sel.units.size && !sel.units.has(ev.unit)) return;
+    if(sel.status!=='all' && closedIds.has(String(ev.id))) return;
+    if(/warranty/i.test(ev.pic||'')){ out.warranty++; return; }
+    let hours = spParseServiceHours(ev.serviceType);
+    if(hours==null && ev.targetHm>0) hours = spInferIntervalHours(ev.targetHm);
+    const svc = spResolveService(ev.unit, hours);
+    let found = false;
+    ((svc && svc.items)||[]).forEach(it=>{
+      if(String(it.unit||'').toLowerCase()!=='liter') return;
+      const pn = String(it.partNumber||'').trim().toUpperCase(), qty = Number(it.qty)||0;
+      const type = SP_OIL_NEED_TYPES.find(t=>t.test.test(pn));
+      if(!type || !(qty>0)) return;            // coolant & cairan non-oli tidak dihitung
+      found = true;
+      const price = it.price==null ? null : Number(it.price);
+      const cost = price==null ? 0 : qty*price;
+      const t = out.types[type.key] || (out.types[type.key] = { label:type.label, qty:0, cost:0, noPrice:0, price:price, use:new Set() });
+      t.qty += qty; t.cost += cost; if(price==null){ t.noPrice += qty; out.noPrice += qty; }
+      const use = String(it.item||'').replace(/\s*\(.*\)$/,'').trim() || String(it.desc||'').replace(/^O(il|li)\s*/i,'').trim();
+      if(use) t.use.add(use==='Exel' ? 'Axle' : (/^hy/i.test(use) ? 'Hydraulic' : use));
+      const m = out.months[ev.monthKey] || (out.months[ev.monthKey] = {});
+      m[type.key] = (m[type.key]||0) + qty;
+      const u = out.units[ev.unit] || (out.units[ev.unit] = {});
+      u[type.key] = (u[type.key]||0) + qty;
+      out.detail.push({ date:ev.date, unit:ev.unit, service:ev.serviceType||('PS '+hours+' Hrs'), hm:ev.targetHm, oil:type.label, part:pn, use, qty, price, cost });
+      out.total += qty; out.cost += cost;
+    });
+    if(found) out.services++;
+    else { const k = ev.unit+' PS '+hours; out.noOil[k] = (out.noOil[k]||0)+1; }
+  });
+  return out;
+}
+function spOilNeedSel(){
+  const v = id=>(document.getElementById(id)||{}).value||'';
+  return { units:spOilNeedPick.unit, year:v('sp-oil-need-year'), month:spOilNeedPick.month, status:v('sp-oil-need-status')||'open' };
+}
+function spOilNeedMonthLabel(k){
+  return (['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][Number(k.slice(5,7))]||'')+' '+k.slice(0,4);
+}
+function spOilRenderNeed(){
+  const body = document.getElementById('sp-oil-need-body');
+  if(!body) return;
+  if(!spOilNeedInit){
+    spOilNeedInit = true;
+    const y = new Date().getFullYear();
+    document.getElementById('sp-oil-need-year').innerHTML = '<option value="">Semua Tahun</option>'+[y-1,y,y+1,y+2].map(v=>'<option value="'+v+'">'+v+'</option>').join('');
+    document.getElementById('sp-oil-need-year').value = String(new Date().getMonth()>=10 ? y+1 : y); // Nov–Des: langsung tahun anggaran berikutnya
+    ['sp-oil-need-year','sp-oil-need-status'].forEach(id=>document.getElementById(id).addEventListener('change', spOilRenderNeed));
+    document.getElementById('sp-oil-need-xlsx').addEventListener('click', spOilNeedExport);
+  }
+  const d = spOilNeedData(spOilNeedSel());
+  const keys = SP_OIL_NEED_TYPES.map(t=>t.key).filter(k=>d.types[k]);
+  const n = v=>v ? spFmtNum(Math.round(v*10)/10) : '—';
+  const noOil = Object.keys(d.noOil).map(k=>k+' ('+d.noOil[k]+'×)').join(', ');
+  const notes = (d.warranty ? '<div class="hint">'+d.warranty+' service masih warranty Team UT, tidak dihitung.</div>' : '')
+    + (noOil ? '<div class="hint">Tanpa data oli di katalog, belum dihitung: '+escUH(noOil)+'.</div>' : '')
+    + (d.noPrice ? '<div class="hint">'+n(d.noPrice)+' liter belum ada harga di katalog, belum masuk estimasi biaya.</div>' : '');
+  if(!keys.length){
+    body.innerHTML = '<div class="hint">Belum ada kebutuhan oli dari Plan Service untuk filter ini.</div>'+notes;
+    return;
+  }
+  const matrix = (title, first, rows)=>'<h3 style="margin:16px 0 8px;font-size:13px;">'+title+'</h3><div class="table-wrap"><table><thead><tr><th>'+first+'</th>'
+    + keys.map(k=>'<th>'+escUH(d.types[k].label)+' (L)</th>').join('')+'<th>Total (L)</th></tr></thead><tbody>'
+    + rows.map(([name,v])=>'<tr><td><b>'+escUH(name)+'</b></td>'+keys.map(k=>'<td data-label="'+escUH(d.types[k].label)+'">'+n(v[k])+'</td>').join('')+'<td data-label="TOTAL (L)"><b>'+n(keys.reduce((s,k)=>s+(v[k]||0),0))+'</b></td></tr>').join('')
+    + '</tbody></table></div>';
+  const sel = spOilNeedSel();
+  let monthKeys = Object.keys(d.months).sort();
+  if(sel.year && monthKeys.length) monthKeys = (sel.month.size ? Array.from(sel.month).sort() : Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0'))).map(m=>sel.year+'-'+m);
+  const sumKeys = v=>keys.reduce((a,k)=>a+((v||{})[k]||0),0);
+  const perMonth = '<h3 style="margin:4px 0 8px;font-size:13px;">Total Kebutuhan Oli per Bulan (Liter)</h3><div class="table-wrap"><table id="sp-oil-need-monthly"><thead><tr><th>Bulan</th>'
+    + keys.map(k=>'<th>'+escUH(d.types[k].label)+'</th>').join('')+'<th>TOTAL (L)</th></tr></thead><tbody>'
+    + monthKeys.map(m=>'<tr><td><b>'+spOilNeedMonthLabel(m)+'</b></td>'+keys.map(k=>'<td data-label="'+escUH(d.types[k].label)+'">'+n((d.months[m]||{})[k])+'</td>').join('')+'<td data-label="TOTAL (L)"><b>'+n(sumKeys(d.months[m]))+'</b></td></tr>').join('')
+    + '<tr><td><b>TOTAL</b></td>'+keys.map(k=>'<td data-label="'+escUH(d.types[k].label)+'"><b>'+n(d.types[k].qty)+'</b></td>').join('')+'<td data-label="TOTAL (L)"><b>'+n(d.total)+'</b></td></tr></tbody></table></div>';
+  body.innerHTML = perMonth
+    + matrix('Per Unit','Unit', Object.keys(d.units).sort().map(k=>[k, d.units[k]]))
+    + notes;
+}
+/** Susun workbook Kebutuhan Oli (tanpa warna); desain diterapkan di spOilNeedStyle. */
+function spOilNeedBuild(d, sel){
+  const types = SP_OIL_NEED_TYPES.filter(t=>d.types[t.key]);
+  const r2 = v=>Math.round((Number(v)||0)*100)/100;
+  const num = v=>{ const x = r2(v); return { t:'n', v:x, z: Number.isInteger(x) ? '#,##0' : '#,##0.0#' }; };
+  const rp = v=>({ t:'n', v:r2(v), z:'#,##0' });
+  const dateCell = v=>{
+    const m = String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? { t:'n', v:Math.round((Date.UTC(+m[1],+m[2]-1,+m[3]) - Date.UTC(1899,11,30))/86400000), z:'dd-mm-yyyy' } : String(v||'');
+  };
+  const typeHead = types.map(t=>t.label+' (L)');
+  const rowSum = o=>types.reduce((a,t)=>a+((o||{})[t.key]||0),0);
+  const wb = XLSX.utils.book_new();
+  const add = (name, aoa, cols)=>{
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = cols.map(w=>({wch:w}));
+    ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s:{r:0,c:0}, e:{r:aoa.length-2, c:aoa[0].length-1} }) };  // tanpa baris TOTAL
+    XLSX.utils.book_append_sheet(wb, ws, name);
+  };
+  // bulan sama seperti tabel di layar
+  let months = Object.keys(d.months).sort();
+  if(sel.year && months.length) months = (sel.month.size ? Array.from(sel.month).sort() : Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0'))).map(m=>sel.year+'-'+m);
+  add('Total per Bulan',
+    [['Bulan'].concat(typeHead,['TOTAL (L)'])]
+      .concat(months.map(m=>[spOilNeedMonthLabel(m)].concat(types.map(t=>num((d.months[m]||{})[t.key])),[num(rowSum(d.months[m]))])),
+              [['TOTAL'].concat(types.map(t=>num(d.types[t.key].qty)),[num(d.total)])]),
+    [14].concat(types.map(()=>17),[14]));
+  add('Per Unit',
+    [['Unit'].concat(typeHead,['TOTAL (L)'])]
+      .concat(Object.keys(d.units).sort().map(u=>[u].concat(types.map(t=>num(d.units[u][t.key])),[num(rowSum(d.units[u]))])),
+              [['TOTAL'].concat(types.map(t=>num(d.types[t.key].qty)),[num(d.total)])]),
+    [14].concat(types.map(()=>17),[14]));
+  add('Ringkasan Oli',
+    [['Jenis Oli','Kebutuhan (L)','Harga/L','Estimasi Biaya ex PPN','Catatan']]
+      .concat(types.map(t=>{ const x = d.types[t.key];
+                return [x.label, num(x.qty), x.price==null?'':rp(x.price), rp(x.cost), x.noPrice ? (r2(x.noPrice)+' L belum ada harga') : '']; }),
+              [['TOTAL', num(d.total), '', rp(d.cost), '']]),
+    [26,16,14,24,30]);
+  add('Rincian per Service',
+    [['Tanggal','Unit','Service','Target HM','Jenis Oli','Part Number','Kompartemen','Liter','Harga/L','Biaya ex PPN']]
+      .concat(d.detail.map(r=>[dateCell(r.date), r.unit, r.service, num(r.hm), r.oil, r.part, r.use, num(r.qty), r.price==null?'':rp(r.price), rp(r.cost)]),
+              [['TOTAL','','','','','','',num(d.total),'',rp(d.cost)]]),
+    [13,11,16,12,24,22,20,10,13,17]);
+  return wb;
+}
+/** Desain sama dengan export Plan Service / Plan Budgeting: header berwarna, zebra, baris TOTAL emas, freeze. */
+function spOilNeedStyle(wb, XS){
+  const N = SP_XL, O = SP_LH;
+  wb.SheetNames.forEach(name=>{
+    const ws = wb.Sheets[name];
+    const rg = spXlRange(XS, ws), LC = rg.e.c;
+    let opt;
+    if(name==='Rincian per Service') opt = { money:[3,7,8,9], center:[0,1,5], groups:c=>c<=3 ? N.navy : (c<=6 ? N.blue : N.teal), freezeCols:2 };
+    else if(name==='Ringkasan Oli') opt = { money:[1,2,3], center:[], groups:c=>c===0 ? N.navy : (c===4 ? N.gray : N.teal), freezeCols:1, wrapCols:[4] };
+    else opt = { money:Array.from({length:LC},(_,i)=>i+1), center:[], groups:c=>c===0 ? N.navy : (c===LC ? N.teal : N.blue), freezeCols:1 };
+    spXlTable(XS, ws, Object.assign({ headRow:O, lastRow:rg.e.r-1, headH:34 }, opt));
+    spXlTotalRow(XS, ws, rg.e.r, 0, LC);
+    spXlPut(XS, ws, rg.e.r, 0, spXlStyle({ bold:true, fill:N.gold, bcolor:N.gray, wrap:false }));
+    ws['!rows'][rg.e.r] = { hpt:22 };
+  });
+  const tab = { 'Total per Bulan':N.navy, 'Per Unit':N.blue, 'Ringkasan Oli':N.teal, 'Rincian per Service':N.gray };
+  wb.SheetNames.forEach(n=>{ wb.Sheets[n]['!tabColor'] = { rgb: tab[n] }; });
+  return wb;
+}
+async function spOilNeedExport(){
+  if(typeof XLSX==='undefined'){ alert('Library Excel belum termuat. Refresh halaman lalu coba lagi.'); return; }
+  const sel = spOilNeedSel();
+  const d = spOilNeedData(sel);
+  if(!d.detail.length){ alert('Tidak ada kebutuhan oli untuk filter ini.'); return; }
+  const filterTxt = 'Periode: '+spPeriodLabel(sel)+' | Status: '+(sel.status==='all'?'Semua plan':'Belum dikerjakan');
+  const fname = 'Kebutuhan_Oli_'+(spPeriodLabel(sel).replace(/[^A-Za-z0-9]+/g,'-'))+'_'+new Date().toISOString().slice(0,10)+'.xlsx';
+  const btn = document.getElementById('sp-oil-need-xlsx');
+  const oldTxt = btn ? btn.textContent : '';
+  if(btn){ btn.disabled = true; btn.textContent = 'Menyiapkan…'; }
+  try{
+    let XS = null; try{ XS = await spLoadXlsxStyle(); }catch(e){ XS = null; }
+    if(!XS){ XLSX.writeFile(spOilNeedBuild(d, sel), fname); return; }
+    try{
+      const wb = spOilNeedBuild(d, sel), groups = spGroupsOfList(d.detail);
+      spAddLetterhead(wb, XS, groups, filterTxt, 'KEBUTUHAN OLI PLAN SERVICE');
+      spOilNeedStyle(wb, XS);
+      let JZ = null; try{ JZ = await spLoadJsZip(); }catch(e){ JZ = null; }
+      xlMarkHeaderLock(wb, function(){ return [0, 1, SP_LH]; });   // hanya kop + header tabel yang dikunci
+      if(JZ){
+        const buf = XS.write(wb, { bookType:'xlsx', type:'array' });
+        const blob = await spEmbedLogosAndFreeze(JZ, buf, wb, groups);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      } else { XS.writeFile(wb, fname); }
+    }catch(e){
+      console.error('export Kebutuhan Oli berdesain gagal, fallback polos', e);
+      try{ XLSX.writeFile(spOilNeedBuild(d, sel), fname); }catch(e2){ alert('Gagal mengunduh Excel: '+(e2&&e2.message||e2)); }
+    }
+  } finally {
+    if(btn){ btn.disabled = false; btn.textContent = oldTxt; }
+  }
+}
 async function renderSpOil(){
+  try{ spOilRenderNeed(); }catch(e){ console.warn('kebutuhan oli', e); }
   spOilBindOnce();
   if(!Array.isArray(spOilTxns)) await spOilLoad();
   const dEl=document.getElementById('sp-oil-f-date');
@@ -35041,7 +35228,7 @@ function spFuelBuildChartSeries(list){
 
   // trend granularity: day if single month selected, else month
   const sel = spFuelSel;
-  const dayMode = !!(sel.year && sel.mon);
+  const dayMode = !!(sel.year && sel.month.size===1);
   const map = new Map();
   list.forEach(r=>{
     let key, label;
@@ -35373,18 +35560,20 @@ function renderSpMonthly(){
 }
 
 /* ---- Multi-select filter Periode & Unit (Budget Plan Schedule) ---- */
-const spBudgetSel = { year:'', mon:'', unit:new Set() };
-const spMonthlySel = { year:'', mon:'', unit:new Set() };
-const spFuelSel = { year:'', mon:'', unit:new Set() };
+const spBudgetSel = { year:'', month:new Set(), unit:new Set() };
+const spMonthlySel = { year:'', month:new Set(), unit:new Set() };
+const spFuelSel = { year:'', month:new Set(), unit:new Set() };
 const spMonthlyOpen = new Set();
 function spSelOf(scope){
   if(scope==='monthly') return spMonthlySel;
   if(scope==='fuel') return spFuelSel;
+  if(scope==='oilneed') return spOilNeedPick;
+  if(scope==='planperiod') return planPeriodPick;
   return spBudgetSel;
 }
 const SP_FILTER_UNITS = ['SWA-101','SWA-102','SBD-103','SPC-104','DZ-04','DZ-09','WA-10','PC-11','PC-12','PC-17'];
 const spMsOptions = { month:[], unit:SP_FILTER_UNITS.map(u=>({val:u,label:u})) };
-const SP_MS_ALL = { month:'All Months', unit:'All Units' };
+const SP_MS_ALL = { month:'Semua Bulan', unit:'All Units' };
 
 function spMsLabelOf(kind, val){
   const o = (spMsOptions[kind]||[]).find(x=>x.val===val);
@@ -35417,15 +35606,15 @@ function spMsSetOptions(kind, opts, scope){
   spMsUpdateButton(kind, scope);
 }
 /** Filter Periode (Tahun + Bulan) — sama seperti Plan Service. key = 'YYYY-MM'. */
-function spPeriodActive(sel){ return !!(sel.year || sel.mon); }
+function spPeriodActive(sel){ return !!(sel.year || (sel.month && sel.month.size)); }
 function spPeriodMatch(key, sel){
   key = String(key||'');
-  return (!sel.year || key.slice(0,4)===sel.year) && (!sel.mon || key.slice(5,7)===sel.mon);
+  return (!sel.year || key.slice(0,4)===sel.year) && (!sel.month || !sel.month.size || sel.month.has(key.slice(5,7)));
 }
 function spPeriodLabel(sel){
   const BN = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   if(!spPeriodActive(sel)) return 'Semua Periode';
-  return ((sel.mon ? BN[Number(sel.mon)] : '') + ' ' + sel.year).trim();
+  return (Array.from(sel.month||[]).sort().map(m=>BN[Number(m)]).join(', ') + ' ' + sel.year).trim();
 }
 function spPeriodKeys(live, sel){
   if(!spPeriodActive(sel)) return [];
@@ -36980,33 +37169,41 @@ function dpcCellHtml(r){
     renderSpCatalog();
   });
   /* Filter Periode (Tahun + Bulan) */
-  const spPeriodSet = (scope, year, mon)=>{
+  const spPeriodSet = (scope, year, months)=>{
     const sel = spSelOf(scope);
-    sel.year = year; sel.mon = mon;
+    sel.year = year;
+    if(months){   // undefined = hanya tahun yang berubah, pilihan bulan dipertahankan
+      sel.month.clear(); months.forEach(v=>sel.month.add(v));
+      document.querySelectorAll('#sp-'+scope+'-month-filter input[type=checkbox]').forEach(c=>{ c.checked = sel.month.has(c.value); });
+      spMsUpdateButton('month', scope);
+    }
     const y = document.getElementById('sp-'+scope+'-period-year');
-    const m = document.getElementById('sp-'+scope+'-period-month');
     if(y) y.value = year;
-    if(m) m.value = mon;
     if(scope==='monthly'){ renderSpMonthly(); renderSparepartKPIs(); }
     else if(scope==='fuel') renderSpFuel();
     else { renderSpBudget(); renderSparepartKPIs(); }
   };
   document.querySelectorAll('select[data-sp-period]').forEach(el=>el.addEventListener('change', ()=>{
     const sc = el.dataset.spPeriod;
-    spPeriodSet(sc, document.getElementById('sp-'+sc+'-period-year').value, document.getElementById('sp-'+sc+'-period-month').value);
+    spPeriodSet(sc, el.value);
   }));
-  document.querySelectorAll('[data-sp-period-reset]').forEach(b=>b.addEventListener('click', ()=> spPeriodSet(b.dataset.spPeriodReset, '', '')));
+  document.querySelectorAll('[data-sp-period-reset]').forEach(b=>b.addEventListener('click', ()=> spPeriodSet(b.dataset.spPeriodReset, '', [])));
   document.querySelectorAll('[data-sp-period-now]').forEach(b=>b.addEventListener('click', ()=>{
     const now = new Date();
-    spPeriodSet(b.dataset.spPeriodNow, String(now.getFullYear()), String(now.getMonth()+1).padStart(2,'0'));
+    spPeriodSet(b.dataset.spPeriodNow, String(now.getFullYear()), [String(now.getMonth()+1).padStart(2,'0')]);
   }));
   /* Multi-select unit */
   spMsSetOptions('unit', spMsOptions.unit);
   spMsSetOptions('unit', spMsOptions.unit, 'monthly');
   spMsSetOptions('unit', spMsOptions.unit, 'fuel');
+  spMsSetOptions('unit', spMsOptions.unit, 'oilneed');
+  spMsSetOptions('month', ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'].map((n,i)=>({val:String(i+1).padStart(2,'0'),label:n})), 'planperiod');
+  ['budget','monthly','fuel','oilneed'].forEach(sc=>spMsSetOptions('month', spMsOptions.month, sc));
   const spMsRefresh = (scope)=>{
     if(scope==='monthly'){ renderSpMonthly(); renderSparepartKPIs(); }
     else if(scope==='fuel'){ renderSpFuel(); }
+    else if(scope==='oilneed'){ spOilRenderNeed(); }
+    else if(scope==='planperiod'){ onPlanPeriodChange(); }
     else { renderSpBudget(); renderSparepartKPIs(); }
   };
   document.addEventListener('click', (e)=>{
@@ -37101,25 +37298,25 @@ function psXlBuild(kind){
   if(kind!=='record'){
     // Tambahkan jadwal yang sudah Close (grup & periode Tahun/Bulan sama dengan filter Schedule)
     const fy = (document.getElementById('plan-period-year')||{}).value || '';
-    const fm = (document.getElementById('plan-period-month')||{}).value || '';
+    const fm = getPlanPeriodYearMonth().months;
     const closedRows = [];
     (planRecords||[]).forEach(function(r){
       if(!r || !isPlanClosed(r) || !isPlanServiceAllowedUnit(r.unitCode) || !psUnitInGroup(r.unitCode)) return;
       const pd = String(r.planDate || r.execDate || '').slice(0,10);
-      if(fy || fm){
+      if(fy || fm.length){
         if(pd.length<7) return;
         if(fy && pd.slice(0,4)!==fy) return;
-        if(fm && pd.slice(5,7)!==fm) return;
+        if(fm.length && !fm.includes(pd.slice(5,7))) return;
       }
       const hmE = (r.hmAktual!==undefined && r.hmAktual!==null && r.hmAktual!=='') ? String(r.hmAktual) : '';
       closedRows.push([ formatDateDMY(pd), planMonthLabel(pd), String(r.unitCode||''), String(Number(r.hmPlan)||''), String(r.serviceType||''),
         (r.hmW!=null && r.hmW!=='') ? String(r.hmW) : '', '', hmE, '', 'Close', hmE, 'Close', String(r.execDate||'').slice(0,10), String(r.mechanic||'') ]);
     });
     raw = raw.concat(closedRows).filter(function(r){
-      if(!fy && !fm) return true;
+      if(!fy && !fm.length) return true;
       const n = psXlSerial(r[0]); if(n==null) return false;
       const d = new Date(Date.UTC(1899,11,30) + Math.floor(n)*86400000).toISOString();
-      return (!fy || d.slice(0,4)===fy) && (!fm || d.slice(5,7)===fm);
+      return (!fy || d.slice(0,4)===fy) && (!fm.length || fm.includes(d.slice(5,7)));
     });
     const order0 = (typeof PLAN_SERVICE_UNIT_ORDER!=='undefined' ? PLAN_SERVICE_UNIT_ORDER : []);
     raw.sort(function(a,b){
