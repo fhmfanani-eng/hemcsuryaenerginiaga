@@ -38688,10 +38688,12 @@ function subscribeDailyRealtime(){
 .perf-tbl thead tr.grp th.sep, .perf-tbl td.sep, .perf-tbl thead th.sep{ border-left:1px solid rgba(255,255,255,.07); }
 .perf-tbl tbody td{ padding:9px 8px; text-align:center; color:#dfe4ea; border-bottom:1px solid rgba(255,255,255,.05); white-space:nowrap; font-variant-numeric:tabular-nums; }
 .perf-tbl tbody tr:hover td{ background:rgba(255,199,44,.045); }
-.perf-tbl td.u, .perf-tbl th.u{ text-align:center; position:sticky; left:0; z-index:1; background:#11171f; min-width:150px; }
+.perf-tbl td.u, .perf-tbl th.u{ text-align:left; position:sticky; left:0; z-index:1; background:#11171f; min-width:150px; }
 .perf-tbl thead th.u{ z-index:3; background:#10151c; }
+.perf-tbl tbody td.u, .perf-tbl tfoot td.u{ padding-left:14px; }
 .perf-tbl tbody tr:hover td.u{ background:#161d27; }
-.perf-tbl td.t, .perf-tbl th.t{ text-align:center; }
+.perf-tbl td.t{ text-align:left; padding-left:14px; }
+.perf-tbl th.t{ text-align:center; }
 .perf-tbl td.t{ color:#8b95a3; font-size:11px; }
 .perf-tbl td.u b{ display:block; font-family:'Oswald',sans-serif; font-size:13.5px; font-weight:600; letter-spacing:.4px; color:#fff; }
 .perf-tbl td.u small{ display:block; font-size:10px; color:#8b95a3; margin-top:1px; }
@@ -38782,13 +38784,15 @@ html:has(.app.launcher-mode:not([style*="display: none"]))::-webkit-scrollbar, b
   #unit-perf-table-panel .perf-tbl-wrap{ overflow:visible !important; }
   #unit-perf-table{ min-width:0 !important; width:100% !important; table-layout:auto; }
   #unit-perf-table thead th{ position:static !important; padding:8px 6px !important; font-size:clamp(9.5px,.8vw,12px) !important; white-space:nowrap; }
-  #unit-perf-table thead th.u, #unit-perf-table td.u{ min-width:0 !important; text-align:center !important; padding-left:6px !important; }
+  #unit-perf-table thead th.u{ min-width:0 !important; text-align:center !important; }
+  #unit-perf-table td.u{ min-width:0 !important; text-align:left !important; padding-left:12px !important; }
   #unit-perf-table tbody td, #unit-perf-table tfoot td{
     padding:2px 6px !important; height:clamp(24px, calc((100vh - 480px) / 11), 46px); font-size:clamp(11px,.85vw,13px); white-space:nowrap;
   }
   #unit-perf-table td.u{ position:static !important; min-width:0 !important; }
   #unit-perf-table td.u b{ display:inline !important; font-size:clamp(12px,.9vw,14px) !important; }
-  #unit-perf-table td.t, #unit-perf-table th.t{ text-align:center !important; }
+  #unit-perf-table th.t{ text-align:center !important; }
+  #unit-perf-table td.t{ text-align:left !important; padding-left:12px !important; }
   #unit-perf-table td.t{ color:#8b95a3 !important; font-size:clamp(10px,.75vw,12px) !important; }
   #unit-perf-table tfoot td{ padding:3px 6px !important; }
   #unit-perf-table-panel .perf-tbl-note{ margin-top:6px !important; font-size:10px !important; }
