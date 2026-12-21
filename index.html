@@ -4798,6 +4798,8 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
           <h2>Performance Unit — SEN &amp; DTJ</h2>
           <div class="toolbar" style="align-items:center; gap:8px;">
             <button type="button" class="btn small sync-gold" id="unit-sync-perf-btn"  title="Fetch W/S/R & Total Working Hours from performance sheet">☁ Sync from Performance Sheet</button>
+            <span id="pf-sync-status" class="hint" style="margin:0;font-size:11px;"></span>
+            <button type="button" class="btn small secondary sync-gold" id="pf-sync-btn" title="Kirim Performance (+ Fuel Consume) & Data Daily ke spreadsheet (otomatis juga berjalan berkala)">☁ Sync ke Sheet Performance</button>
           </div>
         </div>
 
@@ -4814,6 +4816,11 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
               <input type="date" id="unit-period-end" class="period-date-input">
             </div>
             <button type="button" class="btn secondary small" id="unit-period-reset-btn" title="Clear date filter and show all periods">✕ All Periods</button>
+            <span class="period-range-label" style="margin-left:10px">PROYEKSI JAM KERJA</span>
+            <div class="field" style="margin-bottom:0; display:flex; align-items:center; gap:6px;">
+              <input type="number" id="unit-proj-wh" min="1" max="24" step="0.5" inputmode="decimal" class="period-date-input" style="width:84px; text-align:center;" title="Total jam kerja per hari (maks 24) — dipakai sebagai T pada perhitungan performance">
+              <span style="font-size:12px; opacity:.7">jam/hari</span>
+            </div>
           </div>
         </div>
         </div><!-- /perf-sticky -->
@@ -6983,10 +6990,10 @@ function lvUnitByCode(code){
    MA/PA: ≥90% = 100% | 70–89% = 80% | <70% = 60%
    Perhitungan nilai: MTBS/MTTR/PMR/SA dari Daily Maintenance (Approved);
    MA/PA dari Monitoring HM (fallback file jam operasional manual). */
-/* Standar tambang: jam kerja terjadwal (Scheduled / Total Working Hours) = 18 jam per hari
-   (bukan 24 jam kalender). Dipakai sebagai T (total jam) pada MA/PA dan sebagai batas fisik
+/* Standar tambang: jam kerja terjadwal (Scheduled / Total Working Hours) = 24 jam per hari
+   (24 jam kalender penuh). Dipakai sebagai T (total jam) pada MA/PA dan sebagai batas fisik
    (cap) jam operasi pada MTBS:
-     T  = jumlah hari periode x 18 jam (x jumlah unit untuk agregat)
+     T  = jumlah hari periode x 24 jam (x jumlah unit untuk agregat)
      W  = Working/Operating hours (HM)
      R  = Repair hours = SEMUA jam maintenance Approved (Plan + Unplan):
           Breakdown + Periodical + Daily Maintenance, dll. (bukan hanya Breakdown)
@@ -6994,7 +7001,10 @@ function lvUnitByCode(code){
      MA = W / (W + R) x 100%      PA = (W + S) / T x 100% = (T - R) / T x 100%
      MTBS = W / jumlah Breakdown   MTTR = R_breakdown / jumlah Repair Breakdown
      PMR = Planned Maint. Hours / Total Maint. Hours x 100%   SA = Periodical Plan / Total Periodical x 100% */
-const MINE_WORK_HOURS_PER_DAY = 18;
+let MINE_WORK_HOURS_PER_DAY = 24;
+/* Proyeksi Jam Kerja (jam/hari) — input manual di samping filter periode; default 24 */
+const PROJ_WH_LS_KEY = 'perfProjWhPerDay_v1';
+try{ const _pv = Number(localStorage.getItem(PROJ_WH_LS_KEY)); if(_pv>0 && _pv<=24) MINE_WORK_HOURS_PER_DAY = _pv; }catch(_e){}
 const KPI_TARGET = { mtbs:80, mttr:36, pmr:90, sa:90, ma:90, pa:90 };
 /* Bobot resmi sesuai tabel KPI (screenshot):
    Site Unit Budget Spending 20% (tidak dihitung di dashboard ini),
@@ -7006,7 +7016,7 @@ const KPI_WEIGHT = { mtbs:10, mttr:10, pmr:10, sa:10, ma:15, pa:15 };
 const KPI_INFO = {
   mtbs: {
     full: 'Mean Time Between Stoppages (MTBS)',
-    formula: 'Total Working Hours (HM, max 18 h/day) ÷ Number of Breakdowns',
+    formula: 'Total Working Hours (HM, max 24 h/day) ÷ Number of Breakdowns',
     desc: 'Mean time between stoppage against target. Achievement % of weight: >80 hrs = 100%, 64–80 hrs = 80%, <64 hrs = 60%. Higher is better (target 80 hours). Calculated from Approved Daily Maintenance records in the selected period.',
     unit: ' hrs', higherBetter: true
   },
@@ -7030,14 +7040,14 @@ const KPI_INFO = {
   },
   ma: {
     full: 'Mechanical Availability (MA)',
-    formula: 'MA = Working Hours ÷ (Working Hours + Repair Hours) × 100%  (scheduled time 18 h/day). Repair Hours = Plan + Unplan (semua maintenance Approved).',
+    formula: 'MA = Working Hours ÷ (Working Hours + Repair Hours) × 100%  (scheduled time 24 h/day). Repair Hours = Plan + Unplan (semua maintenance Approved).',
     desc: 'Mechanical Availability against target. Achievement % of weight: ≥90% = 100%, 70–89% = 80%, <70% = 60%. Target ≥90%. R mencakup SEMUA jam maintenance Approved (Plan + Unplan: Breakdown, Periodical, Daily, dll.). Sumber: Monitoring HM + Daily Maintenance Approved.',
     unit: '%', higherBetter: true
   },
   pa: {
     full: 'Physical Availability (PA)',
-    formula: 'PA = (Working + Standby) ÷ Scheduled Hours × 100%  (Scheduled Hours = days × 18 h). Repair Hours (R) = Plan + Unplan.',
-    desc: 'Physical Availability against target. Formula: (Working + Standby) ÷ Scheduled Hours × 100%, where Scheduled Hours = days × 18 h/day (mining standard). R mencakup SEMUA jam maintenance Approved (Plan + Unplan). Achievement % of weight: ≥90% = 100%, 70–89% = 80%, <70% = 60%. Target ≥90%. Sumber: Monitoring HM + Daily Maintenance Approved.',
+    formula: 'PA = (Working + Standby) ÷ Scheduled Hours × 100%  (Scheduled Hours = days × 24 h). Repair Hours (R) = Plan + Unplan.',
+    desc: 'Physical Availability against target. Formula: (Working + Standby) ÷ Scheduled Hours × 100%, where Scheduled Hours = days × 24 h/day. R mencakup SEMUA jam maintenance Approved (Plan + Unplan). Achievement % of weight: ≥90% = 100%, 70–89% = 80%, <70% = 60%. Target ≥90%. Sumber: Monitoring HM + Daily Maintenance Approved.',
     unit: '%', higherBetter: true
   }
 };
@@ -8966,6 +8976,11 @@ const BACKEND_CONFIG = {
   //     WAJIB: deploy Apps Script TERPISAH di spreadsheet ini (lihat file
   //     AppsScript-DatabaseBackup.gs), lalu tempel Web App URL /exec di bawah.
   //     Tombol sync-nya ada di menu "Database Akun" → "☁ Sync Semua Database ke Spreadsheet".
+  // (4) PERFORMANCE & FUEL — auto sync tabel Performance Unit + Fuel Consumption ke spreadsheet khusus.
+  //     Spreadsheet: https://docs.google.com/spreadsheets/d/1zZ6nTtth6-JUkvVGz7_4ij3zHWpDico53Un40AmJ9VA
+  //     WAJIB: deploy Apps Script di spreadsheet ini (file AppsScript-PerformanceFuel.gs), lalu tempel Web App URL /exec di bawah SEKALI.
+  perfFuelSpreadsheetId: '1zZ6nTtth6-JUkvVGz7_4ij3zHWpDico53Un40AmJ9VA',
+  perfFuelWebAppUrl: 'https://script.google.com/macros/s/AKfycbzYxF2PwUir5qv9FUm0kmNsAv3oIdibCGoZ9tQ8zD05loYS3kdX31OMuMfxz26dh9Xe/exec', // <-- TEMPEL Web App URL (diakhiri /exec) di sini
   fullBackupSpreadsheetId: '1ADSaUT1u1veuMCFhoMzxhWsmz0XBRJV1xjz-JD6iS0Q',
   fullBackupWebAppUrl: 'https://script.google.com/macros/s/AKfycbxySC1k9dCsqa4MECt3Kz9NAFeHDkdQaCysyJmvyyhz_ALSuXSMthUhMx19ismAuwQ/exec', // <-- TEMPEL Web App URL Apps Script backup (diakhiri /exec) SEKALI di sini; sesudahnya sync jalan otomatis tanpa prompt
 };
@@ -11896,7 +11911,7 @@ function pillClass(status){
      R (Jam Repair)  = total durasi SEMUA record Daily Maintenance yang sudah Approved
                         (Plan + Unplan: Breakdown + Periodical + Daily Maintenance, dll.)
                         milik unit tsb (pada periode terkait) — bukan hanya kategori Breakdown
-     T (Total Jam)   = jumlah hari periode × 18 jam (jam kerja terjadwal standar tambang, MINE_WORK_HOURS_PER_DAY)
+     T (Total Jam)   = jumlah hari periode × 24 jam (total jam kerja terjadwal, MINE_WORK_HOURS_PER_DAY)
      S (Jam Standby) = T − W − R (tidak boleh negatif)
    MA = W / (W+R) × 100%      PA = (W+S) / (W+S+R) × 100%   →  otomatis sama dengan (T−R)/T × 100%
    Jika unit tsb belum ada data HM sama sekali, MA & PA jatuh kembali (fallback) ke file jam operasional
@@ -11949,7 +11964,7 @@ function _dailyIndexByUnit(){
    Laporan semua kategori (Breakdown, Periodical, Daily) berstatus Open/On Progress yang belum diisi Repair End belum punya durasi.
    Jam downtime-nya dihitung berjalan dari waktu breakdown s/d SEKARANG (WITA) lalu ditambahkan
    ke R (Repair) untuk MA & PA:
-   - dipotong sesuai periode filter, maksimal 18 jam per hari (sama dengan Total Jam Kerja);
+   - dipotong sesuai periode filter, maksimal 24 jam per hari (sama dengan Total Jam Kerja);
    - jam maintenance Approved di hari yang sama ikut dihitung dalam batas 18 jam (tidak dobel);
    - beberapa laporan Open untuk unit yang sama dihitung satu kali (dari yang paling awal);
    - laporan Rejected dan unit LV tidak dihitung.
@@ -12069,7 +12084,7 @@ function _maintDayMap(canon){
   });
   return map;
 }
-/* Jam maintenance Approved satu unit di [a,b]; per hari maksimal 18 jam (standar jam kerja tambang) */
+/* Jam maintenance Approved satu unit di [a,b]; per hari maksimal 24 jam */
 function maintHoursInRange(canon, a, b){
   const m = _maintDayMap(canon); let sum = 0;
   Object.keys(m).forEach(d=>{ if((!a || d>=a) && (!b || d<=b)) sum += Math.min(m[d], MINE_WORK_HOURS_PER_DAY); });
@@ -12127,12 +12142,12 @@ function hasOngoingBdInRange(startStr, endStr){
 }
 
 /* ---- Inti perhitungan W / R / T PER HARI KALENDER (dipakai satu unit maupun gabungan) ----
-   Tiap hari = 18 jam kerja (T). Per hari:
-     R_d = jam maintenance/downtime hari itu (maks 18)
-     W_d = jam operasi HM hari itu, dibatasi sisa jam hari itu (18 − R_d)
+   Tiap hari = 24 jam kerja (T). Per hari:
+     R_d = jam maintenance/downtime hari itu (maks 24)
+     W_d = jam operasi HM hari itu, dibatasi sisa jam hari itu (24 − R_d)
      S_d = 18 − R_d − W_d
    Sebelumnya pembatasan W hanya dilakukan SEKALI untuk seluruh periode (W ≤ T − R), sehingga kelebihan jam
-   HM di satu hari (>18 jam) 'menutup' standby di hari lain → Standby = 0 dan UA otomatis 100%, EU ikut naik.
+   HM di satu hari (>24 jam) 'menutup' standby di hari lain → Standby = 0 dan UA otomatis 100%, EU ikut naik.
    Hari yang belum terjadi (setelah hari ini) tidak dihitung sebagai jam kerja/standby. */
 function _wsrDaily(unitCode, recs, open, rangeStart, rangeEnd){
   const canon = resolveUnitCode(unitCode);
@@ -12202,7 +12217,7 @@ function _hmWSRForUnitRaw(unitCode, startStr, endStr){
     rangeEnd = rangeEnd || dates[dates.length-1];
   }
   // R = SEMUA jam maintenance Approved (Plan + Unplan: Breakdown, Periodical, Daily, dll.) + maintenance berjalan,
-  // W = jam operasi HM — keduanya dibatasi per hari kalender (18 jam/hari), lihat _wsrDaily.
+  // W = jam operasi HM — keduanya dibatasi per hari kalender (24 jam/hari), lihat _wsrDaily.
   const c = _wsrDaily(unitCode, recs, open, rangeStart, rangeEnd);
   if(!(c.T>0)) return null;
   /* Izinkan unit yang hanya punya jam breakdown/maintenance Approved (tanpa HM & tanpa open) */
@@ -12217,8 +12232,8 @@ function _hmWSRForUnitRaw(unitCode, startStr, endStr){
 // pada unit tsb bisa jauh melebihi rentang tanggal record yang ada — sehingga MTBS (Total Working
 // Hours ÷ Jumlah Breakdown, atau langsung Total Working Hours kalau tidak ada breakdown sama sekali
 // pada periode itu) meledak jadi angka yang mustahil, walau tampil "100% ACHIEVED". Fungsi ini
-// membatasi (cap) selisih HM ke rentang kalender riil (jumlah hari tanggal pertama→terakhir × 18 jam kerja/hari)
-// dari record-record yang dipakai (kini 18 jam/hari kerja standar tambang), supaya satu input yang salah tidak merusak MTBS di seluruh
+// membatasi (cap) selisih HM ke rentang kalender riil (jumlah hari tanggal pertama→terakhir × 24 jam kerja/hari)
+// dari record-record yang dipakai (kini 24 jam/hari), supaya satu input yang salah tidak merusak MTBS di seluruh
 // dashboard maupun saat disinkronkan ke spreadsheet KPI (sheet Maintenance).
 function capHMByCalendarSpan(totalHM, records){
   if(!(totalHM>0) || !records || !records.length) return totalHM;
@@ -13357,7 +13372,7 @@ function renderUnitPerfTable(weekPeriod, rangeStart, rangeEnd, weekPeriodLabel){
   const rows = buildUnitPerfRows(weekPeriod, rangeStart, rangeEnd);
   const n1 = v=> (v==null||isNaN(v)) ? '—' : fmtHours(v);
   const pc = v=> (v==null||isNaN(v)) ? '—' : (Math.round(v*10)/10).toFixed(1)+'%';
-  /* Rumus (T = hari × 18 jam):  PA = (W+S)/T · MA = W/(W+R) · UA = W/(W+S) · EU = W/T */
+  /* Rumus (T = hari × 24 jam):  PA = (W+S)/T · MA = W/(W+R) · UA = W/(W+S) · EU = W/T */
   const ratios = (w,s,r,t, k) => {
     const ok = w!=null && t!=null && t>0;
     const div = (n,d)=> (d>0 ? n/d*100 : null);
@@ -28006,6 +28021,23 @@ function onUnitPeriodDateChange(){
   // Auto-sync live dari sheet performance saat filter periode Master Unit berubah
   autoSyncPerformanceAndRefresh('units');
 }
+(function(){
+  const inp = document.getElementById('unit-proj-wh');
+  if(!inp) return;
+  inp.value = MINE_WORK_HOURS_PER_DAY;
+  function apply(v){
+    let n = Number(v);
+    if(!(n>0)) n = 24;
+    n = Math.min(24, Math.max(1, n));
+    MINE_WORK_HOURS_PER_DAY = n;
+    inp.value = n;
+    try{ if(n===24) localStorage.removeItem(PROJ_WH_LS_KEY); else localStorage.setItem(PROJ_WH_LS_KEY, String(n)); }catch(_e){}
+    try{ _wsrC = null; }catch(_e){}
+    if(typeof renderUnitCards==='function') renderUnitCards();
+  }
+  inp.addEventListener('change', ()=>apply(inp.value));
+  document.getElementById('unit-proj-wh-reset')?.addEventListener('click', ()=>apply(24));
+})();
 document.getElementById('unit-period-start')?.addEventListener('change', onUnitPeriodDateChange);
 document.getElementById('unit-period-end')?.addEventListener('change', onUnitPeriodDateChange);
 document.getElementById('unit-period-reset-btn')?.addEventListener('click', function(){
@@ -41364,6 +41396,207 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
   html body #sp-oil-rekap-panel #sp-oil-rekap-table tfoot td:nth-child(8){display:none!important}
   html body #sp-oil-rekap-panel #sp-oil-rekap-table tbody td:nth-child(15){grid-column:1 / -1;grid-row:5}
 }
+</style>
+<script id="hemc-perf-fuel-autosync">
+/* ===== AUTO SYNC Performance + Fuel → spreadsheet khusus (Apps Script) ===== */
+(function(){
+  const PF = { busy:false, lastSig:'', lastPeriod:null, lastOk:0, intervalMs:90*1000, timer:null };
+  function url(){
+    let u = ((window.BACKEND_CONFIG||BACKEND_CONFIG).perfFuelWebAppUrl||'').trim();
+    if(!u){ try{ u = (localStorage.getItem('hemc_perfFuelWebAppUrl')||'').trim(); }catch(_e){} }
+    return u;
+  }
+  function st(msg){ const el=document.getElementById('pf-sync-status'); if(el) el.textContent=msg; }
+  const r1 = v => (v==null||isNaN(v)) ? '' : Math.round(Number(v)*10)/10;
+  const r2 = v => (v==null||isNaN(v)) ? '' : Math.round(Number(v)*100)/100;
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function monthRange(y,m){ // m: 0-11
+    const last = new Date(y,m+1,0).getDate();
+    return [y+'-'+pad(m+1)+'-01', y+'-'+pad(m+1)+'-'+pad(last)];
+  }
+  /* Tab Performance = LOG HARIAN per unit. Mulai PERF_LOG_START; baris tiap tanggal terisi otomatis
+     (sampai tanggal HM terbaru) mengikuti update data HM & Fuel dari web. TIDAK mengikuti filter periode apa pun. */
+  const PERF_LOG_START = '2026-12-01';
+  function buildPerformanceTables(){
+    const head = ['Tanggal','Unit','Owner','Waktu Operasi (W)','Standby (S)','Breakdown (R)','Total Jam Kerja (T)','PA (%)','MA (%)','UA (%)','EU (%)','Fuel Consume (L)'];
+    const _td = new Date(), today = _td.getFullYear()+'-'+pad(_td.getMonth()+1)+'-'+pad(_td.getDate());
+    let last = perfLatestHmDate();
+    if(last > today) last = today;
+    const fuelMap = {};
+    spFuelGetRows().forEach(f=>{ const k = f.unit+'|'+f.tanggal; fuelMap[k] = (fuelMap[k]||0) + (Number(f.fuel)||0); });
+    const out = [];
+    for(let d = PERF_LOG_START, guard = 0; d <= last && guard < 800; d = perfShiftDate(d, 1), guard++){
+      const rows = buildUnitPerfRows(d+'_'+d, d, d);
+      const day = [];
+      let W=0,S=0,R=0,T=0,F=0;
+      rows.forEach(r=>{
+        const hasWh = r.wh && r.wh.t!=null && r.wh.t>0;
+        const fuel = fuelMap[spFuelNormalizeUnit(r.u.code)+'|'+d] || 0;
+        if(!hasWh && !(fuel>0)) return; // unit tanpa data HM/Fuel di tanggal itu → tidak dibuat baris
+        const rt = hasWh ? perfRatiosCalc(r.wh.w, r.wh.s, r.wh.r, r.wh.t, r.k) : {pa:null,ma:null,ua:null,eu:null};
+        if(hasWh){ W+=Number(r.wh.w)||0; S+=Number(r.wh.s)||0; R+=Number(r.wh.r)||0; T+=Number(r.wh.t)||0; }
+        F += fuel;
+        day.push([d, r.u.code, perfGroupTag(r), r1(r.wh.w), r1(r.wh.s), r1(r.wh.r), r1(r.wh.t), r1(rt.pa), r1(rt.ma), r1(rt.ua), r1(rt.eu), Math.round(fuel)]);
+      });
+      if(!day.length) continue; // tanggal belum ada data sama sekali
+      const tot = T>0 ? perfRatiosCalc(W,S,R,T,null) : {pa:null,ma:null,ua:null,eu:null};
+      day.push([d,'TOTAL','', r1(W), r1(S), r1(R), r1(T), r1(tot.pa), r1(tot.ma), r1(tot.ua), r1(tot.eu), Math.round(F)]);
+      out.push.apply(out, day);
+    }
+    return { 'Performance': { header: head, rows: out } };
+  }
+  /* Laporan "Data Daily" (A2B): periode DIBACA DARI SHEET (bukan filter periode web).
+     sheetPeriod = {start,end} 'YYYY-MM-DD' dari sel Periode di tab Data Daily; kosong/tidak valid → semua periode. */
+  function buildDataDaily(sheetPeriod){
+    const sv = (sheetPeriod && sheetPeriod.start) || '';
+    const ev = (sheetPeriod && sheetPeriod.end) || '';
+    const has = !!(sv && ev);
+    let start = sv, end = ev;
+    if(!has){
+      let mn=''; (hmRecords||[]).forEach(r=>{ const t=String(r.tanggal||'').slice(0,10); if(t && (!mn||t<mn)) mn=t; });
+      start = mn || perfLatestHmDate(); end = perfLatestHmDate();
+    }
+    const rs = has ? sv : null, re = has ? ev : null;
+    const wp = has ? (sv+'_'+ev) : '';
+    const rows = buildUnitPerfRows(wp, rs, re);
+    const fuelRows = spFuelGetRows().filter(f=> f.tanggal>=start && f.tanggal<=end);
+    const units = [];
+    let W=0,S=0,R=0,T=0,F=0;
+    rows.forEach(r=>{
+      const code = r.u.code;
+      const norm = spFuelNormalizeUnit(code);
+      const fuel = fuelRows.filter(f=>f.unit===norm).reduce((a,f)=>a+(Number(f.fuel)||0),0);
+      const ok = r.wh && r.wh.t!=null && r.wh.t>0;
+      const w = ok?Number(r.wh.w)||0:0, s_ = ok?Number(r.wh.s)||0:0, rr = ok?Number(r.wh.r)||0:0, t = ok?Number(r.wh.t)||0:0;
+      const rt = ok ? perfRatiosCalc(w,s_,rr,t,r.k) : {pa:null,ma:null,ua:null,eu:null};
+      if(ok){ W+=w; S+=s_; R+=rr; T+=t; }
+      F += fuel;
+      const f4 = v=> (v==null||isNaN(v)) ? '' : Math.round(Number(v)*100)/10000;
+      units.push({ code, owner: perfGroupTag(r), ok, t:r1(t), w:r1(w), s:r1(s_), cuaca:0, r:r1(rr), pa:f4(rt.pa), ua:f4(rt.ua), ma:f4(rt.ma), fuel:Math.round(fuel) });
+    });
+    const tt = T>0 ? perfRatiosCalc(W,S,R,T,null) : {pa:null,ma:null,ua:null,eu:null};
+    const f4 = v=> (v==null||isNaN(v)) ? '' : Math.round(Number(v)*100)/10000;
+    return { start, end, periodFromSheet: has, units, total:{ t:r1(T), w:r1(W), s:r1(S), cuaca:0, r:r1(R), pa:f4(tt.pa), ua:f4(tt.ua), ma:f4(tt.ma), fuel:Math.round(F) } };
+  }
+  /* Baca periode yang diisi user di tab Data Daily (Apps Script doGet ?action=getPeriod) */
+  async function fetchSheetPeriod(u){
+    try{
+      const res = await fetch(u + (u.indexOf('?')>=0?'&':'?') + 'action=getPeriod&_=' + Date.now(), { method:'GET', redirect:'follow', cache:'no-store' });
+      const d = await res.json();
+      if(d && d.ok && /^\d{4}-\d{2}-\d{2}$/.test(d.start||'') && /^\d{4}-\d{2}-\d{2}$/.test(d.end||'')) return { start:d.start, end:d.end };
+    }catch(_e){}
+    return null;
+  }
+  function buildFuelTables(){
+    const list = spFuelGetRows(); // semua periode, terbaru di atas
+    const head = ['Tanggal','Unit','Shift','HM Awal','HM Akhir','HM Total','Fuel (L)','Rate (L/HM)','Operator','Pekerjaan','Keterangan'];
+    const rows = list.map(r=>[r.tanggal, r.unit, r.shift||'', r.hmAwal==null?'':r.hmAwal, r.hmAkhir==null?'':r.hmAkhir, r1(r.hmTotal), r1(r.fuel), r.rate==null?'':r2(r.rate), r.nama||'', r.pekerjaan||'', r.keterangan||'']);
+    return { 'Fuel': { header: head, rows } };
+  }
+  function sig(tables){
+    const t = JSON.stringify(tables); let h = 2166136261;
+    for(let i=0;i<t.length;i++){ h ^= t.charCodeAt(i); h = Math.imul(h,16777619); }
+    return t.length+':'+(h>>>0).toString(36);
+  }
+  async function run(opts){
+    opts = opts || {};
+    let u = url();
+    if(!u && opts.manual){
+      const inp = prompt('Tempel URL Web App Apps Script (berakhiran /exec) untuk sync Performance & Fuel:\n(disimpan di browser ini; bisa juga diisi permanen di BACKEND_CONFIG.perfFuelWebAppUrl)', '');
+      const v = (inp||'').trim();
+      if(v){
+        if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(v)){ alert('URL tidak valid. Harus berbentuk https://script.google.com/macros/s/.../exec'); return {ok:false,error:'bad_url'}; }
+        try{ localStorage.setItem('hemc_perfFuelWebAppUrl', v); }catch(_e){}
+        u = v;
+      }
+    }
+    if(!u){ st(opts.manual ? '' : ''); return {ok:false,error:'no_url'}; }
+    if(typeof loggedInUser==='undefined' || !loggedInUser) return {ok:false,error:'no_login'};
+    if(PF.busy) return {ok:false,error:'busy'};
+    PF.busy = true;
+    try{
+      try{ if(typeof dpcStoreLoad==='function') await dpcStoreLoad(); }catch(_e){}
+      const tables = buildPerformanceTables();
+      const sheetPeriod = await fetchSheetPeriod(u);
+      PF.lastPeriod = sheetPeriod ? sheetPeriod.start+'_'+sheetPeriod.end : '';
+      const dd = buildDataDaily(sheetPeriod);
+      const sg = sig({tables, dd});
+      if(!opts.manual && !opts.force && sg===PF.lastSig){ return {ok:true,skipped:true}; }
+      st('⏳ Sync Performance & Fuel…');
+      const res = await sheetsPostFetch(u, {
+        method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({ action:'perfFuelSync', spreadsheetId: BACKEND_CONFIG.perfFuelSpreadsheetId||'', tables, dataDaily: dd, syncedAt:new Date().toISOString(), reason: opts.manual?'manual':'auto' })
+      });
+      let data=null; try{ data = await res.json(); }catch(_e){}
+      if(data && data.ok===false){ st('⚠ Sync gagal: '+(data.error||'')); if(opts.manual) alert('⚠ Sync Performance & Fuel gagal: '+(data.error||'')); return data; }
+      PF.lastSig = sg; PF.lastOk = Date.now();
+      if(opts.force){ try{ localStorage.setItem('hemc_pf_lastDaily', todayStr()); }catch(_e){} }
+      const n = Object.values(tables).reduce((a,t)=>a+t.rows.length,0);
+      st('✓ Sheet Performance & Fuel: '+new Date().toLocaleTimeString('id-ID')+' ('+n+' baris)');
+      if(opts.manual) alert('✓ Sync terkirim — '+n+' baris ke spreadsheet Performance & Fuel.');
+      return data || {ok:true};
+    }catch(e){
+      console.warn('Sync Performance & Fuel gagal', e);
+      st('⚠ Sync gagal: '+(e.message||e));
+      if(opts.manual) alert('⚠ Sync gagal: '+(e.message||e)+'\nPastikan Apps Script sudah di-deploy (Who has access: Anyone).');
+      return {ok:false,error:String(e)};
+    }finally{ PF.busy = false; }
+  }
+  window.syncPerformanceFuelToSheet = run;
+  document.getElementById('pf-sync-btn')?.addEventListener('click', async function(){
+    const b = this; const lbl = b.innerHTML; b.disabled = true; b.textContent = '☁ Menyinkronkan...';
+    try{ await run({manual:true}); } finally { b.disabled=false; b.innerHTML = lbl; }
+  });
+  // filter periode / proyeksi jam kerja berubah → sync ulang (debounce 2 dtk)
+  let _deb=null;
+  function kick(){ clearTimeout(_deb); _deb=setTimeout(function(){ run({}); }, 2000); }
+  ['unit-period-start','unit-period-end','unit-proj-wh'].forEach(id=> document.getElementById(id)?.addEventListener('change', kick));
+  ['unit-period-reset-btn','unit-proj-wh-reset'].forEach(id=> document.getElementById(id)?.addEventListener('click', kick));
+  function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  // (a) tiap ada update data HM / Fuel → sync (cek tanda tangan ringan tiap 20 dtk, kirim setelah 5 dtk tenang)
+  let _hmSig = '';
+  function hmSig(){
+    try{
+      const a = (typeof hmRecords!=='undefined' && Array.isArray(hmRecords)) ? hmRecords : [];
+      let f=0, h=0, last='';
+      for(let i=0;i<a.length;i++){ const r=a[i]||{}; f+=Number(r.fuel||r.Fuel)||0; h+=(Number(r.hmAkhir)||0)+(Number(r.hmAwal)||0); const t=String(r.tanggal||'').slice(0,10); if(t>last) last=t; }
+      return a.length+'|'+f.toFixed(1)+'|'+h.toFixed(1)+'|'+last;
+    }catch(_e){ return ''; }
+  }
+  setInterval(function(){
+    if(document.hidden || typeof loggedInUser==='undefined' || !loggedInUser) return;
+    const sg = hmSig();
+    if(_hmSig && sg!==_hmSig){ clearTimeout(_deb); _deb=setTimeout(function(){ run({}); }, 5000); }
+    _hmSig = sg;
+  }, 20000);
+  // (a2) periode di sheet diubah user → web hitung ulang & isi sheet (cek ringan tiap 20 dtk)
+  setInterval(async function(){
+    if(document.hidden || PF.busy || PF.lastPeriod===null || typeof loggedInUser==='undefined' || !loggedInUser) return;
+    const u = url(); if(!u) return;
+    const p = await fetchSheetPeriod(u), key = p ? p.start+'_'+p.end : '';
+    if(key !== PF.lastPeriod){ run({force:true}); }
+  }, 20000);
+  // (b) sekali per hari (tanggal berganti / pertama kali dibuka hari itu) → sync paksa
+  function dailyCheck(){
+    if(typeof loggedInUser==='undefined' || !loggedInUser) return;
+    let last=''; try{ last = localStorage.getItem('hemc_pf_lastDaily')||''; }catch(_e){}
+    if(last!==todayStr()) run({force:true});
+  }
+  setTimeout(dailyCheck, 20000);
+  setInterval(dailyCheck, 60*1000);
+  // otomatis: sekali setelah login + berkala (hanya kirim bila data berubah)
+  setTimeout(function(){ run({}); }, 15000);
+  PF.timer = setInterval(function(){ if(!document.hidden) run({}); }, PF.intervalMs);
+})();
+</script>
+<style id="hemc-perf-sticky-v103">
+/* v103: filter periode Performance Unit SELALU terkunci di atas (semua ukuran layar, termasuk laptop pendek & mobile) */
+#view-database .perf-sticky{
+  position:sticky !important; top:0 !important; z-index:60 !important; background:#0c1118 !important;
+  margin:0 0 12px !important; padding:6px 0 0 !important;
+  border-radius:0 0 14px 14px !important; box-shadow:0 10px 24px rgba(0,0,0,.35) !important;
+}
+@media (max-width:860px){ #view-database .perf-sticky{ position:sticky !important; box-shadow:0 8px 18px rgba(0,0,0,.35) !important; margin-top:0 !important; padding-top:6px !important; } }
 </style>
 </body>
 </html>
