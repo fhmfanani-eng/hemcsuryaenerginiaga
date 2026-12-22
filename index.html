@@ -41415,15 +41415,27 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
     return [y+'-'+pad(m+1)+'-01', y+'-'+pad(m+1)+'-'+pad(last)];
   }
   /* Tab Performance = LOG HARIAN per unit. Mulai PERF_LOG_START; baris tiap tanggal terisi otomatis
-     (sampai tanggal HM terbaru) mengikuti update data HM & Fuel dari web. TIDAK mengikuti filter periode apa pun. */
+     (sampai tanggal terakhir yang ada inputan HM/Fuel) mengikuti update data HM & Fuel dari web. TIDAK mengikuti filter periode apa pun. */
   const PERF_LOG_START = '2026-12-01';
   function buildPerformanceTables(){
     const head = ['Tanggal','Unit','Owner','Waktu Operasi (W)','Standby (S)','Breakdown (R)','Total Jam Kerja (T)','PA (%)','MA (%)','UA (%)','EU (%)','Fuel Consume (L)'];
     const _td = new Date(), today = _td.getFullYear()+'-'+pad(_td.getMonth()+1)+'-'+pad(_td.getDate());
-    let last = perfLatestHmDate();
-    if(last > today) last = today;
     const fuelMap = {};
     spFuelGetRows().forEach(f=>{ const k = f.unit+'|'+f.tanggal; fuelMap[k] = (fuelMap[k]||0) + (Number(f.fuel)||0); });
+    /* "Ada inputan" = ada data HM nyata (HM Total > 0 / HM Akhir > HM Awal) atau Fuel > 0 pada unit & tanggal itu.
+       Baris baseline / sinkron buatan sistem diabaikan. Tanggal berjalan tanpa inputan → tidak muncul. */
+    const inputMap = {}; let last = '';
+    const markInput = (unit, tgl)=>{ inputMap[unit+'|'+tgl] = true; if(tgl > last) last = tgl; };
+    (hmRecords||[]).forEach(h=>{
+      if(!h) return;
+      if(String(h.id||'').indexOf('hm-force')===0 || /baseline/i.test(String(h.pekerjaan||'')+' '+String(h.keterangan||''))) return;
+      const tgl = String(h.tanggal||h.date||'').slice(0,10); if(!tgl) return;
+      const aw = Number(h.hmAwal), ak = Number(h.hmAkhir);
+      let tot = Number(h.hmTotal); if(!isFinite(tot) || tot===0) tot = (isFinite(aw)&&isFinite(ak)&&ak>=aw) ? ak-aw : 0;
+      if(tot>0 || Number(h.fuel||h.Fuel)>0) markInput(spFuelNormalizeUnit(h.unitCode||h.unit||h.kodeUnit||''), tgl);
+    });
+    Object.keys(fuelMap).forEach(k=>{ if(fuelMap[k]>0){ const i=k.indexOf('|'); markInput(k.slice(0,i), k.slice(i+1)); } });
+    if(last > today) last = today;
     const out = [];
     for(let d = PERF_LOG_START, guard = 0; d <= last && guard < 800; d = perfShiftDate(d, 1), guard++){
       const rows = buildUnitPerfRows(d+'_'+d, d, d);
@@ -41431,8 +41443,9 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
       let W=0,S=0,R=0,T=0,F=0;
       rows.forEach(r=>{
         const hasWh = r.wh && r.wh.t!=null && r.wh.t>0;
-        const fuel = fuelMap[spFuelNormalizeUnit(r.u.code)+'|'+d] || 0;
-        if(!hasWh && !(fuel>0)) return; // unit tanpa data HM/Fuel di tanggal itu → tidak dibuat baris
+        const ukey = spFuelNormalizeUnit(r.u.code)+'|'+d;
+        const fuel = fuelMap[ukey] || 0;
+        if(!inputMap[ukey]) return; // belum ada inputan HM/Fuel unit ini di tanggal itu → tidak dibuat baris
         const rt = hasWh ? perfRatiosCalc(r.wh.w, r.wh.s, r.wh.r, r.wh.t, r.k) : {pa:null,ma:null,ua:null,eu:null};
         if(hasWh){ W+=Number(r.wh.w)||0; S+=Number(r.wh.s)||0; R+=Number(r.wh.r)||0; T+=Number(r.wh.t)||0; }
         F += fuel;
