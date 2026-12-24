@@ -41189,6 +41189,63 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
   #menu-home .mh-maintbar{ bottom:14px; }
 }
 </style>
+<style id="hemc-home-rail">
+/* Sidebar hanya ikon; teks menu muncul sebagai overlay saat disorot (perangkat dengan mouse) */
+@media (hover:hover) and (min-width:861px), (hover:hover) and (min-width:640px) and (orientation:landscape){
+  .app.launcher-mode #menu-home{ --side:72px; --open:320px; --w:var(--side); }
+  #menu-home::before{ width:var(--w); z-index:1; transition:width .18s ease; }
+  .app.launcher-mode #menu-home .mh-grid{ width:var(--w); padding-left:9px; padding-right:9px; overflow-x:hidden; scrollbar-width:none; transition:width .18s ease; }
+  #menu-home .mh-logo{ width:58px; height:44px !important; object-fit:contain; margin-left:calc((var(--w) - 58px) / 2); transform:none; transition:margin-left .18s ease; }
+  #menu-home .sen-maint-tips{ display:none !important; }
+  #menu-home .mh-tile{ position:relative; white-space:nowrap; padding-left:10px; padding-right:10px; }
+  #menu-home .mh-ico{ flex:0 0 32px; }
+  #menu-home .mh-label, #menu-home .mh-tile::after{ opacity:0; transition:opacity .15s ease; }
+  #menu-home .mh-badge{ position:absolute; top:1px; left:32px; margin:0; }
+  /* hanya teks menu yang dipilih (disorot mouse / fokus keyboard) yang tampil */
+  #menu-home .mh-tile:is(:hover, :focus-visible) .mh-label,
+  #menu-home .mh-tile:is(:hover, :focus-visible)::after{ opacity:1; }
+  #menu-home .mh-tile:is(:hover, :focus-visible) .mh-badge{ position:static; }
+  /* user & logout ikut tampil saat sidebar terbuka */
+  #menu-home .mh-userbar, #menu-home .mh-maintbar{ position:relative; left:auto; bottom:auto; margin-left:calc(var(--open) / 2); max-width:calc(var(--open) - 16px); opacity:0; pointer-events:none; transition:opacity .15s ease; }
+  #menu-home:has(.mh-grid:hover, .mh-tile:focus-visible, .mh-userbar:hover, .mh-maintbar:hover) :is(.mh-userbar, .mh-maintbar),
+  #menu-home :is(.mh-userbar, .mh-maintbar):focus-within{ opacity:1; pointer-events:auto; }
+  #menu-home .mh-brand{ --bw:min(calc((100vw - 72px) * .6), 520px); }
+  #menu-home .mh-sub{ width:calc(100% - var(--side) - 30px); }
+  /* kolom tetap 72px; hanya teks menu yang disorot muncul melayang di sampingnya */
+  .app.launcher-mode #menu-home .mh-grid{ width:var(--open); pointer-events:none; border-top-color:transparent; background:linear-gradient(rgba(255,199,44,.22), rgba(255,199,44,.22)) left top / var(--side) 1px no-repeat; }
+  #menu-home .mh-tile{ width:54px; pointer-events:auto; }
+  #menu-home .mh-tile:is(:hover, :focus-visible){ width:max-content; max-width:100%; padding-right:12px;
+    background:linear-gradient(90deg, rgba(var(--c),.22), rgba(var(--c),.08)), #14171c !important; }
+  /* user & logout: muncul di kiri bawah saat disorot */
+  #menu-home .mh-userbar, #menu-home .mh-maintbar{ margin-left:8px; margin-right:0; transform:none; pointer-events:auto; }
+  #menu-home :is(.mh-userbar, .mh-maintbar):hover{ opacity:1; }
+}
+</style>
+<style id="hemc-rail-user">
+/* User (+ Logout) & Maintenance Server: ikon di kanan bawah, di atas tombol Setting */
+@media (hover:hover) and (min-width:861px), (hover:hover) and (min-width:640px) and (orientation:landscape){
+  #menu-home .mh-userbar, #menu-home .mh-maintbar{ position:fixed; left:auto; top:auto; right:calc(16px + env(safe-area-inset-right, 0px)); z-index:53; width:max-content; max-width:none; margin:0; padding:0; transform:none; border:1px solid transparent; border-radius:9px; background:none; box-shadow:none; opacity:1; pointer-events:auto; }
+  #menu-home .mh-userbar{ bottom:calc(67px + env(safe-area-inset-bottom, 0px)); display:flex; flex-direction:row-reverse; align-items:center; gap:0; }
+  #menu-home .mh-user-lbl{ --c:125,179,238; --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%237db3ee%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M4%2021c0-4%204-6%208-6s8%202%208%206%27/%3E%3C/svg%3E"); }
+  #menu-home .mh-logout{ --c:242,139,142; --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23f28b8e%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%2021H5a2%202%200%200%201-2-2V5a2%202%200%200%201%202-2h4M16%2017l5-5-5-5M21%2012H9%27/%3E%3C/svg%3E"); }
+  #menu-home .mh-maint{ --c:255,199,44; --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23ffc72c%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%273%27%20width%3D%2718%27%20height%3D%278%27%20rx%3D%272%27/%3E%3Crect%20x%3D%273%27%20y%3D%2713%27%20width%3D%2718%27%20height%3D%278%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M7%207h.01M7%2017h.01%27/%3E%3C/svg%3E"); }
+  #menu-home .mh-user-lbl, #menu-home .mh-maint{ box-sizing:border-box; width:52px; height:42px; margin:0; padding:0 9px; border:0; border-radius:8px; background:none; box-shadow:none; font-size:0; line-height:42px; white-space:nowrap; direction:rtl; }
+  #menu-home .mh-user-lbl::before, #menu-home .mh-maint::before{
+    content:''; display:inline-block; vertical-align:middle; box-sizing:border-box; width:32px; height:32px; border-radius:8px; border:1px solid rgba(var(--c),.35);
+    background:var(--i) center / 17px 17px no-repeat, rgba(var(--c),.15); }
+  /* User + Logout jadi satu menu: sorot ikon user untuk menampilkan nama dan Logout */
+  #menu-home .mh-user-name{ max-width:0; overflow:hidden; opacity:0; padding:0; }
+  #menu-home .mh-logout{ width:0; min-width:0; overflow:hidden; opacity:0; margin:0; padding:0; border-width:0; white-space:nowrap; }
+  #menu-home .mh-userbar:is(:hover, :focus-within){ border-color:rgba(125,179,238,.4); background:#17202b; }
+  #menu-home .mh-userbar:is(:hover, :focus-within) .mh-user-name{ max-width:240px; opacity:1; padding:0 4px 0 10px; }
+  #menu-home .mh-userbar:is(:hover, :focus-within) .mh-logout{ width:auto; opacity:1; margin:0 0 0 6px; padding:6px 12px; border-width:1px; }
+}
+@media (hover:hover) and (min-width:861px), (hover:hover) and (min-width:640px) and (orientation:landscape){
+  /* tombol Setting: ukuran & gaya sama seperti ikon User */
+  .settings-fab{ box-sizing:border-box; width:32px; height:32px; border-radius:8px; right:calc(26px + env(safe-area-inset-right, 0px)); bottom:calc(26px + env(safe-area-inset-bottom, 0px)); border-color:rgba(255,199,44,.35); background:rgba(255,199,44,.15); box-shadow:none; }
+  .settings-fab svg{ width:17px; height:17px; stroke-width:2; }
+}
+</style>
 <!-- ===== COMMISSIONING UNIT (menu Pre Inspection) ===== -->
 <style>
 .cm-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
@@ -41796,5 +41853,35 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
 }
 @media (max-width:860px){ #view-database .perf-sticky{ position:sticky !important; box-shadow:0 8px 18px rgba(0,0,0,.35) !important; margin-top:0 !important; padding-top:6px !important; } }
 </style>
+<style id="hemc-setting-tabs">
+#menu-home .mh-maintbar{ display:none !important; }
+#st-tabs{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+#view-accounts.st-maint-on > :not(#st-tabs):not(#st-maint){ display:none !important; }
+#view-accounts:not(.st-maint-on) > #st-maint{ display:none; }
+#st-maint #sen-maint{ width:100%; box-sizing:border-box; }
+#st-maint #sm-close{ display:none; }
+/* panel maintenance kini berada di halaman Setting, bukan popup */
+#sen-maint-ov{ display:none !important; }
+</style>
+<script id="hemc-setting-tabs-js">
+/* Tab "Maintenance Server" di halaman Setting (khusus yang berhak) */
+(function(){
+  var view=document.getElementById('view-accounts'), panel=document.getElementById('sen-maint'), open=document.getElementById('btn-maint-home');
+  if(!view || !panel || !open) return;
+  var bar=document.createElement('div'); bar.id='st-tabs';
+  bar.innerHTML='<button type="button" class="dash-menu-tab active" data-st="akun">👥 Database Akun</button><button type="button" class="dash-menu-tab" data-st="maint">🖥 Maintenance Server</button>';
+  var box=document.createElement('div'); box.id='st-maint'; box.appendChild(panel);
+  view.insertBefore(bar,view.firstChild); view.appendChild(box);
+  function show(tab){
+    view.classList.toggle('st-maint-on',tab==='maint');
+    Array.prototype.forEach.call(bar.children,function(b){ b.classList.toggle('active',b.dataset.st===tab); });
+    if(tab==='maint') open.click(); /* jalankan diagnosa seperti sebelumnya */
+  }
+  bar.addEventListener('click',function(e){ var b=e.target.closest('[data-st]'); if(b) show(b.dataset.st); });
+  function sync(){ var ok=open.style.display!=='none'; bar.style.display=ok?'':'none'; if(!ok) show('akun'); }
+  new MutationObserver(sync).observe(open,{attributes:true,attributeFilter:['style']});
+  sync();
+})();
+</script>
 </body>
 </html>
