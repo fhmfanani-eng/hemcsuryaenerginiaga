@@ -9776,6 +9776,7 @@ async function loadData(){
     const p = await appStorage.get('plan-records');
     planRecords = p ? JSON.parse(p.value) : [];
   }catch(e){ planRecords = []; }
+  await loadPlanDeletedIds();
   // Pastikan riwayat service (PLAN_SERVICE_HISTORY_SEED) selalu ada di planRecords —
   // termasuk baris baru (mis. SPC-104 02/07/2026, SBD-103 16/08/2026) tanpa menghapus data existing.
   // Juga sinkronkan HM Eksekusi (hmAktual) dari seed sesuai unit + tanggal + type service.
@@ -10292,8 +10293,123 @@ async function refreshDailyRecords(){
     await syncCodeBDChronological();
   }catch(e){ console.error('refresh daily records gagal', e); }
 }
+/* ===== v104: pemulihan & pengaman data Record Service ===== */
+const PLAN_DELETED_KEY = 'plan-deleted-ids';
+const PLAN_DAILY_RECOVER_FROM = '2026-11-27';  // setelah data terakhir PLAN_SERVICE_HISTORY_SEED
+let planDeletedIds = new Set();
+async function loadPlanDeletedIds(){
+  try{
+    const x = await appStorage.get(PLAN_DELETED_KEY);
+    if(x) JSON.parse(x.value).forEach(id=>planDeletedIds.add(String(id)));
+  }catch(_e){}
+}
+/* Sebelum menyimpan: Close yang sudah ada di server tidak boleh hilang tertimpa
+   oleh tab/perangkat lain yang datanya masih lama. */
+async function mergeStoredClosedPlans(){
+  try{
+    await loadPlanDeletedIds();
+    const p = await appStorage.get('plan-records');
+    if(!p) return;
+    const norm = r=>String(r.unitCode||'').trim().toUpperCase()+'|'+Number(r.hmPlan||0);
+    JSON.parse(p.value).forEach(s=>{
+      if(!s || !isPlanClosed(s) || planDeletedIds.has(String(s.id)) || !isPlanServiceAllowedUnit(s.unitCode)) return;
+      let i = planRecords.findIndex(r=>r.id===s.id);
+      if(i<0) i = planRecords.findIndex(r=>norm(r)===norm(s));
+      if(i<0) planRecords.push(s);
+      else if(!isPlanClosed(planRecords[i]) && !planRecords[i].reopened) planRecords[i] = s;
+    });
+  }catch(e){ console.warn('mergeStoredClosedPlans', e); }
+}
+/* Pulihkan Record Service dari Daily Maintenance (Periodical + Approved) yang menyebut paket PS. */
+function recoverClosedPlansFromDaily(){
+  if(typeof dailyRecords==='undefined' || !Array.isArray(dailyRecords)) return 0;
+  const up = v=>String(v||'').trim().toUpperCase();
+  const re = /\b(?:PS|PM|SERVICE|SERVIS)\s*[-:]?\s*(250|500|1000|2000|4000|5000)\b|\b(250|500|1000|2000|4000|5000)\s*(?:HM|HRS?|HOURS?|JAM)\b/i;
+  let added = 0;
+  dailyRecords.slice().sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal))).forEach(d=>{
+    if(!d || d.category!=='Periodical' || d.approvalStatus!=='Approved') return;
+    const tgl = String(d.tanggal||'').slice(0,10);
+    const code = up((typeof resolveUnitCode==='function' && resolveUnitCode(d.unitCode)) || d.unitCode);
+    const hm = Number(d.hm);
+    const m = re.exec(String(d.jobDesc||'')+' '+String(d.repairAction||''));
+    if(!(hm>0) || !isPlanServiceAllowedUnit(code)) return;
+    // Unit SEN sudah punya seed riwayat s/d 26-11; unit DTJ dibaca dari semua tanggal.
+    if(tgl < PLAN_DAILY_RECOVER_FROM && resolvePlanPic(code, hm)!=='DTJ') return;
+    // Tanpa angka paket, tetap dihitung bila uraiannya "periodical service".
+    if(!m && !/PERIODIC(AL)?\s*(SERVICE|SERVIS|MAINT)/i.test(String(d.jobDesc||'')+' '+String(d.repairAction||''))) return;
+    const id = 'daily-'+d.id;
+    if(planDeletedIds.has(id)) return;
+    let label = m ? 'PS '+(m[1]||m[2])+' Hrs' : '';
+    const unit = (UNITS||[]).find(u=>up(u.code)===code);
+    const typeUnit = d.typeUnit || (unit ? unit.type : '');
+    // Target HM = titik grid 250 terdekat (<= HM eksekusi + 125) yang paketnya cocok
+    const top = Math.floor((hm+125)/250)*250;
+    let target = top;
+    if(!label) label = getPsTypeForTargetHm(typeUnit,target,code).label;
+    else for(let t=top; t>0 && t>=top-1000; t-=250){
+      if(getPsTypeForTargetHm(typeUnit,t,code).label===label){ target=t; break; }
+    }
+    const same = r=>up(r.unitCode)===code;
+    if(planRecords.some(r=>r.id===id || (same(r) && isPlanClosed(r) &&
+        (Number(r.hmPlan)===target || String(r.execDate||'').slice(0,10)===tgl)))) return;
+    if(planRecords.some(r=>same(r) && !isPlanClosed(r) && r.reopenedFrom===tgl)) return;
+    let rec = planRecords.find(r=>same(r) && !isPlanClosed(r) && Number(r.hmPlan)===target);
+    if(rec && rec.reopened && rec.id!=='restore-SWA-101-7000') return;  // sengaja dibuka lagi oleh user
+    if(!rec){ rec = { id, unitCode:code, typeUnit, hmPlan:target, planDate:tgl }; planRecords.push(rec); }
+    delete rec.reopened;
+    Object.assign(rec, { serviceType:label, status:'Done', execStatus:'Close', execDate:tgl,
+      hmAktual:hm, hmAktualDate:tgl, hmAktualManual:true, mechanic:resolvePlanPic(code,target),
+      notes:'Dipulihkan dari Daily Maintenance '+(d.codeBD||'') });
+    added++;
+  });
+  return added;
+}
+
+/* Cocokkan jadwal Open dengan riwayat service (Record Service + Daily Maintenance Periodical).
+   - Ada riwayat   : OVERDUE hanya 1 baris, yaitu titik service terbaru yang benar-benar terlewat.
+   - Belum ada     : titik yang sudah terlewat tidak dianggap OVERDUE; jadwal mulai dari HM sekarang.
+   - HM belum ada  : tidak diubah. Baris dengan HM Eksekusi manual / dibuka ulang tidak disentuh. */
+function reconcileOpenPlansWithHistory(){
+  if(!Array.isArray(planRecords)) return 0;
+  const up = v=>String(v||'').trim().toUpperCase();
+  const cov = getExecutedCoverageMap();
+  const codes = new Set(planRecords.filter(r=>r && !isPlanClosed(r)).map(r=>up(r.unitCode)));
+  let changed = 0;
+  codes.forEach(code=>{
+    let cur = null; try{ cur = calcHmSekarang(code, undefined, {live:true}); }catch(_e){}
+    const hmNow = Number(cur && cur.hmNow);
+    if(!(hmNow>0)) return;
+    const unit = (UNITS||[]).find(u=>up(u.code)===code);
+    const type = up(unit && unit.type);
+    const step = getCustomPlanStepForUnit(code) || ((type.includes('D85') || /^(SBD|DZ)-/.test(code)) ? 250 : 500);
+    const done = cov[code] || 0;
+    // titik service terakhir yang sudah terlewat (toleransi 25 jam)
+    const passed = Math.floor((hmNow-25.01)/step)*step;
+    const due = (done>0 && passed>done) ? passed : 0;
+    const keep = r=> r.reopened || (r.hmAktualManual && Number(r.hmAktual)>0);
+    planRecords = planRecords.filter(r=>{
+      if(!r || isPlanClosed(r) || up(r.unitCode)!==code || keep(r)) return true;
+      const hm = Number(r.hmPlan)||0;
+      if(hm+25 >= hmNow || (due && hm===due)) return true;
+      changed++; return false;
+    });
+    if(due && !planRecords.some(r=>up(r.unitCode)===code && !isPlanClosed(r) && Number(r.hmPlan)===due)){
+      const typeUnit = unit ? unit.type : '';
+      planRecords.push({ id:uid(), unitCode:code, typeUnit, hmPlan:due,
+        planDate:new Date().toISOString().slice(0,10),
+        serviceType:getPsTypeForTargetHm(typeUnit,due,code).label,
+        mechanic:resolvePlanPic(code,due), status:'Overdue', execStatus:'Open', execDate:'',
+        hmAktual:hmNow, hmAktualManual:false,
+        notes:'Terlewat sejak service terakhir (cakupan HM '+done+')' });
+      changed++;
+    }
+  });
+  return changed;
+}
+
 async function savePlan(){
   try{
+    await mergeStoredClosedPlans();
     sanitizePlanServiceUnits();
     await appStorage.set('plan-records', JSON.stringify(planRecords));
     // Auto-sync Record Service (Close) ke sheet "Record Service"
@@ -18119,7 +18235,7 @@ function enrichPlanRow(r){
   if(!isClosed && hmSekarang!=null){
     hmPlanLive=Number(r.hmPlan)||0;
     const typeUpper=String(typeUnit||'').toUpperCase();
-    const isDozerType=typeUpper.includes('D85ESS') || typeUpper.includes('D85') || String(r.unitCode||'').toUpperCase().startsWith('SBD-');
+    const isDozerType=typeUpper.includes('D85ESS') || typeUpper.includes('D85') || /^(SBD|DZ)-/.test(String(r.unitCode||'').toUpperCase());
     const serviceStep=getCustomPlanStepForUnit(r.unitCode) || (isDozerType ? 250 : 500);
     if(!hmPlanLive){
       hmPlanLive=nextPlanHmTarget(hmSekarang, r.unitCode);
@@ -18349,6 +18465,8 @@ function correctAllUnitsHmSekarang(){
 }
 
 function renderPlanTable(){
+  try{ if(recoverClosedPlansFromDaily()) savePlan(); }catch(_e){ console.warn('recover service', _e); }
+  try{ if(reconcileOpenPlansWithHistory()) savePlan(); }catch(_e){ console.warn('reconcile plan', _e); }
   try{
     const corr = correctAllUnitsHmSekarang();
     if(corr && corr.touched > 0){
@@ -18715,7 +18833,9 @@ window.reopenPlanService = async function(id){
   const r = planRecords.find(x=>x.id===id);
   if(!r) return;
   r.execStatus = 'Open';
+  r.reopenedFrom = String(r.execDate||'').slice(0,10);  // jangan dipulihkan ulang dari Daily Maintenance
   r.execDate = '';
+  r.reopened = true;
   try{
     const cur=calcHmSekarang(r.unitCode, undefined, {live:true});
     if(cur && cur.hmNow!=null){
@@ -19074,7 +19194,7 @@ function buildFuturePlanTargets(hmNow, maxTarget, unitCode){
   const code = String(unitCode||'').trim().toUpperCase();
   const unit = (UNITS||[]).find(u=>String(u.code||'').trim().toUpperCase()===code);
   const type = String(unit?.type||'').toUpperCase();
-  const isDozer = type.includes('D85ESS') || type.includes('D85') || code.startsWith('SBD-');
+  const isDozer = type.includes('D85ESS') || type.includes('D85') || code.startsWith('SBD-') || code.startsWith('DZ-');
   const step = getCustomPlanStepForUnit(code) || (isDozer ? 250 : 500);
   const lastClosed = getExecutedCoverageHm(code);
   const first = Math.max(getAutoNextTargetHm(unitCode, hmNow),
@@ -19209,7 +19329,7 @@ async function rebuildPlanServiceAuto(opts){
     if(hmTotal==null){
       const lastClosedHm = getLastClosedPlanHm(code);
       if(lastClosedHm > 0) hmTotal = lastClosedHm;
-      else hmTotal = 0;
+      else return;   // HM belum terbaca: jangan buat jadwal dari HM 0
     }
 
     const u=(UNITS||[]).find(x=>String(x.code).toUpperCase()===String(code).toUpperCase());
@@ -19312,7 +19432,7 @@ function syncOpenPlanRecordLive(r, perfMap){
   // Target OPEN dipertahankan agar HM yang melewati target dapat terlihat sebagai OVERDUE.
   // Hanya record tanpa target yang dibuatkan milestone baru.
   const typeUpper=String(typeUnit||'').toUpperCase();
-  const isDozerType=typeUpper.includes('D85ESS') || typeUpper.includes('D85') || code.startsWith('SBD-');
+  const isDozerType=typeUpper.includes('D85ESS') || typeUpper.includes('D85') || code.startsWith('SBD-') || code.startsWith('DZ-');
   const serviceStep=getCustomPlanStepForUnit(code) || (isDozerType ? 250 : 500);
   if(!hmPlan){
     hmPlan=nextPlanHmTarget(cur.hmNow, r.unitCode);
@@ -19425,7 +19545,8 @@ async function syncOpenPlanCoverage(perfMap){
     });
 
     // Tambahkan target yang belum ada, termasuk bulan September–Desember dan seterusnya.
-    desiredTargets.forEach(hmPlan=>{
+    // HM belum terbaca (0): jangan buat jadwal baru.
+    (Number(cur.hmNow)>0 ? desiredTargets : []).forEach(hmPlan=>{
       const key=String(hmPlan);
       if(openByTarget.has(key)) return;
       if(closedHmForUnit.has(key)) return; // sudah dieksekusi Close
@@ -19707,6 +19828,9 @@ window.updatePlanExecDate = async function(id, value){
 window.deletePlan = async function(id){
   if(!canEditPanel('plan')) return;
   planRecords = planRecords.filter(r=>r.id!==id);
+  await loadPlanDeletedIds();
+  planDeletedIds.add(String(id));
+  try{ await appStorage.set(PLAN_DELETED_KEY, JSON.stringify([...planDeletedIds])); }catch(_e){}
   await savePlan();
   renderPlanTable();
   renderRecordServiceTable();
