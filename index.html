@@ -4016,7 +4016,7 @@ button.wa-green:hover, button.wa-sync-only-fahmi:hover{
 .ps-wh-ref b{color:var(--text);}
 .ps-wh-panel[data-mode="actual"] .ps-wh-formula{opacity:.55;}
 .ps-wh-cards{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);}
-.ps-wh-row{display:grid;grid-template-columns:78px 86px minmax(110px,1.3fr) 92px 78px 72px 60px 112px 98px;align-items:center;column-gap:12px;padding:7px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--text);}
+.ps-wh-row{display:grid;grid-template-columns:80px 82px minmax(200px,1fr) 84px 76px 60px 104px 116px;align-items:center;column-gap:14px;padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--text);}
 .ps-wh-row.hd{border-top:0;background:rgba(255,255,255,.03);font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-faint);padding-top:6px;padding-bottom:6px;}
 .ps-wh-row:not(.hd):hover{background:rgba(255,199,44,.05);}
 .ps-wh-row .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
@@ -4024,22 +4024,28 @@ button.wa-green:hover, button.wa-sync-only-fahmi:hover{
 .ps-wh-row .u{font-weight:700;font-size:13px;}
 .ps-wh-row .ps{font-size:10px;font-weight:700;color:var(--yellow);border:1px solid rgba(255,199,44,.55);border-radius:999px;padding:1px 8px;white-space:nowrap;justify-self:start;}
 .ps-wh-row .dt{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.ps-wh-row .pg{display:flex;align-items:center;gap:8px;}
-.ps-wh-row .pg em{font-style:normal;font-size:10px;color:var(--text-dim);width:30px;text-align:right;font-variant-numeric:tabular-nums;}
-.ps-wh-bar{flex:1;height:5px;border-radius:999px;background:var(--line);overflow:hidden;}
-.ps-wh-bar i{display:block;height:100%;border-radius:999px;background:var(--green,#4caf6d);}
-.ps-wh-bar i.soon{background:var(--yellow);} .ps-wh-bar i.od{background:var(--red,#e5534b);}
+.ps-wh-row .dt em{display:block;font-style:normal;font-weight:400;font-size:10px;color:var(--text-dim);}
+.ps-wh-row .pg{display:flex;align-items:center;gap:10px;}
+.ps-wh-row .pg b{font:700 12px 'JetBrains Mono',monospace;min-width:74px;text-align:right;white-space:nowrap;}
+.ps-wh-row.is-od .pg b{color:var(--red,#e5484d);}
+.ps-wh-row.is-soon .pg b{color:var(--yellow);}
+.ps-wh-bar{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden;}
+.ps-wh-bar i{display:block;height:100%;border-radius:0 5px 5px 0;background:var(--green,#4caf6d);}
+.ps-wh-bar i.soon{background:var(--yellow);} .ps-wh-bar i.od{background:var(--red,#e5484d);}
+.ps-wh-legend{display:flex;flex-wrap:wrap;gap:16px;padding:9px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--text-dim);}
+.ps-wh-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:var(--green,#4caf6d);}
+.ps-wh-legend i.soon{background:var(--yellow);} .ps-wh-legend i.od{background:var(--red,#e5484d);}
+.ps-wh-legend b{color:var(--text);margin-left:3px;}
 .ps-wh-chip{display:inline-block;min-width:78px;text-align:center;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;box-sizing:border-box;}
 .ps-wh-chip.ok{background:rgba(76,175,109,.15);color:var(--green,#4caf6d);}
 .ps-wh-chip.soon{background:rgba(255,199,44,.16);color:var(--yellow);}
 .ps-wh-chip.od{background:rgba(229,83,75,.16);color:var(--red,#e5534b);}
-.ps-wh-row .sisa.od{color:var(--red,#e5534b);}
 .ps-wh-empty{font-size:12px;color:var(--text-dim);padding:10px 12px;}
 .ps-wh-lbl{display:none;}
 .ps-wh-row .m{display:contents;}
 .ps-wh-note{margin-top:10px;font-size:11px;color:var(--text-faint);line-height:1.5;}
-@media(max-width:900px){
-  .ps-wh-row{grid-template-columns:70px 78px 1fr 84px 70px 64px 56px 104px 92px;column-gap:8px;padding:7px 8px;}
+@media(max-width:1000px){
+  .ps-wh-row{grid-template-columns:70px 72px minmax(150px,1fr) 66px 62px 40px 88px 104px;column-gap:8px;padding:9px 8px;}
 }
 @media(max-width:700px){
   .ps-wh-sum{margin-left:0;width:100%;}
@@ -4049,11 +4055,12 @@ button.wa-green:hover, button.wa-sync-only-fahmi:hover{
   .ps-wh-row{grid-template-columns:auto auto 1fr;row-gap:8px;padding:10px 12px;}
   .ps-wh-row .c{grid-column:3;grid-row:1;justify-self:end;}
   .ps-wh-row .pg{grid-column:1 / -1;grid-row:2;}
-  .ps-wh-row .m{display:grid;grid-column:1 / -1;grid-row:3;grid-template-columns:repeat(4,1fr);gap:6px;}
+  .ps-wh-row .m{display:grid;grid-column:1 / -1;grid-row:3;grid-template-columns:repeat(3,1fr);gap:6px;}
   .ps-wh-row .m .n{text-align:left;font-size:12px;font-weight:600;}
   .ps-wh-row .dt{grid-column:1 / -1;grid-row:4;display:flex;justify-content:space-between;font-size:12px;}
   .ps-wh-lbl{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.4px;color:var(--text-faint);font-weight:400;}
   .ps-wh-row .dt .ps-wh-lbl{font-size:10px;}
+  .ps-wh-row .dt>span{text-align:right;}
 }
 </style>
 
@@ -10815,7 +10822,6 @@ function sameMechanicName(a,b){
 }
 function applyMergedMechanicNames(r){
   if(!r) return r;
-  ['mechanic','mechanic2'].forEach(function(k){ if(r[k]) r[k] = String(r[k]).replace(/\balfius(\s+s\b\.?)?/gi, 'Andika Fajar'); });
   ['mechanic','mechanic2','mechanic3'].forEach(function(k){ if(r[k]) r[k] = canonMechanicField(r[k]); });
   if(r.mechanic2 && r.mechanic2===r.mechanic) r.mechanic2 = '';
   if(r.submittedBy) r.submittedBy = canonMechanicName(r.submittedBy);
@@ -11507,7 +11513,7 @@ document.getElementById('accounts-refresh-btn')?.addEventListener('click', async
    sehingga record yang mereka input tersimpan dengan nama mekanik kosong dan tidak muncul
    dengan benar di tabel Daily Maintenance, Historical Report, maupun Mechanic Activity Report. */
 /* User yang tidak boleh muncul di dropdown mekanik (Daily / Plan Schedule / Pre Inspection). */
-const EXCLUDED_MECHANIC_DROPDOWN = ['sasmi','yoan','alfius'];
+const EXCLUDED_MECHANIC_DROPDOWN = ['sasmi','yoan'];
 function isExcludedMechanicDropdown(u){
   if(!u) return true;
   const name = String(u.name||'').trim().toLowerCase();
@@ -11530,6 +11536,8 @@ function listMechanicUsersForDropdown(){
   });
   /* Andika Fajar selalu tersedia di pilihan mechanic walau belum punya akun login. */
   if(!byName.has('Andika Fajar')) byName.set('Andika Fajar', { name:'Andika Fajar', role:'Mechanic', position:'Mechanic' });
+  /* Alfius juga selalu tersedia, sebagai mekanik tersendiri (bukan digabung ke Andika Fajar). */
+  if(!Array.from(byName.keys()).some(n=>/^alfius(\s+s\.?)?$/i.test(String(n).trim()))) byName.set('Alfius', { name:'Alfius', role:'Mechanic', position:'Mechanic' });
   return Array.from(byName.values());
 }
 
@@ -17463,6 +17471,11 @@ function planStdWhPerDay(){
  */
 function getDailyWorkingHours(unitCode){
   if(PLAN_WH_CFG.mode === 'standard') return planStdWhPerDay();
+  const actualWh = getActualWhPerDay(unitCode);
+  return actualWh !== null ? actualWh : planStdWhPerDay();
+}
+/** WH/hari AKTUAL saja (tidak terpengaruh mode Standar/Aktual); null bila belum ada datanya. */
+function getActualWhPerDay(unitCode){
   try{
     const actual = getRecentActualWhPerDay(unitCode, 7);
     if(actual !== null && actual !== undefined && !isNaN(Number(actual))){
@@ -17482,7 +17495,7 @@ function getDailyWorkingHours(unitCode){
       return Math.round(Math.min(24, Math.max(0, Number(perf.whPerDay))) * 10) / 10;
     }
   }catch(_e){}
-  return planStdWhPerDay();
+  return null;
 }
 
 /**
@@ -17917,7 +17930,30 @@ function calcHmSekarangFromPerformanceLive(unitCode){
  * hitung tanggal rencana). Bila tidak, HM diproyeksikan sampai akhir periode filter sehingga
  * jadwal unit di periode tsb terhapus / tanggalnya bergeser → unit "hilang" saat filter periode.
  */
+/* Unit yang HM-nya WAJIB sama dengan data HM (Monitoring HM): tanpa proyeksi WH/hari,
+   tanpa HM Eksekusi manual / Close. */
+const HM_DATA_ONLY_UNITS = new Set(['DZ-04']);
+/** HM Akhir pada entri data HM TERBARU (tanggal terakhir; bila setanggal ambil yang tertinggi). */
+function getHmFromHmData(unitCode){
+  const code = resolveUnitCode(unitCode);
+  if(!HM_DATA_ONLY_UNITS.has(code)) return null;
+  let best = null;
+  (hmRecords||[]).forEach(r=>{
+    if(resolveUnitCode(r.unitCode) !== code) return;
+    const tanggal = String(r.tanggal||'').slice(0,10);
+    const hm = parseHmNumberLocal(r.hmAkhir != null ? r.hmAkhir : r.hm_akhir);
+    if(tanggal.length<10 || !(hm>0)) return;
+    if(!best || tanggal>best.tanggal || (tanggal===best.tanggal && hm>best.hm)) best = { hm, tanggal };
+  });
+  return best;
+}
 function calcHmSekarang(unitCode, asOfDateStr, opts){
+  const fromData = getHmFromHmData(unitCode);
+  if(fromData){
+    return { hmNow:fromData.hm, dailyWh:getDailyWorkingHours(unitCode), source:'data-hm', lastHm:fromData.hm, lastDate:fromData.tanggal,
+      daysElapsed:0, liveCalc:calcHmTotalForUnit(unitCode), asOfDate:new Date().toISOString().slice(0,10),
+      debugActualHm:fromData.hm, debugActualDate:fromData.tanggal };
+  }
   const live = !!(opts && opts.live);
   const dailyWh = getDailyWorkingHours(unitCode);
   const code = String(unitCode||'').trim().toUpperCase();
@@ -18431,6 +18467,8 @@ function correctAllUnitsHmSekarang(){
       // Prioritas: proyeksi dari Working Hours sheet performance (update live).
       // HM Actual = baseline + (T − S) / hmSekarangLive → ikut berubah saat WH sheet di-update.
       let hm = null, date = '', source = '';
+      const fromData = getHmFromHmData(code);
+      if(fromData){ map[String(code).toUpperCase()] = { hm:fromData.hm, date:fromData.tanggal, source:'data-hm' }; return; }
       try{
         const perfLive = (typeof calcHmSekarangFromPerformanceLive==='function')
           ? calcHmSekarangFromPerformanceLive(code) : null;
@@ -18895,46 +18933,55 @@ function renderPsWhPanel(){
   const note = document.getElementById('ps-wh-note');
   if(note) note.textContent = isStd
     ? 'HM berjalan = HM terakhir + hari berjalan × '+fmt1(std)+' jam. Hari dengan data jam kerja harian aktual tetap memakai data aktual. Tanggal plan = hari ini + (Sisa HM ÷ '+fmt1(std)+').'
-    : 'Memakai rata-rata WH aktual 7 hari terakhir / sheet performance tiap unit. Standar Working Hours '+fmt1(std)+' jam/hari hanya cadangan bila data belum ada.';
+    : '';
+  if(note) note.hidden = !isStd;
   const host = document.getElementById('ps-wh-cards');
   if(!host) return;
   const today = new Date(); today.setHours(0,0,0,0);
   const codes = (typeof psGroupUnitCodes==='function') ? psGroupUnitCodes() : [];
-  const fmtDate = ds=>{ try{ return new Date(ds+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}); }catch(_e){ return ds; } };
-  const hdr = '<div class="ps-wh-row hd"><span>Unit</span><span>Service</span><span>Progress ke target</span><span class="n">HM Sekarang</span><span class="n">Target HM</span><span class="n">Sisa HM</span><span class="n">WH/hari</span><span>Est. Service</span><span class="c">Status</span></div>';
-  const rows = codes.map(code=>{
+  const fmtDate = d=> d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  const f1 = n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+  /* Satu tabel gabungan: proyeksi per unit + indikator sisa HM.
+     ok = hijau (On track), soon = kuning (Ready to service, sisa ≤50 HM), od = merah (Overdue, lewat target > 25 HM). */
+  const items = codes.map(code=>{
     const open = (planRecords||[]).filter(r=>r && String(r.unitCode||'').trim().toUpperCase()===code && !(typeof isPlanClosed==='function' && isPlanClosed(r)) && Number(r.hmPlan)>0)
       .sort((a,b)=>Number(a.hmPlan)-Number(b.hmPlan));
     let cur = null; try{ cur = calcHmSekarang(code, undefined, {live:true}); }catch(_e){}
     const hm = cur && cur.hmNow!=null ? Number(cur.hmNow) : null;
     const wh = Number(getDailyWorkingHours(code))||std;
     const nx = open[0];
-    if(!nx || hm==null) return '<div class="ps-wh-row"><span class="u">'+escUH(code)+'</span><span class="ps-wh-empty" style="grid-column:2 / -1;padding:0">Belum ada data HM / jadwal Open</span></div>';
+    if(!nx || hm==null) return { code, sisa:null };
     const target = Number(nx.hmPlan);
     const sisa = Math.round((target-hm)*10)/10;
     const days = sisa<=0 ? 0 : Math.ceil(sisa/wh);
     const d = new Date(today); d.setDate(d.getDate()+days);
-    const ds = d.toISOString().slice(0,10);
     const step = (typeof getCustomPlanStepForUnit==='function' && getCustomPlanStepForUnit(code)) || (/^(SBD|DZ)-/.test(code) ? 250 : 500);
     const pct = Math.max(0, Math.min(100, Math.round((hm-(target-step))/step*100)));
-    const st = sisa<=0 ? 'od' : (days<=7 ? 'soon' : 'ok');
-    const chip = sisa<=0 ? 'Lewat target' : (days+' hari lagi');
-    const f1 = n=>n.toLocaleString('id-ID',{maximumFractionDigits:1});
-    return '<div class="ps-wh-row">'
-      +'<span class="u">'+escUH(code)+'</span>'
-      +'<span class="ps">'+escUH((nx.serviceType||'').replace(/\s*Hrs?$/i,''))+'</span>'
-      +'<span class="pg"><span class="ps-wh-bar"><i class="'+st+'" style="width:'+pct+'%"></i></span><em>'+pct+'%</em></span>'
+    const st = hm > target+25 ? 'od' : (sisa<=50 ? 'soon' : 'ok');
+    return { code, nx, hm, wh, actualWh: getActualWhPerDay(code), target, sisa, days, pct, st, date: d };
+  }).sort((a,b)=> (a.sisa===null?1e9:a.sisa) - (b.sisa===null?1e9:b.sisa));
+  const hdr = '<div class="ps-wh-row hd"><span>Unit</span><span>Service</span><span>Remaining HM to next service</span><span class="n">Current HM</span><span class="n">Target HM</span><span class="n">WH/Day</span><span>Est. Service</span><span class="c">Status</span></div>';
+  const rows = items.map(x=>{
+    if(x.sisa===null) return '<div class="ps-wh-row"><span class="u">'+escUH(x.code)+'</span><span class="ps-wh-empty" style="grid-column:2 / -1;padding:0">No HM data / open schedule yet</span></div>';
+    const chip = x.st==='od' ? 'Overdue' : (x.st==='soon' ? 'Ready to service' : 'On track');
+    const left = x.sisa<0 ? '−'+f1(Math.abs(x.sisa)) : f1(x.sisa);
+    const when = x.sisa<=0 ? 'Now' : (x.days===1 ? 'in 1 day' : 'in '+x.days+' days');
+    return '<div class="ps-wh-row is-'+x.st+'">'
+      +'<span class="u">'+escUH(x.code)+'</span>'
+      +'<span class="ps">'+escUH((x.nx.serviceType||'').replace(/\s*Hrs?$/i,''))+'</span>'
+      +'<span class="pg" title="'+x.pct+'% of the service interval"><span class="ps-wh-bar"><i class="'+x.st+'" style="width:'+x.pct+'%"></i></span><b>'+left+' HM</b></span>'
       +'<span class="m">'
-        +'<span class="n"><small class="ps-wh-lbl">HM Sekarang</small>'+f1(hm)+'</span>'
-        +'<span class="n"><small class="ps-wh-lbl">Target HM</small>'+target.toLocaleString('id-ID')+'</span>'
-        +'<span class="n sisa '+(sisa<=0?'od':'')+'"><small class="ps-wh-lbl">Sisa HM</small>'+(sisa<=0?'−'+f1(Math.abs(sisa)):f1(sisa))+'</span>'
-        +'<span class="n"><small class="ps-wh-lbl">WH/hari</small>'+f1(wh)+'</span>'
+        +'<span class="n"><small class="ps-wh-lbl">Current HM</small>'+f1(x.hm)+'</span>'
+        +'<span class="n"><small class="ps-wh-lbl">Target HM</small>'+f1(x.target)+'</span>'
+        +'<span class="n"><small class="ps-wh-lbl">WH/Day</small>'+(x.actualWh===null?'—':f1(x.actualWh))+'</span>'
       +'</span>'
-      +'<span class="dt"><small class="ps-wh-lbl">Est. Service</small>'+(sisa<=0?'Segera':fmtDate(ds))+'</span>'
-      +'<span class="c"><span class="ps-wh-chip '+st+'">'+chip+'</span></span>'
+      +'<span class="dt"><small class="ps-wh-lbl">Est. Service</small><span>'+(x.sisa<=0?'Now':fmtDate(x.date)+'<em>'+when+'</em>')+'</span></span>'
+      +'<span class="c"><span class="ps-wh-chip '+x.st+'">'+chip+'</span></span>'
       +'</div>';
   });
-  host.innerHTML = rows.length ? hdr + rows.join('') : '<div class="ps-wh-empty">Belum ada unit pada grup ini.</div>';
+  const n = st=> items.filter(x=>x.st===st).length;
+  const legend = '<div class="ps-wh-legend"><span><i class="ok"></i>On track <b>'+n('ok')+'</b></span><span><i class="soon"></i>Ready to service (≤50 HM) <b>'+n('soon')+'</b></span><span><i class="od"></i>Overdue <b>'+n('od')+'</b></span></div>';
+  host.innerHTML = rows.length ? hdr + rows.join('') + legend : '<div class="ps-wh-empty">No units in this group.</div>';
 }
 // lipat / buka panel (diingat di browser)
 (function(){
@@ -21900,8 +21947,8 @@ const MECHANIC_NAME_ALIAS = {
   'robert': 'Robertus G M',
   'robert g m': 'Robertus G M',
   /* Alfius */
-  'alfius': 'Andika Fajar',
-  'alfius s': 'Andika Fajar',
+  'alfius': 'Alfius',
+  'alfius s': 'Alfius',
   /* Team UT */
   'team ut': 'Team UT',
   'mechanic ut': 'Team UT',
