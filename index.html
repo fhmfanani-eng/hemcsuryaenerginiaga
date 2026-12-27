@@ -11405,8 +11405,35 @@ function setupPwaInstallSupport(){
     // tidak bisa didaftarkan dari blob: URL di browser manapun (selalu gagal & memicu
     // warning di console). Di preview sandbox (protokol blob-request:/blob:) registrasi
     // SW otomatis dilewati; fitur PWA tetap aktif normal saat web sudah di-host di http/https.
-    navigator.serviceWorker.register('sw.js?v=20261016-ui', { scope:'./' }).catch(err=> console.warn('SW register failed', err));
+    navigator.serviceWorker.register('sw.js?v=20261227', { scope:'./', updateViaCache:'none' })
+      .then(reg=> reg.update())
+      .catch(err=> console.warn('SW register failed', err));
+    watchNewDeploy();
   }
+}
+/* Deteksi deploy baru saat aplikasi masih terbuka. Tidak reload otomatis supaya isian form tidak hilang. */
+function watchNewDeploy(){
+  let first = null;
+  async function check(){
+    try{
+      const res = await fetch(location.pathname, { method:'HEAD', cache:'no-store' });
+      const tag = res.ok && (res.headers.get('etag') || res.headers.get('last-modified'));
+      if(!tag) return;
+      // ETag bisa berawalan W/ bila dikompres server — abaikan awalan itu
+      const v = tag.replace(/^W\//,'');
+      if(first===null){ first = v; return; }
+      if(v===first || document.getElementById('hemc-update-bar')) return;
+      const b = document.createElement('button');
+      b.id = 'hemc-update-bar'; b.type = 'button';
+      b.textContent = 'Versi baru tersedia — ketuk untuk memuat ulang';
+      b.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483647;padding:12px 18px;border:0;border-radius:8px;background:#f5b301;color:#111;font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)';
+      b.onclick = ()=>location.reload();
+      document.body.appendChild(b);
+    }catch(_e){}
+  }
+  check();
+  setInterval(check, 5*60*1000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) check(); });
 }
 function bindSiteQrUI(){
   document.getElementById('show-site-qr-link')?.addEventListener('click', openSiteQR);
