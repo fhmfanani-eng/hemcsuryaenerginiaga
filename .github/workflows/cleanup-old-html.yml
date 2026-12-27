@@ -1,0 +1,110 @@
+name: Keep only the latest HTML page
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "*.html"
+      - "**/*.html"
+      - "*.HTML"
+      - "**/*.HTML"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cleanup-old-html-main
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Promote uploaded HTML and remove older HTML files
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import shutil
+          import subprocess
+          from pathlib import Path
+
+          before = os.environ.get("BEFORE_SHA", "")
+          after = os.environ["AFTER_SHA"]
+          repo = Path.cwd()
+
+          if before and set(before) != {"0"}:
+              changed = subprocess.check_output(
+                  ["git", "diff", "--no-renames", "--name-only", "--diff-filter=AM", before, after],
+                  text=True,
+              ).splitlines()
+          else:
+              changed = subprocess.check_output(
+                  ["git", "ls-tree", "-r", "--name-only", after],
+                  text=True,
+              ).splitlines()
+
+          html_files = [
+              name for name in changed
+              if name.lower().endswith(".html") and not name.startswith(".git/")
+          ]
+          if "index.html" in html_files:
+              source_name = "index.html"
+          elif len(html_files) == 1:
+              source_name = html_files[0]
+          elif not html_files:
+              print("No newly added or updated HTML file; nothing to clean.")
+              raise SystemExit(0)
+          else:
+              raise SystemExit(
+                  "Multiple HTML files changed in this upload. Upload one file at a time "
+                  "or update index.html directly so the latest page is unambiguous."
+              )
+
+          source = repo / source_name
+          if source.is_symlink() or not source.is_file():
+              raise SystemExit(f"Refusing to promote a missing or symlinked file: {source_name}")
+
+          index = repo / "index.html"
+          if source != index:
+              shutil.copyfile(source, index)
+
+          removed = []
+          for path in repo.rglob("*"):
+              relative = path.relative_to(repo)
+              if ".git" in relative.parts:
+                  continue
+              if path.is_file() and path != index and path.name.lower().endswith(".html"):
+                  path.unlink()
+                  removed.append(relative.as_posix())
+
+          subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
+          subprocess.run(
+              ["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"],
+              check=True,
+          )
+          subprocess.run(["git", "add", "-A"], check=True)
+          status = subprocess.run(["git", "diff", "--cached", "--quiet"])
+          if status.returncode == 0:
+              print("Repository already contains only the current index.html.")
+              raise SystemExit(0)
+          if status.returncode != 1:
+              raise SystemExit("Unable to inspect staged HTML changes.")
+
+          subprocess.run(
+              ["git", "commit", "-m", "Keep only the latest uploaded HTML page"],
+              check=True,
+          )
+          subprocess.run(["git", "push", "origin", "HEAD:main"], check=True)
+          print(f"Promoted {source_name} to index.html; removed {len(removed)} older HTML file(s).")
+          PY
