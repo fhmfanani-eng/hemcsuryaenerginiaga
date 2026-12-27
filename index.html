@@ -10763,6 +10763,7 @@ function getAllUsers(){ return USERS.concat(registeredUsers); }
 /* Mekanik yang nama utamanya mengikuti data user login. Semua variasi penulisan
    digabung ke `name` milik akun tersebut; `fallback` dipakai kalau akunnya belum termuat. */
 const MECHANIC_LOGIN_MERGE = [
+  { fallback: 'Andika Fajar', aliases: ['andika fajar', 'fajar andika', 'andika', 'fajar'] },
   { fallback: 'Moh Faiqardiyansyah', primary: ['moh faiqardiyansyah'], aliases: [
     'moh faiqardiansyah', 'faiqardiansyah', 'moh faiq ardiansyah', 'moh faiqardiyanyah',
     'm faiqardiansyah', 'muh faiqardiansyah', 'mohammad faiqardiansyah', 'muhammad faiqardiansyah',
@@ -35440,8 +35441,36 @@ function spFuelGetRows(){
       monthKey: spFuelMonthKey(tanggal)
     });
   });
-  rows.sort((a,b)=> String(b.tanggal).localeCompare(String(a.tanggal)) || String(a.unit).localeCompare(String(b.unit)));
-  return rows;
+  const merged = spFuelMergeShift(rows);
+  merged.sort((a,b)=> String(b.tanggal).localeCompare(String(a.tanggal)) || String(a.unit).localeCompare(String(b.unit)));
+  return merged;
+}
+/* Shift siang & malam pada unit dan tanggal yang sama digabung menjadi satu baris. */
+function spFuelMergeShift(rows){
+  const groups = new Map();
+  rows.forEach(r=>{
+    const k = r.unit+'|'+r.tanggal;
+    if(!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(r);
+  });
+  const uniq = (list, sep)=> list.filter((v,i)=> v && list.indexOf(v)===i).join(sep);
+  const urut = v=> /malam|2/i.test(v) ? 1 : 0;
+  return Array.from(groups.values()).map(g=>{
+    if(g.length===1) return g[0];
+    g.sort((a,b)=> urut(a.shift)-urut(b.shift) || (a.hmAwal||0)-(b.hmAwal||0));
+    const awal = g.map(r=>r.hmAwal).filter(v=>v>0), akhir = g.map(r=>r.hmAkhir).filter(v=>v>0);
+    const hmTotal = g.reduce((a,r)=>a+(Number(r.hmTotal)||0), 0);
+    const fuel = g.reduce((a,r)=>a+(Number(r.fuel)||0), 0);
+    return Object.assign({}, g[0], {
+      shift: uniq(g.map(r=>r.shift), ' + '),
+      hmAwal: awal.length ? Math.min.apply(null, awal) : null,
+      hmAkhir: akhir.length ? Math.max.apply(null, akhir) : null,
+      hmTotal, fuel, rate: (hmTotal>0 && fuel>0) ? fuel/hmTotal : null,
+      nama: uniq(g.map(r=>r.nama), ' / '),
+      pekerjaan: uniq(g.map(r=>r.pekerjaan), ' / '),
+      keterangan: uniq(g.map(r=>r.keterangan), ' / ')
+    });
+  });
 }
 function spFuelApplyFilter(list, sel){
   sel = sel || spFuelSel;
@@ -41643,7 +41672,33 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
   /* Tab Performance = LOG HARIAN per unit. Mulai PERF_LOG_START; baris tiap tanggal terisi otomatis
      (sampai tanggal terakhir yang ada inputan HM/Fuel) mengikuti update data HM & Fuel dari web. TIDAK mengikuti filter periode apa pun. */
   const PERF_LOG_START = '2026-12-01';
+  /* Rentang aktif unit: tanggal pertama s/d terakhir ada operasi (HM > 0), Fuel, atau maintenance/breakdown.
+     Di luar rentang ini unit tidak ditampilkan dan standby-nya tidak dihitung. */
+  function perfActiveSpans(){
+    const today = kpiTodayWita(), span = {};
+    const mark = (unit, d)=>{
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || d>today) return;
+      const x = span[unit] || (span[unit] = [d, d]);
+      if(d<x[0]) x[0] = d;
+      if(d>x[1]) x[1] = d;
+    };
+    (hmRecords||[]).forEach(h=>{
+      if(!h) return;
+      if(String(h.id||'').indexOf('hm-force')===0 || /baseline/i.test(String(h.pekerjaan||'')+' '+String(h.keterangan||''))) return;
+      const aw = Number(h.hmAwal), ak = Number(h.hmAkhir);
+      let tot = Number(h.hmTotal)||0; if(!tot && aw>0 && ak>aw) tot = ak-aw;
+      if(tot>0 || Number(h.fuel||h.Fuel)>0) mark(spFuelNormalizeUnit(h.unitCode||h.unit||h.kodeUnit||''), String(h.tanggal||h.date||'').slice(0,10));
+    });
+    spFuelGetRows().forEach(f=>{ if(Number(f.fuel)>0) mark(f.unit, f.tanggal); });
+    performanceUnitList().forEach(u=>{
+      const days = Object.assign({}, _maintDayMap(resolveUnitCode(u.code)),
+        openBdDayMap(u.code, openBdForUnit(u.code, PERF_LOG_START, today), PERF_LOG_START, today));
+      Object.keys(days).forEach(d=>{ if(days[d]>0) mark(spFuelNormalizeUnit(u.code), d); });
+    });
+    return span;
+  }
   function buildPerformanceTables(){
+    const spans = perfActiveSpans();
     const head = ['Tanggal','Unit','Owner','Waktu Operasi (W)','Standby (S)','Breakdown (R)','Total Jam Kerja (T)','PA (%)','MA (%)','UA (%)','EU (%)','Fuel Consume (L)'];
     const _td = new Date(), today = _td.getFullYear()+'-'+pad(_td.getMonth()+1)+'-'+pad(_td.getDate());
     const fuelMap = {};
@@ -41686,6 +41741,8 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
       let W=0,S=0,R=0,T=0,F=0;
       rows.forEach(r=>{
         const unit = spFuelNormalizeUnit(r.u.code);
+        const act = spans[unit];
+        if(!act || d<act[0] || d>act[1]) return;
         const fuel = fuelMap[unit+'|'+d] || 0;
         const H = MINE_WORK_HOURS_PER_DAY;
         let wh = (r.wh && r.wh.t!=null && r.wh.t>0) ? r.wh : null;
@@ -41737,16 +41794,14 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
     const fuelRows = spFuelGetRows().filter(f=> f.tanggal>=start && f.tanggal<=end);
     const units = [];
     let W=0,S=0,R=0,T=0,F=0;
+    const spans = perfActiveSpans();
     rows.forEach(r=>{
       const code = r.u.code;
       const norm = spFuelNormalizeUnit(code);
       const fuel = fuelRows.filter(f=>f.unit===norm).reduce((a,f)=>a+(Number(f.fuel)||0),0);
-      if(!(r.wh && r.wh.t!=null && r.wh.t>0)){
-        const last = end < kpiTodayWita() ? end : kpiTodayWita();
-        const hari = start && last>=start ? Math.round((Date.parse(last)-Date.parse(start))/86400000)+1 : 0;
-        const t0 = hari*MINE_WORK_HOURS_PER_DAY;
-        r = Object.assign({}, r, { wh:{ w:0, s:t0, r:0, t:t0 } });
-      }
+      const act = spans[norm];
+      if(!act || act[0]>end || act[1]<start) return;
+      r = Object.assign({}, r, { wh: getUnitWorkingHours(code, act[0]>start?act[0]:start, act[1]<end?act[1]:end) || r.wh });
       const ok = r.wh && r.wh.t!=null && r.wh.t>0;
       const w = ok?Number(r.wh.w)||0:0, s_ = ok?Number(r.wh.s)||0:0, rr = ok?Number(r.wh.r)||0:0, t = ok?Number(r.wh.t)||0:0;
       const rt = ok ? perfRatiosCalc(w,s_,rr,t,w>0 ? r.k : null) : {pa:null,ma:null,ua:null,eu:null};
