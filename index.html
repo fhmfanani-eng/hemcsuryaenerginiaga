@@ -4170,7 +4170,7 @@ button.wa-green:hover, button.wa-sync-only-fahmi:hover{
       <div class="field"><label>Corrective Action</label><textarea id="rca-edit-corrective" rows="2" placeholder="Perbaikan langsung…"></textarea></div>
       <div class="field"><label>Preventive Action</label><textarea id="rca-edit-preventive" rows="2" placeholder="Agar tidak berulang…"></textarea></div>
       <div class="field"><label>PIC Mechanic</label>
-        <textarea id="rca-edit-pic" rows="2" placeholder="Nama mechanic — boleh lebih dari satu, pisahkan dengan · atau koma&#10;Contoh: Robertus G M · Alfius S"></textarea>
+        <textarea id="rca-edit-pic" rows="2" placeholder="Nama mechanic — boleh lebih dari satu, pisahkan dengan · atau koma&#10;Contoh: Robertus G M · Andika Fajar"></textarea>
         <div class="hint" style="margin-top:6px;">Bisa diisi manual. Beberapa mechanic: pisahkan dengan <b>·</b> atau koma. Otomatis dari Daily tetap bisa dilengkapi saat generate/render.</div>
       </div>
       <div class="field"><label>Status</label>
@@ -5084,7 +5084,7 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
               <div class="field"><label>Operator / Mekanik</label>
                 <select id="p2h-operator" required>
                   <option value="Robertus G M">Robertus G M</option>
-                  <option value="Alfius S">Alfius S</option>
+                  <option value="Andika Fajar">Andika Fajar</option>
                 </select>
               </div>
               <div class="field"><label>HM / KM Awal</label><input type="number" id="p2h-hmawal" min="0" step="1" required></div>
@@ -5212,14 +5212,14 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
               <div class="field"><label>Man Power</label>
                 <select id="d-mechanic" required>
                   <option value="Robertus G M">Robertus G M</option>
-                  <option value="Alfius S">Alfius S</option>
+                  <option value="Andika Fajar">Andika Fajar</option>
                 </select>
               </div>
               <div class="field"><label>Man Power 2 (Opsional)</label>
                 <select id="d-mechanic2">
                   <option value="">— Tidak ada —</option>
                   <option value="Robertus G M">Robertus G M</option>
-                  <option value="Alfius S">Alfius S</option>
+                  <option value="Andika Fajar">Andika Fajar</option>
                   <option value="Mechanic UT">Mechanic UT</option>
                 </select>
               </div>
@@ -7362,33 +7362,33 @@ const PLANNINGSYSTEM_SEED = [
 // Daily Maintenance (kategori Periodical, sudah Approved) supaya PMR/MTBS/MTTR ikut terhitung
 // dari data realisasi service yang sebenarnya, bukan cuma data dummy/seed lama.
 const DAILY_SERVICE_SEED = [
-  ['2026-01-02','SBD-103',2026.7,'PS 2000 Hrs','08:30','13:00',['Robertus','Alfius']],
+  ['2026-01-02','SBD-103',2026.7,'PS 2000 Hrs','08:30','13:00',['Robertus','Andika Fajar']],
   ['2026-01-08','SPC-104',1109.6,'PS 1000 Hrs','08:30','12:30',['Team UT']],
-  ['2026-01-13','SWA-102',2519,'PS 500 Hrs','08:00','12:30',['Robertus','Alfius']],
-  ['2026-01-14','SBD-103',2272.2,'PS 250 Hrs','08:00','12:30',['Robertus','Alfius']],
-  ['2026-01-30','SBD-103',2502,'PS 500 Hrs','08:17','11:57',['Robertus','Alfius']],
+  ['2026-01-13','SWA-102',2519,'PS 500 Hrs','08:00','12:30',['Robertus','Andika Fajar']],
+  ['2026-01-14','SBD-103',2272.2,'PS 250 Hrs','08:00','12:30',['Robertus','Andika Fajar']],
+  ['2026-01-30','SBD-103',2502,'PS 500 Hrs','08:17','11:57',['Robertus','Andika Fajar']],
   ['2026-02-19','SWA-101',3201.9,'PS 1000 Hrs','08:14','18:00',['Robertus']],
   ['2026-02-23','SPC-104',1559.2,'PS 500 Hrs','09:21','11:58',['Team UT']],
   ['2026-02-28','SBD-103',2763.6,'PS 250 Hrs','08:12','11:38',['Robertus']],
   ['2026-03-01','SWA-102',3015.2,'PS 1000 Hrs','08:10','17:14',['Robertus']],
-  ['2026-03-17','SBD-103',3004.5,'PS 1000 Hrs','08:00','17:40',['Robertus','Alfius']],
-  ['2026-04-08','SBD-103',3278.3,'PS 250 Hrs','08:42','16:47',['Alfius','Agil']],
-  ['2026-04-11','SWA-102',3497.2,'PS 500 Hrs','09:00','16:58',['Alfius','Agil','Fajar']],
+  ['2026-03-17','SBD-103',3004.5,'PS 1000 Hrs','08:00','17:40',['Robertus','Andika Fajar']],
+  ['2026-04-08','SBD-103',3278.3,'PS 250 Hrs','08:42','16:47',['Andika Fajar','Agil']],
+  ['2026-04-11','SWA-102',3497.2,'PS 500 Hrs','09:00','16:58',['Andika Fajar','Agil']],
   ['2026-04-20','SWA-101',3766.1,'PS 250 Hrs','12:02','12:34',['Robertus G']],
-  ['2026-04-24','SBD-103',3502.7,'PS 500 Hrs','08:23','11:46',['Robertus G','Alfius']],
+  ['2026-04-24','SBD-103',3502.7,'PS 500 Hrs','08:23','11:46',['Robertus G','Andika Fajar']],
   ['2026-04-30','SPC-104',2016,'PS 2000 Hrs','10:11','11:37',['Team UT']],
-  ['2026-05-08','SWA-101',4034.5,'PS 4000 Hrs','08:40','18:59',['Alfius']],
-  ['2026-05-10','SBD-103',3753.4,'PS 250 Hrs','08:31','10:00',['Alfius']],
-  ['2026-05-17','SWA-102',4016.4,'PS 4000 Hrs','09:01','19:10',['Alfius','Agil','Hajrin','Alimudin']],
-  ['2026-05-25','SBD-103',4004.1,'PS 4000 Hrs','08:32','18:50',['Alfius','Robertus G']],
-  ['2026-06-03','SWA-102',4288.7,'PS 250 Hrs','08:45','09:15',['Alfius','Robertus G']],
-  ['2026-06-10','SWA-101',4545.5,'PS 500 Hrs','14:00','16:32',['Robertus G','Alfius']],
-  ['2026-06-13','SBD-103',4300.9,'PS 250 Hrs','08:09','10:42',['Robertus G','Alfius']],
-  ['2026-06-19','SWA-101',4731,'PS 250 Hrs','10:00','10:30',['Alfius']],
+  ['2026-05-08','SWA-101',4034.5,'PS 4000 Hrs','08:40','18:59',['Andika Fajar']],
+  ['2026-05-10','SBD-103',3753.4,'PS 250 Hrs','08:31','10:00',['Andika Fajar']],
+  ['2026-05-17','SWA-102',4016.4,'PS 4000 Hrs','09:01','19:10',['Andika Fajar','Agil','Hajrin','Alimudin']],
+  ['2026-05-25','SBD-103',4004.1,'PS 4000 Hrs','08:32','18:50',['Andika Fajar','Robertus G']],
+  ['2026-06-03','SWA-102',4288.7,'PS 250 Hrs','08:45','09:15',['Andika Fajar','Robertus G']],
+  ['2026-06-10','SWA-101',4545.5,'PS 500 Hrs','14:00','16:32',['Robertus G','Andika Fajar']],
+  ['2026-06-13','SBD-103',4300.9,'PS 250 Hrs','08:09','10:42',['Robertus G','Andika Fajar']],
+  ['2026-06-19','SWA-101',4731,'PS 250 Hrs','10:00','10:30',['Andika Fajar']],
   ['2026-07-02','SWA-102',4763.0,'PS 250 Hrs','08:30','09:25',['Robertus G','Alimudin']],
-  ['2026-07-11','SWA-101',5000.2,'PS 1000 Hrs','13:03','19:00',['Robertus G M','Alfius S']],
-  ['2026-07-15','SBD-103',4779.3,'PS 250 Hrs','15:04','19:03',['Robertus G M','Alfius S']],
-  ['2026-07-21','SWA-102',5011.3,'PS 1000 Hrs','13:00','19:00',['Robertus G M','Alfius S']],
+  ['2026-07-11','SWA-101',5000.2,'PS 1000 Hrs','13:03','19:00',['Robertus G M','Andika Fajar']],
+  ['2026-07-15','SBD-103',4779.3,'PS 250 Hrs','15:04','19:03',['Robertus G M','Andika Fajar']],
+  ['2026-07-21','SWA-102',5011.3,'PS 1000 Hrs','13:00','19:00',['Robertus G M','Andika Fajar']],
 ].map(row=>{
   const [tanggal, unitCode, hm, serviceType, start, end, mechs] = row;
   const u = UNITS.find(x=>x.code===unitCode);
@@ -10752,7 +10752,6 @@ navItems.forEach(item=> item.addEventListener('click', ()=>{
    dari source), sistem ini perlu backend/server login sungguhan. */
 const USERS = [
   { username:'robertus.gm',  password:'RobertusGM#26', name:'Robertus G M', role:'Mechanic',   position:'Mechanic' },
-  { username:'alfius.s',     password:'AlfiusS#26',     name:'Alfius S',      role:'Mechanic',   position:'Mechanic' },
   { username:'fahmi.fanani', password:'FahmiFanani#26', name:'Fahmi Fanani',  role:'Supervisor', position:'Supervisor' },
   { username:'nasrun',       password:'Nasrun#PJO26',   name:'Nasrun',        role:'Supervisor', position:'PJO' },
 ];
@@ -10812,6 +10811,7 @@ function sameMechanicName(a,b){
 }
 function applyMergedMechanicNames(r){
   if(!r) return r;
+  ['mechanic','mechanic2'].forEach(function(k){ if(r[k]) r[k] = String(r[k]).replace(/\balfius(\s+s\b\.?)?/gi, 'Andika Fajar'); });
   ['mechanic','mechanic2','mechanic3'].forEach(function(k){ if(r[k]) r[k] = canonMechanicField(r[k]); });
   if(r.mechanic2 && r.mechanic2===r.mechanic) r.mechanic2 = '';
   if(r.submittedBy) r.submittedBy = canonMechanicName(r.submittedBy);
@@ -11503,7 +11503,7 @@ document.getElementById('accounts-refresh-btn')?.addEventListener('click', async
    sehingga record yang mereka input tersimpan dengan nama mekanik kosong dan tidak muncul
    dengan benar di tabel Daily Maintenance, Historical Report, maupun Mechanic Activity Report. */
 /* User yang tidak boleh muncul di dropdown mekanik (Daily / Plan Schedule / Pre Inspection). */
-const EXCLUDED_MECHANIC_DROPDOWN = ['sasmi','yoan'];
+const EXCLUDED_MECHANIC_DROPDOWN = ['sasmi','yoan','alfius'];
 function isExcludedMechanicDropdown(u){
   if(!u) return true;
   const name = String(u.name||'').trim().toLowerCase();
@@ -11524,6 +11524,8 @@ function listMechanicUsersForDropdown(){
       byName.set(name, Object.assign({}, u, { name }));
     }
   });
+  /* Andika Fajar selalu tersedia di pilihan mechanic walau belum punya akun login. */
+  if(!byName.has('Andika Fajar')) byName.set('Andika Fajar', { name:'Andika Fajar', role:'Mechanic', position:'Mechanic' });
   return Array.from(byName.values());
 }
 
@@ -20937,7 +20939,6 @@ const P2H_CHECKLIST = {
 // Kontak WhatsApp yang menerima notifikasi otomatis saat P2H menemukan kondisi abnormal (Rusak)
 const WA_CONTACTS = [
   { name:'Fahmi Fanani', role:'Supervisor', phone:'6282135568527' },
-  { name:'Alfius S',     role:'Mechanic',   phone:'6281243097433' },
   { name:'Robertus G M', role:'Mechanic',   phone:'6282334937771' },
 ];
 
@@ -21895,8 +21896,8 @@ const MECHANIC_NAME_ALIAS = {
   'robert': 'Robertus G M',
   'robert g m': 'Robertus G M',
   /* Alfius */
-  'alfius': 'Alfius S',
-  'alfius s': 'Alfius S',
+  'alfius': 'Andika Fajar',
+  'alfius s': 'Andika Fajar',
   /* Team UT */
   'team ut': 'Team UT',
   'mechanic ut': 'Team UT',
@@ -41670,23 +41671,14 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
       });
     });
     if(last > today) last = today;
-    /* Jam HM per unit per tanggal, untuk dipakai ulang pada tanggal tanpa update HM. */
+    /* Unit yang punya update HM pada tanggal tertentu. Selain itu unit dianggap standby. */
     const hmDay = {};
     (hmRecords||[]).forEach(h=>{
       if(!h) return;
       if(String(h.id||'').indexOf('hm-force')===0 || /baseline/i.test(String(h.pekerjaan||'')+' '+String(h.keterangan||''))) return;
       const tgl = String(h.tanggal||h.date||'').slice(0,10); if(!tgl) return;
-      const aw = Number(h.hmAwal), ak = Number(h.hmAkhir);
-      let tot = Number(h.hmTotal)||0; if(!tot && aw>0 && ak>aw && ak-aw<=24) tot = ak-aw;
-      const unit = spFuelNormalizeUnit(h.unitCode||h.unit||h.kodeUnit||'');
-      const m = hmDay[unit] || (hmDay[unit] = {});
-      m[tgl] = (m[tgl]||0) + tot;
+      hmDay[spFuelNormalizeUnit(h.unitCode||h.unit||h.kodeUnit||'')+'|'+tgl] = true;
     });
-    const lastHm = (unit, d)=>{
-      const m = hmDay[unit] || {}; let best = '';
-      Object.keys(m).forEach(t=>{ if(t<d && t>best) best = t; });
-      return best ? Math.min(MINE_WORK_HOURS_PER_DAY, m[best]) : 0;
-    };
     const out = [];
     for(let d = PERF_LOG_START, guard = 0; d <= last && guard < 800; d = perfShiftDate(d, 1), guard++){
       const rows = buildUnitPerfRows(d+'_'+d, d, d);
@@ -41697,21 +41689,26 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
         const fuel = fuelMap[unit+'|'+d] || 0;
         const H = MINE_WORK_HOURS_PER_DAY;
         let wh = (r.wh && r.wh.t!=null && r.wh.t>0) ? r.wh : null;
-        const updated = !!(hmDay[unit] && d in hmDay[unit]);
+        const updated = !!hmDay[unit+'|'+d];
+        if(!updated && d===kpiTodayWita()) return;
         if(!updated){
-          /* tidak ada update HM: W = jam dari input HM terakhir, dibatasi sisa jam setelah breakdown */
+          /* tidak ada update HM = standby: W 0, S = sisa jam setelah breakdown */
           const rr = wh ? Number(wh.r)||0 : 0;
-          const w = Math.max(0, Math.min(lastHm(unit, d), H - rr));
-          wh = { w, s: Math.max(0, H - w - rr), r: rr, t: H };
+          wh = { w:0, s: Math.max(0, H - rr), r: rr, t: H };
         }
         if(!wh) wh = { w:0, s:H, r:0, t:H };
-        const rt = perfRatiosCalc(wh.w, wh.s, wh.r, wh.t, (updated && wh.w>0) ? r.k : null);
+        const rt = perfRatiosCalc(wh.w, wh.s, wh.r, wh.t, wh.w>0 ? r.k : null);
+        /* KPI selalu terisi: tanpa operasi & tanpa breakdown MA 100%, UA/EU 0% */
+        if(rt.ma==null) rt.ma = wh.r>0 ? 0 : 100;
+        if(rt.ua==null) rt.ua = 0;
+        if(rt.eu==null) rt.eu = 0;
         W+=Number(wh.w)||0; S+=Number(wh.s)||0; R+=Number(wh.r)||0; T+=Number(wh.t)||0;
         F += fuel;
         day.push([d, r.u.code, perfGroupTag(r), r1(wh.w), r1(wh.s), r1(wh.r), r1(wh.t), r1(rt.pa), r1(rt.ma), r1(rt.ua), r1(rt.eu), Math.round(fuel)]);
       });
       if(!day.length) continue; // tanggal belum ada data sama sekali
       const tot = T>0 ? perfRatiosCalc(W,S,R,T,null) : {pa:null,ma:null,ua:null,eu:null};
+      if(T>0){ if(tot.ma==null) tot.ma = R>0 ? 0 : 100; if(tot.ua==null) tot.ua = 0; if(tot.eu==null) tot.eu = 0; }
       day.push([d,'TOTAL','', r1(W), r1(S), r1(R), r1(T), r1(tot.pa), r1(tot.ma), r1(tot.ua), r1(tot.eu), Math.round(F)]);
       out.push.apply(out, day);
     }
@@ -41744,9 +41741,17 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
       const code = r.u.code;
       const norm = spFuelNormalizeUnit(code);
       const fuel = fuelRows.filter(f=>f.unit===norm).reduce((a,f)=>a+(Number(f.fuel)||0),0);
+      if(!(r.wh && r.wh.t!=null && r.wh.t>0)){
+        const last = end < kpiTodayWita() ? end : kpiTodayWita();
+        const hari = start && last>=start ? Math.round((Date.parse(last)-Date.parse(start))/86400000)+1 : 0;
+        const t0 = hari*MINE_WORK_HOURS_PER_DAY;
+        r = Object.assign({}, r, { wh:{ w:0, s:t0, r:0, t:t0 } });
+      }
       const ok = r.wh && r.wh.t!=null && r.wh.t>0;
       const w = ok?Number(r.wh.w)||0:0, s_ = ok?Number(r.wh.s)||0:0, rr = ok?Number(r.wh.r)||0:0, t = ok?Number(r.wh.t)||0:0;
       const rt = ok ? perfRatiosCalc(w,s_,rr,t,w>0 ? r.k : null) : {pa:null,ma:null,ua:null,eu:null};
+      if(ok && rt.ma==null) rt.ma = rr>0 ? 0 : 100;
+      if(ok && rt.ua==null) rt.ua = 0;
       if(ok){ W+=w; S+=s_; R+=rr; T+=t; }
       F += fuel;
       const f4 = v=> (v==null||isNaN(v)) ? '' : Math.round(Number(v)*100)/10000;
