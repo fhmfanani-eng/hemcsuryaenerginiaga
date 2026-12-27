@@ -403,6 +403,9 @@ body.role-backlog-sync-allowed .sync-backlog-allowed{
 #sp-tabs .chip[data-sp-tab="oil"].active{background:linear-gradient(135deg,rgba(74,144,217,.22),rgba(74,144,217,.08))!important;border-color:rgba(74,144,217,.5)!important;color:#8ec0f5!important}
 #sp-tabs .chip[data-sp-tab="fuel"].active{background:linear-gradient(135deg,rgba(255,199,44,.22),rgba(255,107,53,.10))!important;border-color:rgba(255,199,44,.55)!important;color:#FFC72C!important}
 #sp-fuel-kpi .sp-kpi-val{color:#FFC72C}
+.sp-fuel-shift{display:inline-block;white-space:nowrap;padding:2px 8px;border-radius:6px;font-weight:600;font-size:11px}
+.sp-fuel-shift.is-siang{background:rgba(255,199,44,.14);color:#FFC72C}
+.sp-fuel-shift.is-malam{background:rgba(74,144,217,.18);color:#8ec0f5}
 #sp-fuel-tbody td:nth-child(7),#sp-fuel-summary-tbody td:nth-child(4){color:#FFC72C;font-weight:700}
 #sp-fuel-tbody td:nth-child(8),#sp-fuel-summary-tbody td:nth-child(5){color:#8ec0f5;font-weight:600}
 
@@ -35411,7 +35414,7 @@ function spFuelFmtNum(n, dig){
   dig = dig==null ? 1 : dig;
   return n.toLocaleString('id-ID', { minimumFractionDigits: dig, maximumFractionDigits: dig });
 }
-function spFuelGetRows(){
+function spFuelGetRows(opts){
   const src = (typeof hmRecords!=='undefined' && Array.isArray(hmRecords)) ? hmRecords : [];
   const rows = [];
   src.forEach(r=>{
@@ -35441,15 +35444,30 @@ function spFuelGetRows(){
       monthKey: spFuelMonthKey(tanggal)
     });
   });
-  const merged = spFuelMergeShift(rows);
-  merged.sort((a,b)=> String(b.tanggal).localeCompare(String(a.tanggal)) || String(a.unit).localeCompare(String(b.unit)));
+  const perShift = !!(opts && opts.perShift);
+  const merged = spFuelMergeShift(rows, perShift);
+  merged.sort((a,b)=> String(b.tanggal).localeCompare(String(a.tanggal)) || String(a.unit).localeCompare(String(b.unit))
+    || (perShift ? spFuelShiftOrder(a.shift)-spFuelShiftOrder(b.shift) : 0));
   return merged;
 }
-/* Shift siang & malam pada unit dan tanggal yang sama digabung menjadi satu baris. */
-function spFuelMergeShift(rows){
+/* 0 = siang (Shift 1), 1 = malam (Shift 2), 2 = tidak diketahui */
+function spFuelShiftOrder(v){
+  v = String(v||'');
+  if(/malam|night|2/i.test(v)) return 1;
+  if(/siang|pagi|day|1/i.test(v)) return 0;
+  return 2;
+}
+function spFuelShiftBadge(v){
+  const o = spFuelShiftOrder(v);
+  if(o===2) return escUH(v||'—');
+  return '<span class="sp-fuel-shift '+(o ? 'is-malam">🌙 Malam' : 'is-siang">☀ Siang')+'</span>';
+}
+/* Default: shift siang & malam (unit + tanggal sama) digabung satu baris — dipakai rekap, export & sync sheet.
+   perShift=true: siang dan malam tetap terpisah — dipakai tabel detail Fuel Consumption di web. */
+function spFuelMergeShift(rows, perShift){
   const groups = new Map();
   rows.forEach(r=>{
-    const k = r.unit+'|'+r.tanggal;
+    const k = r.unit+'|'+r.tanggal+(perShift ? '|'+spFuelShiftOrder(r.shift) : '');
     if(!groups.has(k)) groups.set(k, []);
     groups.get(k).push(r);
   });
@@ -35698,17 +35716,18 @@ function renderSpFuel(){
     }
   }
 
-  if(!list.length){
+  const detail = spFuelApplyFilter(spFuelGetRows({ perShift:true }), spFuelSel);
+  if(!detail.length){
     tbody.innerHTML = '<tr class="empty-row"><td colspan="11">Belum ada data Fuel/HM untuk filter ini. Data tersinkron live dari Monitoring HM (kolom Fuel &amp; HM).</td></tr>';
     return;
   }
   const MAX = 800;
-  const show = list.slice(0, MAX);
+  const show = detail.slice(0, MAX);
   tbody.innerHTML = show.map(r=>{
     return `<tr>
       <td>${escUH(r.tanggal)}</td>
       <td><b>${escUH(r.unit)}</b></td>
-      <td>${escUH(r.shift||'—')}</td>
+      <td>${spFuelShiftBadge(r.shift)}</td>
       <td>${r.hmAwal==null?'—':spFuelFmtNum(r.hmAwal,1)}</td>
       <td>${r.hmAkhir==null?'—':spFuelFmtNum(r.hmAkhir,1)}</td>
       <td>${spFuelFmtNum(r.hmTotal,1)}</td>
@@ -35718,7 +35737,7 @@ function renderSpFuel(){
       <td>${escUH(r.pekerjaan||'—')}</td>
       <td>${escUH(r.keterangan||'—')}</td>
     </tr>`;
-  }).join('') + (list.length>MAX ? `<tr class="empty-row"><td colspan="11">Menampilkan ${MAX} dari ${list.length} baris. Gunakan filter periode/unit atau export Excel untuk data lengkap.</td></tr>` : '');
+  }).join('') + (detail.length>MAX ? `<tr class="empty-row"><td colspan="11">Menampilkan ${MAX} dari ${detail.length} baris. Gunakan filter periode/unit atau export Excel untuk data lengkap.</td></tr>` : '');
 }
 function exportSpFuelCsv(){
   const list = spFuelApplyFilter(spFuelGetRows(), spFuelSel);
@@ -42007,6 +42026,14 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
   #menu-home .mh-grid .mh-label{ font-size:11px; line-height:1.05; max-width:190px; }
 }
 @media (prefers-reduced-motion:reduce){ #menu-home .mh-grid .mh-ico{ transition:none; } }
+/* scroll ikon menu */
+.app.launcher-mode #menu-home .mh-grid{ overflow:hidden !important; touch-action:none; overscroll-behavior:contain; user-select:none; -webkit-user-select:none; }
+#menu-home .mh-grid.can-scroll{ cursor:grab; }
+/* ikon di atas & bawah terkunci: tanpa efek hover, tanpa nama menu */
+#menu-home .mh-grid .mh-tile:not(.sel){ cursor:inherit; }
+#menu-home .mh-grid .mh-tile:not(.sel):is(:hover,:focus-visible) .mh-label{ opacity:0 !important; visibility:hidden; }
+#menu-home .mh-grid .mh-tile:not(.sel):is(:hover,:focus-visible) .mh-ico{ background:#14181f !important; box-shadow:inset 0 0 0 40px rgba(var(--c),.14) !important; opacity:.45 !important; transform:none; color:inherit !important; }
+#menu-home .mh-grid .mh-tile:not(.sel):is(:hover,:focus-visible) .mh-ico svg{ stroke:currentColor !important; }
 /* ikon saja: nama menu muncul saat dipilih */
 #menu-home .mh-grid .mh-tile{ width:38px !important; max-width:none !important; padding:0 !important; }
 #menu-home .mh-grid .mh-tile:is(:hover,:focus-visible,.sel){ z-index:3; }
@@ -42052,21 +42079,98 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
 (function(){
   var grid=document.getElementById('mh-grid'); if(!grid) return;
   var HUB='MAIN MENU';
-  function layout(){
-    var t=grid.querySelectorAll('.mh-tile'), n=t.length, W=grid.clientWidth, H=grid.clientHeight;
-    if(!n || !W || !H) return;
-    var p=t[0].offsetHeight<36?32:42, h=Math.max(H, n*p);
-    var a=Math.max(70, Math.min(140, W-14-38-9-150, h*0.42));
-    grid.style.setProperty('--h',h+'px');
+  /* Roda menu berputar tanpa ujung: setiap ikon bisa digulir ke tengah.
+     Hanya ikon di tengah yang terpilih dan bisa dibuka; ikon di atas & bawahnya terkunci.
+     off = posisi putaran dalam satuan ikon (boleh pecahan / negatif). */
+  var off=0, step=60, vis=7, raf=0, timer=0;
+  var home=grid.parentNode.closest('#menu-home') || grid.parentNode;
+  function tiles(){ return grid.querySelectorAll('.mh-tile'); }
+  function mod(v,n){ return ((v%n)+n)%n; }
+  /* jarak ikon ke-i dari tengah, mengambil arah putar terdekat */
+  function dist(i,n){ return mod(i-off+n/2, n)-n/2; }
+  function place(){
+    var t=tiles(), n=t.length, H=grid.clientHeight, W=grid.clientWidth;
+    var a=Math.max(70, Math.min(140, W-14-38-9-150, H*0.42));
+    grid.style.setProperty('--h',H+'px');
     grid.style.setProperty('--a',a+'px');
-    var pad=p<40?18:24, span=h-pad*2;
     Array.prototype.forEach.call(t,function(el,i){
-      var u=n>1 ? i/(n-1)*2-1 : 0;               /* -1 (atas) .. 1 (bawah) */
+      var y=H/2+dist(i,n)*step, u=Math.max(-1, Math.min(1, y/H*2-1));
       var x=14 + a*Math.sqrt(1-Math.pow(u*0.92,2));
+      var o=Math.max(0, Math.min(1, Math.min(y, H-y)/(step/2)));   /* <1 = sedang keluar area */
       el.style.setProperty('--x',x.toFixed(1)+'px');
-      el.style.setProperty('--y',(pad+span*(u+1)/2).toFixed(1)+'px');
+      el.style.setProperty('--y',y.toFixed(1)+'px');
+      el.style.opacity=o.toFixed(2);
+      el.style.pointerEvents=o<0.5?'none':'';
+    });
+    var c=t[mod(Math.round(off),n)];
+    if(c && !c.classList.contains('sel')) select(c);
+  }
+  function layout(){
+    var n=tiles().length, H=grid.clientHeight;
+    if(!n || !grid.clientWidth || !H) return;
+    var small=window.matchMedia('(orientation:landscape) and (max-height:520px)').matches;
+    vis=Math.max(3, Math.min(7, Math.floor(H/(small?40:58))));
+    if(vis%2===0) vis--;                       /* ganjil: selalu ada satu ikon tepat di tengah */
+    step=H/Math.min(n,vis);
+    grid.classList.add('can-scroll');
+    place();
+  }
+  function set(v){ off=v; place(); }
+  function go(v){
+    cancelAnimationFrame(raf);
+    var from=off, to=Math.round(v), t0=null;
+    if(window.matchMedia('(prefers-reduced-motion:reduce)').matches){ set(to); return; }
+    raf=requestAnimationFrame(function frame(t){
+      if(t0===null) t0=t;
+      var k=Math.min(1,(t-t0)/220);
+      set(from+(to-from)*(1-Math.pow(1-k,3)));
+      if(k<1) raf=requestAnimationFrame(frame);
     });
   }
+  function toTile(tile){
+    var t=tiles(), i=Array.prototype.indexOf.call(t,tile);
+    if(i>=0) go(off+dist(i,t.length));
+  }
+  /* roda mouse / trackpad (seluruh layar menu utama): satu klik roda = satu ikon */
+  var acc=0;
+  home.addEventListener('wheel',function(e){
+    if(!tiles().length || !e.deltaY) return;
+    e.preventDefault(); clearTimeout(timer);
+    var d=e.deltaY*(e.deltaMode===1?32:1);
+    acc+=Math.max(-60, Math.min(60, d));
+    if(Math.abs(acc)>=50){
+      var target=Math.round(off)+(acc>0?1:-1); acc=0;
+      go(target);
+    }
+    timer=setTimeout(function(){ acc=0; },200);
+  },{passive:false});
+  /* geser dengan jari atau tahan-klik mouse */
+  var drag=null, dragged=false;
+  grid.addEventListener('pointerdown',function(e){
+    dragged=false;
+    if(e.pointerType==='mouse' && e.button!==0) return;
+    cancelAnimationFrame(raf);
+    drag={y:e.clientY, off:off, id:e.pointerId};
+  });
+  window.addEventListener('pointermove',function(e){
+    if(!drag || e.pointerId!==drag.id) return;
+    var dy=e.clientY-drag.y;
+    if(!dragged && Math.abs(dy)>6){ dragged=true; grid.classList.add('dragging'); }
+    if(dragged) set(drag.off-dy/step);
+  });
+  function end(e){
+    if(!drag || e.pointerId!==drag.id) return;
+    var d=off-drag.off; drag=null; grid.classList.remove('dragging');
+    if(dragged) go(off + (d>0?1:-1)*0.2);
+  }
+  window.addEventListener('pointerup',end); window.addEventListener('pointercancel',end);
+  /* setelah menggeser, jangan sampai menu ikut terbuka */
+  grid.addEventListener('click',function(e){ if(dragged && e.detail){ dragged=false; e.preventDefault(); e.stopImmediatePropagation(); } },true);
+  /* keyboard: ikon yang difokus diputar ke tengah */
+  grid.addEventListener('focusin',function(e){
+    var tile=e.target.closest('.mh-tile'); if(tile && !drag && tile.matches(':focus-visible')) toTile(tile);
+  });
+  grid.addEventListener('scroll',function(){ grid.scrollTop=0; });
   function hub(e){
     var tile=e && e.target.closest ? e.target.closest('.mh-tile') : null;
     grid.dataset.hub=tile ? tile.querySelector('.mh-label').textContent : HUB;
@@ -42084,24 +42188,20 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
     grid.classList.toggle('has-sel', !!tile);
   }
   hub();
-  grid.addEventListener('mouseover',hub); grid.addEventListener('focusin',hub);
-  grid.addEventListener('mouseleave',function(){ var k=grid.querySelector('.mh-tile.sel'); if(k) hub({target:k}); else hub(); });
-  new MutationObserver(function(){ hub(); layout(); }).observe(grid,{childList:true});
+    new MutationObserver(function(){ hub(); layout(); }).observe(grid,{childList:true});
   if(window.ResizeObserver) new ResizeObserver(layout).observe(grid);
   window.addEventListener('resize',layout);
-  /* layar sentuh: ketuk pertama memunculkan nama, ketuk kedua membuka */
-  var touch=false;
   function select(t){
-    Array.prototype.forEach.call(grid.querySelectorAll('.mh-tile'),function(el){ el.classList.toggle('sel',el===t); });
-    if(t) hub({target:t}); else hub();
+    Array.prototype.forEach.call(tiles(),function(el){
+      el.classList.toggle('sel',el===t); el.setAttribute('aria-disabled', el===t ? 'false' : 'true');
+    });
+    hub({target:t});
   }
-  grid.addEventListener('pointerdown',function(e){ touch=e.pointerType!=='mouse'; },true);
+  /* ikon di atas & bawah terkunci: klik / ketuk tidak membuka apa pun */
   grid.addEventListener('click',function(e){
-    var t=e.target.closest('.mh-tile'); if(!t){ select(null); return; }
-    if(touch && !t.classList.contains('sel')){ e.preventDefault(); e.stopPropagation(); select(t); return; }
-    setTimeout(function(){ select(null); },0);
+    var t=e.target.closest('.mh-tile');
+    if(t && !t.classList.contains('sel')){ e.preventDefault(); e.stopImmediatePropagation(); }
   },true);
-  document.addEventListener('pointerdown',function(e){ if(!grid.contains(e.target)) select(null); });
   layout();
 })();
 </script>
