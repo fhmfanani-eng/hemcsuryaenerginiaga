@@ -9771,7 +9771,63 @@ async function deleteDailyRecordDb(id){
 const usingDailyTable = ()=> STORAGE_MODE==='supabase' && !!supabaseRealtimeClient;
 
 /* ================= STORAGE ================= */
+/* Sinkron spreadsheet setelah data tersimpan tampil, lalu render ulang. */
+async function syncSheetsAfterLoad(){
+  try{ await fetchDailyWorkingHoursFromSheets({ manual:false }); }catch(_e){}
+
+  // MA/PA dari sheet "performance" Google Spreadsheet (live via Apps Script getPerformance).
+  // Prioritas: live fetch → data tersimpan (fromPerformance) → seed hardcoded (sekali saja).
+  try{
+    const live = await ensurePerformanceSynced({ force:true });
+    if(!(live && live.ok)){
+      let mapaPerfSeeded = false;
+      try{
+        const f = await appStorage.get('mapa-performance-seeded-v2');
+        mapaPerfSeeded = f ? JSON.parse(f.value) === true : false;
+      }catch(e){ mapaPerfSeeded = false; }
+      if(!mapaPerfSeeded && !(mapaData && mapaData.rows && mapaData.rows.length)){
+        mapaData = JSON.parse(JSON.stringify(PERFORMANCE_SEED));
+        try{ await saveMapaData(); }catch(e){}
+        try{ await appStorage.set('mapa-performance-seeded-v2', JSON.stringify(true)); }catch(e){}
+      }
+    }
+  }catch(e){
+    console.warn('Live performance sync gagal saat init, pakai data tersimpan/seed', e);
+  }
+  if(loggedInUser) renderAllSoon();
+}
+
+/* Ambil semua key sekaligus (paralel). Tiap hasil dipakai satu kali; sisanya dibuang. */
+const LOAD_KEYS = ['daily-part-consumable','plan-records','plan-restore-swa101-7000','planning-system-records',
+  'plan-daily-records','rca-records','cbm-constraints','p2h-records','pre-inspection-records','pre-inspection-plans',
+  'cbm-backlog-extra','cbm-backlog-dismissed','hm-records','hm-telemetry','breakdown-reports','hm-seeded-flag',
+  'hm-seed-topup-flag','hm-seed-topup-aug17-2026','hm-seed-topup-aug20-2026','mapa-data','mapa-history',
+  'daily-wh-records','daily-wh-meta','daily-service-seeded-flag-v2','plan-seeded-flag'];
 async function loadData(){
+  const base = appStorage;
+  const keys = LOAD_KEYS.map(k=> k==='daily-part-consumable' ? DPC_STORE_KEY : k).concat(PLAN_DELETED_KEY);
+  const pre = new Map(keys.map(k=>{ const p = base.get(k); p.catch(()=>{}); return [k, p]; }));
+  appStorage = {
+    get(k){ const p = pre.get(k); if(p){ pre.delete(k); return p; } return base.get(k); },
+    set(k,v){ pre.delete(k); return base.set(k,v); },
+    delete(k){ pre.delete(k); return base.delete(k); },
+    list(x){ return base.list(x); }
+  };
+  showLoadingBadge(true);
+  try{ await loadDataSteps(); }
+  finally{ appStorage = base; showLoadingBadge(false); }
+}
+function showLoadingBadge(on){
+  let el = document.getElementById('hemc-loading');
+  if(!on){ if(el) el.remove(); return; }
+  if(el) return;
+  el = document.createElement('div');
+  el.id = 'hemc-loading'; el.setAttribute('role','status'); el.textContent = 'Memuat data…';
+  el.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483646;padding:16px 24px;border-radius:10px;background:#15171b;color:#ffc72c;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.6)';
+  document.body.appendChild(el);
+}
+
+async function loadDataSteps(){
   try{
     if(usingDailyTable()){
       await loadDailyFromTable();
@@ -10184,27 +10240,8 @@ async function loadData(){
     _dailyWhMeta = meta ? JSON.parse(meta.value) : { updatedAt:'', source:'', lastSyncOk:false };
   }catch(e){ _dailyWhMeta = { updatedAt:'', source:'', lastSyncOk:false }; }
   try{ mergeDailyWhFromTelemetry(); }catch(_e){}
-  try{ await fetchDailyWorkingHoursFromSheets({ manual:false }); }catch(_e){}
-
-  // MA/PA dari sheet "performance" Google Spreadsheet (live via Apps Script getPerformance).
-  // Prioritas: live fetch → data tersimpan (fromPerformance) → seed hardcoded (sekali saja).
-  try{
-    const live = await fetchPerformanceFromSheets({ manual:false });
-    if(!(live && live.ok)){
-      let mapaPerfSeeded = false;
-      try{
-        const f = await appStorage.get('mapa-performance-seeded-v2');
-        mapaPerfSeeded = f ? JSON.parse(f.value) === true : false;
-      }catch(e){ mapaPerfSeeded = false; }
-      if(!mapaPerfSeeded && !(mapaData && mapaData.rows && mapaData.rows.length)){
-        mapaData = JSON.parse(JSON.stringify(PERFORMANCE_SEED));
-        try{ await saveMapaData(); }catch(e){}
-        try{ await appStorage.set('mapa-performance-seeded-v2', JSON.stringify(true)); }catch(e){}
-      }
-    }
-  }catch(e){
-    console.warn('Live performance sync gagal saat init, pakai data tersimpan/seed', e);
-  }
+  // Spreadsheet (Apps Script) lambat — jangan menahan login; jalan di belakang layar.
+  syncSheetsAfterLoad();
 
   // one-time import of the Report_Maintenance_A2B.xlsx service history, guarded by flag ONLY
   // (bukan "tabel masih kosong") — supaya tetap kesisip masuk walau dailyRecords sudah ada data
@@ -38317,11 +38354,7 @@ function subscribeDailyRealtime(){
   await setupStorageBackend();
   updateStorageStatusUI();
   if(appRootEl) appRootEl.style.display = 'none';
-  await loadRegisteredUsers();
-  await loadPasswordOverrides();
-  await loadUserPanelAccess();
-  await loadCBMTargetLifeOverrides();
-  await loadCBMCriticalPartsCustom();
+  await Promise.all([loadRegisteredUsers(), loadPasswordOverrides(), loadUserPanelAccess(), loadCBMTargetLifeOverrides(), loadCBMCriticalPartsCustom()]);
   await loadActiveUser();
   if(loggedInUser){
     hideLoginScreen();
@@ -41764,7 +41797,7 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
   }
   /* Tab Performance = LOG HARIAN per unit. Mulai PERF_LOG_START; baris tiap tanggal terisi otomatis
      (sampai tanggal terakhir yang ada inputan HM/Fuel) mengikuti update data HM & Fuel dari web. TIDAK mengikuti filter periode apa pun. */
-  const PERF_LOG_START = '2026-12-01';
+  const PERF_LOG_START = '2026-01-01';
   /* Rentang aktif unit: tanggal pertama s/d terakhir ada operasi (HM > 0), Fuel, atau maintenance/breakdown.
      Di luar rentang ini unit tidak ditampilkan dan standby-nya tidak dihitung. */
   function perfActiveSpans(){
@@ -41790,9 +41823,18 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
     });
     return span;
   }
+  /* Kelompok HM Produksi dari teks Pekerjaan + Keterangan data HM → 0 OB, 1 Rawa, 2 Lumpur, 3 Coal, -1 tidak dikelompokkan.
+     Tambah / ubah kata kunci di sini. */
+  const HM_KERJA = [
+    [2, /lumpur|\bmud\b/i],
+    [1, /rawa|swamp/i],
+    [0, /\bob\b|over ?burden|disposal/i],
+    [3, /coal|batu ?bara|barg|bargimg|berging|batging|tr[ei]+m|terem/i]
+  ];
+  function hmKelompok(teks){ const k = HM_KERJA.find(x=>x[1].test(teks)); return k ? k[0] : -1; }
   function buildPerformanceTables(){
     const spans = perfActiveSpans();
-    const head = ['Tanggal','Unit','Owner','Waktu Operasi (W)','Standby (S)','Breakdown (R)','Total Jam Kerja (T)','PA (%)','MA (%)','UA (%)','EU (%)','Fuel Consume (L)'];
+    const head = ['Tanggal','Unit','Owner','Waktu Operasi (W)','Standby (S)','Breakdown (R)','Total Jam Kerja (T)','PA (%)','MA (%)','UA (%)','EU (%)','Fuel Consume (L)','HM OB','HM Rawa','HM Lumpur','HM Coal'];
     const _td = new Date(), today = _td.getFullYear()+'-'+pad(_td.getMonth()+1)+'-'+pad(_td.getDate());
     const fuelMap = {};
     spFuelGetRows().forEach(f=>{ const k = f.unit+'|'+f.tanggal; fuelMap[k] = (fuelMap[k]||0) + (Number(f.fuel)||0); });
@@ -41810,6 +41852,18 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
     });
     Object.keys(fuelMap).forEach(k=>{ if(fuelMap[k]>0){ const i=k.indexOf('|'); markInput(k.slice(0,i), k.slice(i+1)); } });
     /* Tanggal yang hanya punya jam maintenance/breakdown (Approved atau masih berjalan) juga harus muncul. */
+    const kerjaMap = {};
+    (hmRecords||[]).forEach(h=>{
+      if(!h) return;
+      if(String(h.id||'').indexOf('hm-force')===0 || /baseline/i.test(String(h.pekerjaan||'')+' '+String(h.keterangan||''))) return;
+      const tgl = String(h.tanggal||h.date||'').slice(0,10); if(!tgl) return;
+      const g = hmKelompok(String(h.pekerjaan||'')+' '+String(h.keterangan||'')); if(g<0) return;
+      const aw = Number(h.hmAwal), ak = Number(h.hmAkhir);
+      let tot = Number(h.hmTotal); if(!isFinite(tot) || tot===0) tot = (isFinite(aw)&&isFinite(ak)&&ak>=aw) ? ak-aw : 0;
+      if(!(tot>0)) return;
+      const key = spFuelNormalizeUnit(h.unitCode||h.unit||h.kodeUnit||'')+'|'+tgl;
+      (kerjaMap[key] || (kerjaMap[key]=[0,0,0,0]))[g] += tot;
+    });
     const maintMap = {};
     performanceUnitList().forEach(u=>{
       const days = Object.assign({}, _maintDayMap(resolveUnitCode(u.code)),
@@ -41828,10 +41882,11 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
       hmDay[spFuelNormalizeUnit(h.unitCode||h.unit||h.kodeUnit||'')+'|'+tgl] = true;
     });
     const out = [];
-    for(let d = PERF_LOG_START, guard = 0; d <= last && guard < 800; d = perfShiftDate(d, 1), guard++){
+    for(let d = PERF_LOG_START, guard = 0; d <= last && guard < 1500; d = perfShiftDate(d, 1), guard++){
       const rows = buildUnitPerfRows(d+'_'+d, d, d);
       const day = [];
       let W=0,S=0,R=0,T=0,F=0;
+      const K=[0,0,0,0];
       rows.forEach(r=>{
         const unit = spFuelNormalizeUnit(r.u.code);
         const act = spans[unit];
@@ -41854,12 +41909,12 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
         if(rt.eu==null) rt.eu = 0;
         W+=Number(wh.w)||0; S+=Number(wh.s)||0; R+=Number(wh.r)||0; T+=Number(wh.t)||0;
         F += fuel;
-        day.push([d, r.u.code, perfGroupTag(r), r1(wh.w), r1(wh.s), r1(wh.r), r1(wh.t), r1(rt.pa), r1(rt.ma), r1(rt.ua), r1(rt.eu), Math.round(fuel)]);
+        day.push([d, r.u.code, perfGroupTag(r), r1(wh.w), r1(wh.s), r1(wh.r), r1(wh.t), r1(rt.pa), r1(rt.ma), r1(rt.ua), r1(rt.eu), Math.round(fuel)].concat((kerjaMap[unit+'|'+d]||[0,0,0,0]).map((v,i)=>{ K[i]+=v; return r1(v); })));
       });
       if(!day.length) continue; // tanggal belum ada data sama sekali
       const tot = T>0 ? perfRatiosCalc(W,S,R,T,null) : {pa:null,ma:null,ua:null,eu:null};
       if(T>0){ if(tot.ma==null) tot.ma = R>0 ? 0 : 100; if(tot.ua==null) tot.ua = 0; if(tot.eu==null) tot.eu = 0; }
-      day.push([d,'TOTAL','', r1(W), r1(S), r1(R), r1(T), r1(tot.pa), r1(tot.ma), r1(tot.ua), r1(tot.eu), Math.round(F)]);
+      day.push([d,'TOTAL','', r1(W), r1(S), r1(R), r1(T), r1(tot.pa), r1(tot.ma), r1(tot.ua), r1(tot.eu), Math.round(F)].concat(K.map(r1)));
       out.push.apply(out, day);
     }
     return { 'Performance': { header: head, rows: out } };
