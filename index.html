@@ -635,7 +635,7 @@ body.role-backlog-sync-allowed .sync-backlog-allowed{
 .cbm-gauge-item .gl{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
 .cbm-gauge-item .gv{font-family:Oswald,sans-serif;font-size:22px;font-weight:700;line-height:1;}
 .cbm-gauge-track{height:8px;background:rgba(255,255,255,0.06);border-radius:4px;margin-top:8px;overflow:hidden;}
-.cbm-gauge-track>i{display:block;height:100%;border-radius:4px;transition:width .25s;}
+.cbm-gauge-track>i{display:block;height:100%;border-radius:4px;transition:width 1.4s;}
 .cbm-target-table td,.cbm-target-table th{font-size:12px;}
 .cbm-reco-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;}
 .cbm-reco-list li{background:rgba(255,199,44,0.06);border:1px solid rgba(255,199,44,0.2);border-left:3px solid var(--yellow);border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.4;}
@@ -1768,7 +1768,7 @@ select.exec-close{ background:rgba(76,175,109,0.15); color:var(--green); }
   color:var(--text-dim); letter-spacing:0.3px; text-transform:uppercase;
 }
 .kpi-hbar-track{ flex:1; min-width:0; height:9px; background:rgba(255,255,255,0.06); border-radius:5px; overflow:hidden; }
-.kpi-hbar-fill{ height:100%; border-radius:5px; transition:width .25s ease; }
+.kpi-hbar-fill{ height:100%; border-radius:5px; transition:width 1.4s ease; }
 .kpi-hbar-value{ flex:0 0 40px; text-align:right; font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:700; }
 
 /* Grid gauge bulat — dipakai panel "KPI Report Monthly" */
@@ -2041,7 +2041,7 @@ select.exec-close{ background:rgba(76,175,109,0.15); color:var(--green); }
 .kpi-col-diagram{ display:flex; align-items:flex-end; justify-content:space-around; gap:14px; height:130px; border-bottom:1px solid var(--line); padding:0 4px; }
 .kpi-col-item{ display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:8px; flex:1; height:100%; }
 .kpi-col-value{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:14px; }
-.kpi-col-bar{ width:38px; border-radius:7px 7px 0 0; min-height:6px; transition:height .25s ease; }
+.kpi-col-bar{ width:38px; border-radius:7px 7px 0 0; min-height:6px; transition:height 1.4s ease; }
 .kpi-col-labels{ display:flex; justify-content:space-around; gap:14px; margin-top:9px; padding:0 4px; }
 .kpi-col-label{
   flex:1; text-align:center; font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700;
@@ -3673,9 +3673,9 @@ button.wa-green:hover, button.wa-sync-only-fahmi:hover{
 #pk-chart svg .pk-bar{transition:filter .12s,opacity .12s;}
 #pk-chart svg .pk-pt:hover .pk-bar{filter:brightness(1.18);opacity:1;}
 #pk-chart svg .pk-hit{cursor:crosshair;}
-.pk-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:pkDraw 1s ease-out forwards;}
+.pk-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:pkDraw 2.8s ease-out forwards;}
 @keyframes pkDraw{to{stroke-dashoffset:0;}}
-.pk-fade{opacity:0;animation:pkFade .7s .45s ease forwards;}
+.pk-fade{opacity:0;animation:pkFade 1.8s 1.4s ease forwards;}
 @keyframes pkFade{to{opacity:1;}}
 @media (prefers-reduced-motion:reduce){.pk-draw{animation:none;stroke-dashoffset:0;}.pk-fade{animation:none;opacity:1;}}
 .pk-tip{position:absolute;z-index:5;pointer-events:none;opacity:0;transition:opacity .1s;min-width:170px;background:rgba(12,16,22,.96);border:1px solid rgba(255,199,44,.35);border-radius:10px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:11.5px;color:var(--text);}
@@ -3923,7 +3923,7 @@ button.wa-green:hover, button.wa-sync-only-fahmi:hover{
 .cbm-cp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 14px;}
 .cbm-cp-dist{margin:0 0 16px;}
 .cbm-cp-dist .track{display:flex;height:10px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,0.06);}
-.cbm-cp-dist .track i{display:block;height:100%;transition:width .25s;}
+.cbm-cp-dist .track i{display:block;height:100%;transition:width 1.4s;}
 .cbm-cp-dist .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--text-dim);}
 .cbm-cp-dist .legend b{color:var(--text);font-family:'JetBrains Mono',monospace;margin-left:3px;}
 .cbm-cp-dist .legend em{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;font-style:normal;}
@@ -13026,7 +13026,7 @@ function unitMonthlyTrendSVG(months){
 /** Chart profesional KPI Unit untuk SATU periode bulan (ikut filter topbar).
  *  Layout: (1) grouped column MA/PA/PMR/SA + target 90%  (2) ranking bar Avg Achievement
  *  (3) dual metric MTBS / MTTR per unit. Warna konsisten unitTrendColor + series KPI. */
-function unitKpiPeriodChartSVG(monthObj){
+function unitKpiPeriodChartSVG(monthObj, tables){
   const UNITS_G = kpiUnitScope(); // hanya unit pada grup aktif (SEN / DTJ)
   if(!monthObj || !UNITS_G || !UNITS_G.length){
     return `<div style="padding:28px;text-align:center;color:var(--text-faint);font-size:12px">No unit / period data yet.</div>`;
@@ -13103,7 +13103,7 @@ function unitKpiPeriodChartSVG(monthObj){
           return body + lbl;
         }).join('');
         const cx = pL + i*gw + gw/2;
-        return `${lane}${bs}<text transform="translate(${(cx+4).toFixed(1)} ${pT+ch+14}) rotate(-38)" text-anchor="end" font-size="9.5" font-weight="700" fill="#DCE7FF" font-family="${FONT}">${r.code}<tspan fill="#8FA6D6" font-size="8" font-weight="500"> ${r.cat}</tspan></text>`;
+        return `${lane}${bs}<text x="${cx.toFixed(1)}" y="${pT+ch+17}" text-anchor="middle" font-size="12" font-weight="700" fill="#DCE7FF" font-family="${FONT}">${r.code}<tspan x="${cx.toFixed(1)}" dy="14" fill="#8FA6D6" font-size="10.5" font-weight="500">${r.cat}</tspan></text>`;
       }).join('');
       const axes = `<line x1="${pL}" y1="${pT}" x2="${pL}" y2="${pT+ch}" stroke="rgba(150,180,255,.25)"/><line x1="${pL}" y1="${pT+ch}" x2="${pL+cw}" y2="${pT+ch}" stroke="rgba(150,180,255,.3)"/>`;
       const chips = ks.map(k=>{
@@ -13168,7 +13168,7 @@ function unitKpiPeriodChartSVG(monthObj){
           return body+lbl;
         }).join('');
         const cx = pL+i*gw+gw/2;
-        return `${lane}${bs}<text transform="translate(${(cx+4).toFixed(1)} ${pT+ch+14}) rotate(-38)" text-anchor="end" font-size="9.5" font-weight="700" fill="#DCE7FF" font-family="${FONT}">${r.code}<tspan fill="#8FA6D6" font-size="8" font-weight="500"> ${r.cat}</tspan></text>`;
+        return `${lane}${bs}<text x="${cx.toFixed(1)}" y="${pT+ch+17}" text-anchor="middle" font-size="12" font-weight="700" fill="#DCE7FF" font-family="${FONT}">${r.code}<tspan x="${cx.toFixed(1)}" dy="14" fill="#8FA6D6" font-size="10.5" font-weight="500">${r.cat}</tspan></text>`;
       }).join('');
       const axes = `<line x1="${pL}" y1="${pT}" x2="${pL}" y2="${pT+ch}" stroke="rgba(251,191,36,.45)"/><line x1="${pL+cw}" y1="${pT}" x2="${pL+cw}" y2="${pT+ch}" stroke="rgba(248,113,113,.45)"/><line x1="${pL}" y1="${pT+ch}" x2="${pL+cw}" y2="${pT+ch}" stroke="rgba(150,180,255,.3)"/>`;
       return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${defs}${grid}${axes}${tl}${bars}</svg>`;
@@ -13210,7 +13210,7 @@ function unitKpiPeriodChartSVG(monthObj){
           + `<rect x="${pL}" y="${yy.toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="${bh/2}" fill="url(#${uid}-rk-${gid})" filter="url(#${uid}-rkf)"><title>${r.code}: ${txt}</title></rect>`
           + `<text x="${(pL+w+2+pw/2).toFixed(1)}" y="${(yy+bh/2+3.6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="${c[0]}" font-family="${FONT}">${txt}</text>`;
       }).join('');
-      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${defs}${grid}${tl}${body}</svg>`;
+      return `<svg class="uk-rank" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${defs}${grid}${tl}${body}</svg>`;
     })();
     const best = ranked[0], low = ranked[ranked.length-1];
     const avgAll = mean(ranked.map(r=>r.avgAch||0));
@@ -13226,10 +13226,9 @@ function unitKpiPeriodChartSVG(monthObj){
         <span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:#FBBF24;display:inline-block"></i>75–89%</span>
         <span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:#EF4444;display:inline-block"></i>&lt; 75%</span>
       </div>${rankC}</div>`;
-    return `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:stretch">
-      <div style="flex:1 1 460px;min-width:0">${mtbsCard}</div>
-      <div style="flex:1 1 460px;min-width:0">${rankCard}</div>
-    </div>`;
+    const t = tables || {};
+    const pair = (tbl, chart) => `<div class="uk-pair"><div class="uk-tblcard" style="${card}">${tbl||''}</div><div style="min-width:0">${chart}</div></div>`;
+    return pair(t.data, rankCard) + pair(t.summary, mtbsCard);
   })();
 
   const col = (flex, html) => `<div style="flex:${flex};min-width:0">${html}</div>`;
@@ -13276,8 +13275,6 @@ function unitKpiDataTableHTML(months){
       const avgCol = cellColor(r.avgAch);
       return `<tr style="border-top:1px solid rgba(255,255,255,.06)">
         <td style="padding:7px 10px;font-family:'JetBrains Mono',monospace;color:var(--yellow);font-weight:700;white-space:nowrap;">${escUH(u.code)}</td>
-        <td style="padding:7px 8px;color:var(--text-dim);font-size:11px;white-space:nowrap;">${escUH(u.type||'')}</td>
-        <td style="padding:7px 8px;color:var(--text-faint);font-size:10px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;">${escUH(u.category||'')}</td>
         ${kpiCell('mtbs', r.mtbs, '', pOk?pr.mtbs:null)}
         ${kpiCell('mttr', r.mttr, '', pOk?pr.mttr:null)}
         ${kpiCell('pmr', r.pmr, '', pOk?pr.pmr:null)}
@@ -13302,7 +13299,7 @@ function unitKpiDataTableHTML(months){
     keys.forEach(k=>{ pavgs[k] = prevRes.length ? prevRes.reduce((s,r)=>s+(Number(r[k])||0),0)/prevRes.length : 0; });
     const pAvgAch = prevRes.length ? prevRes.reduce((s,r)=>s+(r.avgAch||0),0)/prevRes.length : 0;
     const avgRow = `<tr style="border-top:2px solid rgba(255,199,44,.35);background:rgba(255,199,44,.04)">
-      <td colspan="3" style="padding:7px 10px;font-weight:700;white-space:nowrap;"></td>
+      <td style="padding:7px 10px;font-weight:700;white-space:nowrap;">Average</td>
       ${keys.map(k=>`<td style="text-align:center;padding:7px 8px;font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--text);white-space:nowrap;">${fmtVal(k,avgs[k])}${pAny?kpiTrendArrow(k,avgs[k],pavgs[k],'bulan sebelumnya'):''}</td>`).join('')}
       <td style="text-align:center;padding:7px 10px;font-family:'JetBrains Mono',monospace;font-weight:700;color:${cellColor(avgAch)};white-space:nowrap;">${avgAch.toFixed(1)}%${pAny?kpiTrendArrow('up',avgAch,pAvgAch,'bulan sebelumnya'):''}</td>
     </tr>`;
@@ -13317,8 +13314,6 @@ function unitKpiDataTableHTML(months){
           <thead style="background:rgba(255,255,255,.04)">
             <tr>
               <th style="text-align:left;padding:8px 10px;white-space:nowrap;">Unit</th>
-              <th style="text-align:left;padding:8px 8px;white-space:nowrap;">Type</th>
-              <th style="text-align:left;padding:8px 8px;white-space:nowrap;">Category</th>
               <th style="text-align:center;padding:8px 8px;white-space:nowrap;" title="Mean Time Between Stoppages (target >80 hrs)">MTBS (hrs)</th>
               <th style="text-align:center;padding:8px 8px;white-space:nowrap;" title="Mean Time To Repair (target <36 hrs)">MTTR (hrs)</th>
               <th style="text-align:center;padding:8px 8px;white-space:nowrap;" title="Planned Maintenance Ratio (target >90%)">PMR (%)</th>
@@ -13388,7 +13383,6 @@ function unitKpiAllMonthsSummaryHTML(){
     const present = vals.filter(v=>v!==null);
     return `<tr style="border-top:1px solid rgba(255,255,255,.06)">
       <td style="padding:7px 10px;font-family:'JetBrains Mono',monospace;color:var(--yellow);font-weight:700;white-space:nowrap;${stickyBg}">${escUH(u.code)}</td>
-      <td style="padding:7px 8px;color:var(--text-dim);font-size:11px;white-space:nowrap;">${escUH(u.type||'')}</td>
       ${vals.map((v,i) => cell(v,false,'',i>0?vals[i-1]:null)).join('')}
       ${cell(present.length ? mean(present) : null, true, sepL)}
     </tr>`;
@@ -13400,7 +13394,7 @@ function unitKpiAllMonthsSummaryHTML(){
   });
   const fleetPresent = fleetVals.filter(v=>v!==null);
   const fleetRow = `<tr style="border-top:2px solid rgba(255,199,44,.35);background:rgba(255,199,44,.04)">
-    <td colspan="2" style="padding:7px 10px;font-weight:700;white-space:nowrap;${stickyBg}">Fleet average</td>
+    <td style="padding:7px 10px;font-weight:700;white-space:nowrap;${stickyBg}">Fleet average</td>
     ${fleetVals.map((v,i) => cell(v,true,'',i>0?fleetVals[i-1]:null)).join('')}
     ${cell(fleetPresent.length ? mean(fleetPresent) : null, true, sepL)}
   </tr>`;
@@ -13429,7 +13423,6 @@ function unitKpiAllMonthsSummaryHTML(){
         <thead style="background:rgba(255,255,255,.04)">
           <tr>
             <th style="text-align:left;padding:8px 10px;white-space:nowrap;${stickyBg}">Unit</th>
-            <th style="text-align:left;padding:8px 8px;white-space:nowrap;">Type</th>
             ${head}
             <th style="text-align:center;padding:8px 8px;white-space:nowrap;${sepL}" title="Average of months with data">Average</th>
           </tr>
@@ -16398,16 +16391,6 @@ function renderDailyTable(){
 /* Scrollbar tambahan di atas tabel Record Daily Maintenance: lebar area geser dalamnya
    dibuat sama dengan lebar asli tabel, lalu posisi scroll disinkronkan dua arah dengan
    scrollbar bawaan di bawah tabel supaya menggeser salah satunya menggeser keduanya. */
-/* Sinkron dua scroller: hanya yang sedang digeser pengguna yang memimpin, sehingga momentum geser di HP tidak terpotong. */
-function linkScrollX(a, b){
-  let lead=null, idle=0;
-  const follow=(src,dst)=>src.addEventListener('scroll', ()=>{
-    if(lead && lead!==src) return;
-    lead=src; clearTimeout(idle); idle=setTimeout(()=>{ lead=null; },160);
-    if(Math.abs(dst.scrollLeft-src.scrollLeft)>1) dst.scrollLeft=src.scrollLeft;
-  }, {passive:true});
-  follow(a,b); follow(b,a);
-}
 function syncDailyTopScroll(){
   const top = document.getElementById('daily-scroll-top');
   const inner = document.getElementById('daily-scroll-top-inner');
@@ -16417,7 +16400,9 @@ function syncDailyTopScroll(){
   inner.style.width = table.scrollWidth + 'px';
   if(top.dataset.bound) return;
   top.dataset.bound = '1';
-  linkScrollX(top, wrap);
+  let syncing = false;
+  top.addEventListener('scroll', ()=>{ if(syncing) return; syncing=true; wrap.scrollLeft = top.scrollLeft; syncing=false; });
+  wrap.addEventListener('scroll', ()=>{ if(syncing) return; syncing=true; top.scrollLeft = wrap.scrollLeft; syncing=false; });
   window.addEventListener('resize', ()=>{ inner.style.width = table.scrollWidth + 'px'; });
 }
 /* Scrollbar tambahan di atas tabel lebar lainnya (Pre Inspection, P2H, Plan Service,
@@ -16434,7 +16419,9 @@ function attachTopScroll(prefix){
   inner.style.width = table.scrollWidth + 'px';
   if(top.dataset.bound) return;
   top.dataset.bound = '1';
-  linkScrollX(top, wrap);
+  let syncing = false;
+  top.addEventListener('scroll', ()=>{ if(syncing) return; syncing=true; wrap.scrollLeft = top.scrollLeft; syncing=false; });
+  wrap.addEventListener('scroll', ()=>{ if(syncing) return; syncing=true; top.scrollLeft = wrap.scrollLeft; syncing=false; });
   window.addEventListener('resize', ()=>{ inner.style.width = table.scrollWidth + 'px'; });
 }
 
@@ -22220,11 +22207,12 @@ function summaryCategoryBarChart(months, byCatMonth){
     `</div>` +
     `<div style="text-align:center; font-size:10px; color:var(--text-faint); margin-bottom:12px; letter-spacing:0.3px;">Klik kolom grafik untuk melihat keterangan detail</div>`;
 
-  const W = Math.max(440, months.length*116), H = 258, padL = 34, padR = 18, padT = 26, padB = 40;
+  const W = Math.max(560, months.length*66+52), H = 220, padL = 34, padR = 18, padT = 26, padB = 40;
   const baseY = H - padB, chartH = baseY - padT;
   const groupW = (W - padL - padR) / months.length;
   const barGap = 7;
-  const barW = Math.max(11, (groupW - barGap*(SUMMARY_CATEGORIES.length+1)) / SUMMARY_CATEGORIES.length);
+  const barW = Math.min(46, Math.max(11, (groupW - barGap*(SUMMARY_CATEGORIES.length+1)) / SUMMARY_CATEGORIES.length));
+  const barPad = (groupW - barW*SUMMARY_CATEGORIES.length - barGap*(SUMMARY_CATEGORIES.length-1)) / 2;
 
   const gridSteps = 4;
   let grid = '';
@@ -22252,7 +22240,7 @@ function summaryCategoryBarChart(months, byCatMonth){
     SUMMARY_CATEGORIES.forEach((c,ci)=>{
       const v = (byCatMonth[c.key] && byCatMonth[c.key][m]) || 0;
       const h = v ? Math.max(4, chartH * (v/niceMax)) : 0;
-      const x = groupX + barGap + ci*(barW+barGap);
+      const x = groupX + barPad + ci*(barW+barGap);
       const y = baseY - h;
       const hitY = padT;
       const hitH = chartH;
@@ -22267,10 +22255,10 @@ function summaryCategoryBarChart(months, byCatMonth){
         bars += `<text x="${(x+barW/2).toFixed(1)}" y="${(y-6).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="${c.color}" font-family="JetBrains Mono, monospace" style="pointer-events:none;">${v}</text>`;
       }
     });
-    labels += `<text x="${(groupX+groupW/2).toFixed(1)}" y="${(H-14).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" letter-spacing="0.5" fill="#B9C0C9" font-family="Oswald, sans-serif" style="text-transform:uppercase;">${summaryMonthLabel(m)}</text>`;
+    labels += `<text x="${(groupX+groupW/2).toFixed(1)}" y="${(H-14).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" letter-spacing="0.5" fill="#B9C0C9" font-family="Oswald, sans-serif" style="text-transform:uppercase;">${summaryMonthLabel(m).split(' ')[0]}</text>`;
   });
 
-  return `<div id="bcat-chart-wrap" style="position:relative; background:linear-gradient(165deg,#161b22 0%,#10141a 100%); border:1px solid var(--line); border-radius:12px; padding:22px 18px 14px;">
+  return `<div id="bcat-chart-wrap" class="bcat-chart-box" style="position:relative; background:linear-gradient(165deg,#161b22 0%,#10141a 100%); border:1px solid var(--line); border-radius:12px; padding:22px 18px 14px;">
     ${legend}
     <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block; overflow:visible;">
       ${defs}
@@ -23149,8 +23137,122 @@ function autoSyncMonthlyKpiAchievementDashboard(trendMonths, monthlyKpiDefs){
   }catch(e){ console.warn('autoSyncMonthlyKpiAchievementDashboard', e); }
 }
 
+let bcatYearValue = '';
+function onBcatYearChange(el){ bcatYearValue = el.value; renderDashboard(); }
+
+/** Grafik rekap tahunan bergaya "Avg Achievement": kurva halus Jan–Des, 1 garis per tahun (maks. 3 tahun).
+ *  Tahun terpilih digambar tebal + area + angka; tahun sebelumnya sebagai garis pembanding tipis. */
+function breakdownYearRecapTrend(years, byCatMonth, months, focus){
+  const W=720, H=260, L=48, R=22, T=46, B=36, base=H-B;
+  const upto = years.filter(y=>y<=focus).slice(-3);
+  const series = upto.map(y=>{
+    const last = Math.max(...months.filter(m=>m.slice(0,4)===y).map(m=>Number(m.slice(5))));
+    const first = Math.min(...months.filter(m=>m.slice(0,4)===y).map(m=>Number(m.slice(5))));
+    const pts = [];
+    for(let mo=first; mo<=last; mo++){
+      const key = y+'-'+String(mo).padStart(2,'0');
+      pts.push({ mo, v: SUMMARY_CATEGORIES.reduce((s,c)=>s+(byCatMonth[c.key][key]||0), 0) });
+    }
+    return { y, pts, n: months.filter(m=>m.slice(0,4)===y).length };
+  });
+  const main = series[series.length-1];
+  const avg = main.pts.reduce((s,p)=>s+p.v,0)/main.n;
+  const peak = Math.max(1, ...series.flatMap(s=>s.pts.map(p=>p.v)));
+  const step = Math.max(1, Math.ceil(peak/4 / Math.pow(10, Math.max(0, String(Math.ceil(peak/4)).length-1))) * Math.pow(10, Math.max(0, String(Math.ceil(peak/4)).length-1)));
+  const max = step*4;
+  const px = mo => L+16 + (mo-1)*(W-L-R-32)/11;
+  const py = v => base - v/max*(base-T);
+  const curve = pts => {  // Catmull-Rom; titik kontrol dijaga tidak turun di bawah garis nol
+    const q = pts.map(p=>[px(p.mo), py(p.v)]);
+    let d = `M${q[0][0].toFixed(1)} ${q[0][1].toFixed(1)}`;
+    for(let k=0;k<q.length-1;k++){
+      const a=q[k-1]||q[k], b=q[k], c=q[k+1], e=q[k+2]||c;
+      d += ` C${(b[0]+(c[0]-a[0])/6).toFixed(1)} ${Math.min(base,b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)} ${Math.min(base,c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`;
+    }
+    return d;
+  };
+  const txt = (x,y,s,size,fill,weight,anchor,font) => `<text x="${x}" y="${y}" text-anchor="${anchor||'middle'}" font-size="${size}" font-weight="${weight||500}" fill="${fill}" font-family="${font||'JetBrains Mono, monospace'}">${s}</text>`;
+  let grid = txt(16, 20, 'TOTAL PEKERJAAN · '+main.y, 10, '#7F8894', 500, 'start');
+  for(let k=0;k<=4;k++){
+    const y = py(step*k);
+    grid += `<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="rgba(255,255,255,${k?0.06:0.18})"/>` + txt(L-8, y+3.5, step*k, 10, '#6F7884', 500, 'end');
+  }
+  const names = ['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'];
+  names.forEach((m,k)=>{ grid += txt(px(k+1), H-14, m, 11, k+1===main.pts[main.pts.length-1].mo?'#FFFFFF':'#98A0AA', 600, 'middle', 'Oswald, sans-serif'); });
+  const oldColors = ['#8B7CC8','#A7B0BC'];
+  const older = series.slice(0,-1);
+  const oldLines = older.map((s,k)=>`<path d="${curve(s.pts)}" fill="none" stroke="${oldColors[k + 2 - older.length]}" stroke-width="1.8" stroke-dasharray="5 4" opacity=".75"/>`).join('');
+  const d = curve(main.pts);
+  const area = `<path d="${d} L${px(main.pts[main.pts.length-1].mo).toFixed(1)} ${base} L${px(main.pts[0].mo).toFixed(1)} ${base} Z" fill="url(#byrArea)"/>`;
+  const line = `<path d="${d}" transform="translate(0 4)" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="3.5"/>`
+    + `<path d="${d}" fill="none" stroke="url(#byrLine)" stroke-width="3" stroke-linecap="round"/>`;
+  const dots = main.pts.map(p=>{
+    const c = p.v>avg ? '#FFC72C' : '#5CFF8A', x = px(p.mo), y = py(p.v);
+    return `<g><title>${names[p.mo-1]} ${main.y}: ${p.v}</title><circle cx="${x}" cy="${y}" r="11" fill="${c}" opacity=".14"/><circle cx="${x}" cy="${y}" r="5.5" fill="#10202C" stroke="${c}" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="1.8" fill="${c}"/>`
+      + txt(x, y-15, p.v, 12, c, 700) + '</g>';
+  }).join('');
+  const ay = py(avg);
+  const avgLine = `<line x1="${L}" y1="${ay}" x2="${W-R}" y2="${ay}" stroke="#FFC72C" stroke-width="1.2" stroke-dasharray="6 5" opacity=".6"/>`
+    + txt(L-8, ay+3.5, 'Avg '+avg.toFixed(1), 9, '#FFC72C', 700, 'end');
+  const key = (color, label) => `<span><i style="background:${color}"></i>${label}</span>`;
+  return `<div class="bcat-chart-box byr-trend">
+    <svg data-d3="1" viewBox="0 0 ${W} ${H}" role="img" aria-label="Yearly recap breakdown category" style="width:100%;height:auto;display:block;overflow:visible">
+      <defs><linearGradient id="byrArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E9BE6" stop-opacity=".34"/><stop offset="1" stop-color="#2E9BE6" stop-opacity=".02"/></linearGradient>
+      <linearGradient id="byrLine" gradientUnits="userSpaceOnUse" x1="${L}" y1="0" x2="${W-R}" y2="0"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs>
+      ${grid}${area}${oldLines}${avgLine}${line}${dots}
+    </svg>
+    <div class="byr-key">${key('#38BDF8', main.y)}${older.map((s,k)=>key(oldColors[k + 2 - older.length], s.y)).join('')}${key('#FFC72C','Di atas rata-rata')}${key('#5CFF8A','Rata-rata atau di bawahnya')}</div>
+  </div>`;
+}
+
+/** Rekap per tahun: otomatis bertambah 1 baris & 1 grup kolom setiap pergantian tahun. */
+function buildBreakdownYearRecapHTML(allMonths, byCatMonth, focusYear){
+  const years = Array.from(new Set(allMonths.map(m=>m.slice(0,4))));
+  if(!years.length) return '';
+  const byCatYear = {};
+  SUMMARY_CATEGORIES.forEach(c=>{
+    byCatYear[c.key] = {};
+    allMonths.forEach(m=>{ const y = m.slice(0,4); byCatYear[c.key][y] = (byCatYear[c.key][y]||0) + (byCatMonth[c.key][m]||0); });
+  });
+  const td = (html, style) => '<td style="text-align:center;'+(style||'')+'">'+html+'</td>';
+  const nowYear = String(new Date().getFullYear());
+  let prev = null;
+  const rows = years.map(y=>{
+    const total = SUMMARY_CATEGORIES.reduce((s,c)=>s+byCatYear[c.key][y], 0);
+    const n = allMonths.filter(m=>m.slice(0,4)===y).length;
+    // dibandingkan per rata-rata bulanan supaya tahun yang belum penuh tetap sebanding
+    const avg = Number((total/n).toFixed(1));
+    const diff = prev===null ? null : Number((avg-prev).toFixed(1));
+    prev = avg;
+    return '<tr>' + td(y+(y===nowYear?' <small style="color:var(--text-faint)">(berjalan)</small>':''), 'font-weight:700;')
+      + SUMMARY_CATEGORIES.map(c=>td(byCatYear[c.key][y]||'—', 'font-weight:600;')).join('')
+      + td(total, 'font-weight:700;color:var(--yellow);')
+      + td((total/n).toFixed(1), 'font-weight:700;')
+      + td(diff===null ? '—' : (diff>0?'▲ +':diff<0?'▼ −':'')+Math.abs(diff), diff>0?'color:#E5484D;':diff<0?'color:#4CAF6D;':'')
+      + '</tr>';
+  }).join('');
+  const table = '<table class="dash-sum-table"><thead><tr><th style="text-align:center;">Year</th>'
+    + SUMMARY_CATEGORIES.map(c=>'<th style="text-align:center;color:'+c.color+';">'+c.label+'</th>').join('')
+    + '<th style="text-align:center;color:var(--yellow);">Total</th><th style="text-align:center;">Avg / Month</th><th style="text-align:center;">Avg vs Prev. Year</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  return `<div class="dash-mid-grid q-pair bcat-pair">
+    <div class="dash-panel">
+      <div class="dash-panel-title">Yearly Recap Breakdown Category</div>
+      ${breakdownYearRecapTrend(years, byCatMonth, allMonths, focusYear)}
+    </div>
+    <div class="dash-panel">
+      <div class="dash-panel-title">Summary Yearly Recap Breakdown Category</div>
+      <div class="bcat-tablewrap">${table}</div>
+    </div>
+  </div>`;
+}
+
 function buildSummaryCategoryDashboardSectionHTML(){
-  const { months, byCatMonth } = collectBreakdownCategoryData();
+  const { months: allMonths, byCatMonth } = collectBreakdownCategoryData();
+  const years = Array.from(new Set(allMonths.map(m=>m.slice(0,4))));
+  const nowYear = String(new Date().getFullYear());
+  const year = years.includes(bcatYearValue) ? bcatYearValue : (years.includes(nowYear) ? nowYear : (years[years.length-1] || nowYear));
+  const months = allMonths.filter(m=>m.slice(0,4)===year);
+  const yearSelect = years.length ? `<select class="trend-quarter-select" style="width:110px;" onchange="onBcatYearChange(this)" title="Filter tahun">${years.map(y=>`<option value="${y}" ${y===year?'selected':''}>${y}</option>`).join('')}</select>` : '';
 
   const chartHtml = months.length
     ? summaryCategoryBarChart(months, byCatMonth)
@@ -23190,7 +23292,7 @@ function buildSummaryCategoryDashboardSectionHTML(){
       '<td style="text-align:center;font-weight:700;color:var(--yellow);font-size:13px;">'+grand+'</td></tr>';
 
     tableHtml = `<table class="dash-sum-table">
-      <thead><tr><th>Breakdown Category</th>${months.map(m=>'<th title="'+m+'" style="text-align:center;">'+summaryMonthLabel(m)+'</th>').join('')}<th style="text-align:center;color:var(--yellow);">Average</th><th style="text-align:center;color:var(--yellow);">Total</th></tr></thead>
+      <thead><tr><th>Breakdown Category</th>${months.map(m=>'<th title="'+summaryMonthLabel(m)+'" style="text-align:center;">'+summaryMonthLabel(m).split(' ')[0]+'</th>').join('')}<th style="text-align:center;color:var(--yellow);">Average</th><th style="text-align:center;color:var(--yellow);">Total</th></tr></thead>
       <tbody>${bodyRows}${totalRow}</tbody>
     </table>`;
   }
@@ -23198,11 +23300,12 @@ function buildSummaryCategoryDashboardSectionHTML(){
   // Auto sync diam-diam ke sheet "Dashboard" (dibatasi TTL, tidak memblokir render UI)
   autoSyncBreakdownCategoryDashboard();
 
-  return `<div class="dash-mid-grid">
+  return `<div class="dash-mid-grid q-pair bcat-pair">
     <div class="dash-panel">
       <div class="chart-panel-title-row">
         <div class="dash-panel-title" style="margin-bottom:0;">Breakdown Category per Month</div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          ${yearSelect}
           <span id="bcat-sync-status" style="font-size:9px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.5px;"></span>
           <button type="button" class="btn small sync-only-fahmi" onclick="if(typeof isFahmiFanani==='function' &amp;&amp; isFahmiFanani()){ syncBreakdownCategoryToSheets({manual:true}); } else { alert('Fitur Sync hanya tersedia untuk user Fahmi Fanani.'); }" title="Kirim chart &amp; tabel summary Breakdown Category ke sheet &quot;Dashboard&quot; di spreadsheet Maintenance">☁ Auto Sync</button>
         </div>
@@ -23211,9 +23314,10 @@ function buildSummaryCategoryDashboardSectionHTML(){
     </div>
     <div class="dash-panel">
       <div class="dash-panel-title">Summary Breakdown Category per Month</div>
-      <div style="overflow-x:auto;">${tableHtml}</div>
+      <div class="bcat-tablewrap">${tableHtml}</div>
     </div>
-  </div>`;
+  </div>
+  ${buildBreakdownYearRecapHTML(allMonths, byCatMonth, year)}`;
 }
 
 /** Tabel ringkasan Mechanic Activity semua bulan:
@@ -23701,7 +23805,7 @@ function kpiPremiumRingSVG(pct, color){
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="url(#${uid}g)" stroke-width="${sw}"
       stroke-linecap="round" stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}"
       transform="rotate(-90 ${cx} ${cy})" filter="url(#${uid}gl)"
-      style="transition:stroke-dasharray .4s ease"/>
+      style="transition:stroke-dasharray 1.6s ease"/>
   </svg>`;
 }
 
@@ -24168,7 +24272,7 @@ function service4DChartSVG(stats){
     axis += `<line x1="${x.toFixed(1)}" y1="${top}" x2="${x.toFixed(1)}" y2="${top+plotH}" stroke="#252932" stroke-width="1"/>`;
     axis += `<text x="${x.toFixed(1)}" y="${H-12}" text-anchor="middle" fill="#5C636B" font-size="9" font-family="JetBrains Mono,monospace">${Math.round(t*maxT)}</text>`;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block">${axis}${bars}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block" data-hbar="1">${axis}${bars}</svg>`;
 }
 
 function serviceTypeMiniBarsSVG(stats){
@@ -24186,7 +24290,7 @@ function serviceTypeMiniBarsSVG(stats){
     html += `<rect x="${left}" y="${y+2}" width="${w.toFixed(1)}" height="12" fill="#FFC72C" rx="2"/>`;
     html += `<text x="${left+plotW+4}" y="${y+11}" fill="#EDEEF0" font-size="9" font-family="JetBrains Mono,monospace">${Math.round(pct*100)}%</text>`;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block">${html}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block" data-hbar="1">${html}</svg>`;
 }
 
 function buildServiceAchievementTableHTML(stats){
@@ -24252,7 +24356,7 @@ function dashTopbar(label, selectHtml){
    (.dash-panel-title) yang ada di dalamnya, lalu disembunyikan/ditampilkan sesuai topbar aktif. */
 let activeDashboardTab = 'breakdown';
 const DASH_TAB_GROUPS = {
-  breakdown:   ['breakdown category per month', 'summary breakdown category per month'],
+  breakdown:   ['breakdown category per month', 'summary breakdown category per month', 'yearly recap breakdown category'],
   service:     ['dashboard service', 'service achievement'],
   kpi:         ['kpi maintenance summary'],
   monthlykpi:  ['monthly kpi achievement'],
@@ -24778,7 +24882,7 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
       });
 
       const uid = 'mka'+Math.floor(Math.random()*1e6);
-      const W = 900, H = 300, padL = 46, padR = 40, padT = 40, padB = 42;
+      const W = 720, H = 230, padL = 46, padR = 30, padT = 36, padB = 36;
       const chartW = W-padL-padR, chartH = H-padT-padB;
       const niceMax = 110; // skala tetap 0–110% agar nilai >100% tetap punya headroom
       const xAt = i => padL + (n<=1 ? chartW/2 : (i/(n-1))*chartW);
@@ -24811,11 +24915,11 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
 
       // Aura lembut di tiap titik (halo blur besar + cincin tipis) sebelum dot solid, memberi
       // kesan "glow" premium tanpa mengganggu keterbacaan angka.
-      const auras = pts.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" class="mka-pt" r="9" fill="${p.color}" opacity="0.16" filter="url(#${uid}-soft)"/>`).join('');
+      const auras = pts.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="9" fill="${p.color}" opacity="0.16" filter="url(#${uid}-soft)"/>`).join('');
 
       const dots = pts.map(p=>`
-        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" class="mka-pt" r="5" fill="#14161a" stroke="${p.color}" stroke-width="2.2"/>
-        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" class="mka-pt" r="2" fill="${p.color}"/>`).join('');
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#14161a" stroke="${p.color}" stroke-width="2.2"/>
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2" fill="${p.color}"/>`).join('');
 
       // Value label dibungkus "glass pill" tipis supaya kontras & premium, lebar menyesuaikan
       // jumlah digit (2 vs 3 angka + simbol %).
@@ -24827,7 +24931,7 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
         return `<g>
           
 
-          <text class="mka-val" x="${p.x.toFixed(1)}" y="${(py+pillH/2+3.8).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700"
+          <text x="${p.x.toFixed(1)}" y="${(py+pillH/2+3.8).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700"
             fill="${p.color}" font-family="JetBrains Mono, monospace" style="text-shadow:0 0 6px ${p.color}55">${txt}</text>
         </g>`;
       }).join('');
@@ -24848,7 +24952,7 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
           background:radial-gradient(130% 160% at 12% -10%, rgba(56,189,248,0.08), rgba(255,255,255,0.012) 55%, transparent 100%), rgba(255,255,255,0.008);
           border:1px solid rgba(255,255,255,0.07);
           box-shadow:inset 0 1px 0 rgba(255,255,255,0.05), 0 12px 32px rgba(0,0,0,0.28);">
-          <svg class="mka-chart" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;overflow:visible">
+          <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;overflow:visible">
             <defs>
               <linearGradient id="${uid}-line" x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0%" stop-color="#7DD3FC"/>
@@ -24875,9 +24979,9 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
               stroke="rgba(255,199,44,0.55)" stroke-width="1.4" stroke-dasharray="6 5"/>
             <text x="${(padL-10).toFixed(1)}" y="${(yAt(90)+3.5).toFixed(1)}" text-anchor="end" font-size="9" fill="#FFC72C"
               font-family="JetBrains Mono, monospace" font-weight="600">Tgt 90%</text>
-            <path class="mka-area" d="${areaPath}" fill="url(#${uid}-area)" stroke="none"/>
+            <path d="${areaPath}" fill="url(#${uid}-area)" stroke="none"/>
             ${auras}
-            <path class="mka-line" pathLength="1" d="${linePath}" fill="none" stroke="url(#${uid}-line)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#${uid}-glow)"/>
+            <path d="${linePath}" fill="none" stroke="url(#${uid}-line)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#${uid}-glow)"/>
             ${dots}
             ${valueLabels}
             ${xLabels}
@@ -24915,7 +25019,7 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
         <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="url(#avgRingGrad)" stroke-width="${stroke}"
           stroke-linecap="round" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}"
           transform="rotate(-90 ${size/2} ${size/2})" filter="url(#avgRingGlow)"
-          style="transition:stroke-dasharray .4s ease"/>
+          style="transition:stroke-dasharray 1.6s ease"/>
         <text x="50%" y="46%" text-anchor="middle" dominant-baseline="middle"
           font-family="Oswald,sans-serif" font-size="28" font-weight="700" fill="#EDEEF0">${pct.toFixed(1)}%</text>
         <text x="50%" y="62%" text-anchor="middle" dominant-baseline="middle"
@@ -24996,7 +25100,8 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
         </div>
 
         <!-- Chart + Average Ring (Layout 1 hero) -->
-        <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center;margin-bottom:16px">
+        <div class="mka-split">
+        <div class="mka-hero">
           <div style="min-width:0">${monthlyAchievement4DSVG()}</div>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 8px;background:radial-gradient(ellipse at 50% 30%,rgba(255,199,44,0.08),transparent 70%),linear-gradient(165deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.08);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04)">
             ${contribDonutSVG({ t1: overallAvg.toFixed(1)+'%', t2: 'AVG ACHIEVEMENT', segs: monthlyKpiDefs.map(d=>({
@@ -25010,11 +25115,12 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
           </div>
         </div>
 
+        <div class="mka-side">
         <!-- Legend chips -->
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${legend}</div>
 
         <!-- Heatmap table (Layout 6 style) -->
-        <div style="overflow-x:auto;border:1px solid rgba(255,255,255,0.08);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.2)">
+        <div class="mka-tablewrap" style="overflow-x:auto;border:1px solid rgba(255,255,255,0.08);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.2)">
           <table class="dash-sum-table" style="min-width:100%;margin:0;border-collapse:separate;border-spacing:0">
             <thead>
               <tr style="background:rgba(255,255,255,0.04)">
@@ -25040,6 +25146,7 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
           <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:2px;background:rgba(255,107,53,0.5);display:inline-block"></i> 70 – 79% Warning</span>
           <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:2px;background:rgba(229,72,77,0.55);display:inline-block"></i> &lt; 70% Needs Improvement</span>
         </div>
+        </div></div>
       </div>`;
 
     return { chartSvg, tableHtml };
@@ -25450,10 +25557,8 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
   // [KPI] [Target] [Q1..Qn] [Value] [Status].
   // Tidak mengambil data KPI satu-per-satu ke dalam sel Quarter; hanya rata-rata
   // achievement per Quarter yang ditempatkan pada kolom Quarter masing-masing.
-  const quarterAverageCellList = quarterAveragePctByQuarter.map((avg,ai) => {
-    const prev = ai>0 ? quarterAveragePctByQuarter[ai-1] : null;
-    const txt = (Number.isFinite(avg) ? avg.toFixed(1) + '%' : '—') +
-      ((Number.isFinite(avg) && Number.isFinite(prev)) ? kpiTrendArrow('up', avg, prev, 'triwulan sebelumnya') : '');
+  const quarterAverageCellList = quarterAveragePctByQuarter.map(avg => {
+    const txt = Number.isFinite(avg) ? avg.toFixed(1) + '%' : '—';
     return `<td class="quarter-average-cell" style="text-align:center;font-family:JetBrains Mono,monospace;font-weight:700;color:${Number.isFinite(avg) ? cellColor(avg) : 'var(--text-faint)'};white-space:nowrap">${txt}</td>`;
   });
 
@@ -25539,204 +25644,7 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
       table: _qTable
     };
   }catch(_e){ console.warn('quarter sync data gagal', _e); }
-  function quarterContinuousSummarySVG(series){
-    const list = Array.isArray(series) ? series : [];
-    if(!list.length){
-      return `<div style="padding:48px 20px;text-align:center;color:var(--text-faint);font-size:12px;font-family:JetBrains Mono,monospace">Belum ada data GRAFIK QUARTER.</div>`;
-    }
-    /* Warna unik per Quarter — Q1, Q2, Q3, Q4 (dan seterusnya berulang) */
-    const QUARTER_PALETTE = [
-      '#4A90D9', /* Q1 — Blue */
-      '#FFC72C', /* Q2 — Gold */
-      '#4CAF6D', /* Q3 — Green */
-      '#FF6B35', /* Q4 — Orange */
-      '#A678FF', /* Q5+ cycle */
-      '#00D9FF',
-      '#E5484D',
-      '#FF9FC8'
-    ];
-    function quarterBarColor(b, index){
-      const qNum = parseInt(String(b.label||'').replace(/\D/g,''), 10)
-        || parseInt(String(b.qVal||'').split('-Q')[1], 10)
-        || (index + 1);
-      return QUARTER_PALETTE[(Math.max(1, qNum) - 1) % QUARTER_PALETTE.length];
-    }
-    function statusColor(pct){
-      if(pct>=100) return '#4CAF6D';
-      if(pct>=80) return '#FFC72C';
-      return '#E5484D';
-    }
-    function statusLabel(pct){
-      if(pct>=100) return 'ACHIEVED';
-      if(pct>=80) return 'ON TRACK';
-      return 'BELOW';
-    }
-    /* Pengelompokan bulan per quarter */
-    function quarterMonthRange(b){
-      const qNum = parseInt(String(b.label||'').replace(/\D/g,''), 10)
-        || parseInt(String(b.qVal||'').split('-Q')[1], 10)
-        || 0;
-      const map = {
-        1: 'Jan–Mar',
-        2: 'Apr–Jun',
-        3: 'Jul–Sep',
-        4: 'Okt–Des'
-      };
-      const n = ((qNum - 1) % 4) + 1;
-      return map[n] || '';
-    }
-
-    const W = Math.max(520, 96*list.length + 120);
-    const H = 320, padL = 52, padR = 28, padT = 28, padB = 68, cap = 130;
-    const n = list.length;
-    const gap = Math.max(18, Math.min(32, 240/Math.max(1,n)));
-    const barW = Math.min(46, Math.max(30, (W-padL-padR-gap*(n-1))/Math.max(1,n)));
-    const depthX = 9, depthY = 7;
-    const total = barW*n + gap*(n-1) + depthX;
-    const startX = padL + Math.max(0, (W-padL-padR-total)/2);
-    const baseY = H - padB;
-    const chartH = H - padT - padB - depthY;
-    const yAt = (v)=> padT + chartH * (1 - Math.min(cap, Math.max(0,v))/cap);
-    const targetY = yAt(100);
-    const trackY = yAt(80);
-
-    function shade(hex, f){
-      const c = String(hex||'#4A90D9').replace('#','');
-      if(c.length!==6) return hex;
-      const r = Math.min(255, Math.max(0, Math.round(parseInt(c.slice(0,2),16)*f)));
-      const g = Math.min(255, Math.max(0, Math.round(parseInt(c.slice(2,4),16)*f)));
-      const b = Math.min(255, Math.max(0, Math.round(parseInt(c.slice(4,6),16)*f)));
-      return `rgb(${r},${g},${b})`;
-    }
-
-    const zones = `
-      <rect x="${padL}" y="${padT}" width="${W-padL-padR}" height="${(targetY-padT).toFixed(1)}" fill="url(#zoneGreen)"/>
-      <rect x="${padL}" y="${targetY.toFixed(1)}" width="${W-padL-padR}" height="${(trackY-targetY).toFixed(1)}" fill="url(#zoneGold)"/>
-      <rect x="${padL}" y="${trackY.toFixed(1)}" width="${W-padL-padR}" height="${(baseY-trackY).toFixed(1)}" fill="url(#zoneRed)"/>
-    `;
-
-    const gridVals = [0, 25, 50, 75, 80, 100, 125];
-    const yTicks = gridVals.map(v=>{
-      const y = yAt(v);
-      const isTrack = v===80;
-      const stroke = isTrack ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.045)';
-      const dash = isTrack ? 'stroke-dasharray="3 5"' : '';
-      const sw = '1';
-      const labelFill = isTrack ? '#6a7280' : '#5C636B';
-      const fw = '500';
-      const fs = '9';
-      return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="${stroke}" stroke-width="${sw}" ${dash}/>
-        <text x="${padL-10}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="${fs}" font-weight="${fw}" fill="${labelFill}" font-family="JetBrains Mono, monospace">${v}</text>`;
-    }).join('');
-
-    const baseline = `<line x1="${padL}" y1="${baseY}" x2="${W-padR}" y2="${baseY}" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
-      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${baseY}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>`;
-
-    const targetBadge = ''; /* target line & label removed */
-
-    const points = [];
-    const bars = list.map((b,i)=>{
-      const pct = Number(b.pct)||0;
-      const color = quarterBarColor(b, i); /* warna unik per Q — bukan status */
-      const h = Math.max(10, chartH * Math.min(pct, cap)/cap);
-      const x = startX + i*(barW+gap);
-      const y = baseY - h;
-      const cx = x + barW/2 + depthX*0.2;
-      const cy = y - depthY*0.35;
-      points.push({x:cx, y:cy, pct, color, active:!!b.isActive});
-
-      const front = shade(color, 1);
-      const side = shade(color, 0.55);
-      const topC = shade(color, 1.18);
-      const uid = 'qex'+i;
-      const topPts = `${x},${y} ${x+depthX},${y-depthY} ${x+barW+depthX},${y-depthY} ${x+barW},${y}`;
-      const sidePts = `${x+barW},${y} ${x+barW+depthX},${y-depthY} ${x+barW+depthX},${baseY-depthY} ${x+barW},${baseY}`;
-
-      /* Highlight aktif dihapus — tanpa outline kuning / bayangan */
-      const activeRing = '';
-
-      const labelFill = b.isActive ? '#FFC72C' : '#D0D5DC';
-
-      return `<g style="cursor:pointer" onclick="(function(){const s=document.querySelector('.dash-quarter-select');if(s){s.value='${b.qVal}';if(typeof onKpiTrendQuarterChange==='function')onKpiTrendQuarterChange(s);}})()">
-        <title>${b.fullLabel||b.label} · ${pct.toFixed(1)}% · ${statusLabel(pct)}</title>
-        ${activeRing}
-        <polygon points="${sidePts}" fill="${side}"/>
-        <polygon points="${topPts}" fill="${topC}" opacity="0.96"/>
-        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="url(#${uid})" rx="1.5"/>
-        <defs>
-          <linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/>
-            <stop offset="12%" stop-color="${front}" stop-opacity="1"/>
-            <stop offset="100%" stop-color="${front}" stop-opacity="0.72"/>
-          </linearGradient>
-        </defs>
-        <text x="${cx.toFixed(1)}" y="${(cy-14).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="800" fill="${color}" font-family="JetBrains Mono, monospace">${pct.toFixed(0)}%</text>
-        <text x="${(x+barW/2).toFixed(1)}" y="${H-42}" text-anchor="middle" font-size="13" font-weight="700" fill="${labelFill}" font-family="Oswald, sans-serif" letter-spacing="0.8">${b.label}</text>
-        <text x="${(x+barW/2).toFixed(1)}" y="${H-27}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#9AA0A8" font-family="JetBrains Mono, monospace">${quarterMonthRange(b)}</text>
-        <text x="${(x+barW/2).toFixed(1)}" y="${H-12}" text-anchor="middle" font-size="9" fill="#6a7280" font-family="JetBrains Mono, monospace">${b.year||''}</text>
-      </g>`;
-    }).join('');
-
-    let trendPath = '';
-    let trendDots = '';
-    if(points.length >= 2){
-      const d = points.map((p,i)=> (i===0?'M':'L')+p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
-      trendPath = `
-        <path d="${d}" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="${d}" fill="none" stroke="url(#trendLineGrad)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      `;
-      trendDots = points.map(p=>`
-        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.active?5:3.8}" fill="${p.color}" stroke="#0c1016" stroke-width="2"/>
-      `).join('');
-    }
-
-    const header = `<g>
-      <text x="${padL}" y="16" font-size="9.5" font-weight="600" fill="#7A8490" font-family="JetBrains Mono, monospace" letter-spacing="1">KPI QUARTER · AVG ACHIEVEMENT %</text>
-    </g>`;
-
-    const defs = `<defs>
-      <linearGradient id="zoneGreen" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#4CAF6D" stop-opacity="0.08"/>
-        <stop offset="100%" stop-color="#4CAF6D" stop-opacity="0.015"/>
-      </linearGradient>
-      <linearGradient id="zoneGold" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#FFC72C" stop-opacity="0.06"/>
-        <stop offset="100%" stop-color="#FFC72C" stop-opacity="0.015"/>
-      </linearGradient>
-      <linearGradient id="zoneRed" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#E5484D" stop-opacity="0.04"/>
-        <stop offset="100%" stop-color="#E5484D" stop-opacity="0.01"/>
-      </linearGradient>
-      <linearGradient id="trendLineGrad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#4A90D9" stop-opacity="0.75"/>
-        <stop offset="50%" stop-color="#FFC72C" stop-opacity="0.85"/>
-        <stop offset="100%" stop-color="#4CAF6D" stop-opacity="0.75"/>
-      </linearGradient>
-    </defs>`;
-
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width:100%;max-width:900px;height:320px;display:block;margin:0 auto;overflow:visible">
-      ${defs}
-      ${zones}
-      ${yTicks}
-      ${baseline}
-      ${targetBadge}
-      ${bars}
-      ${trendPath}
-      ${trendDots}
-      ${header}
-    </svg>`;
-  }
-
-  /** Build premium shell HTML (stats + chart) for GRAFIK QUARTER. */
-  function quarterChartExcellenceHtml(series, chartSvg){
-    /* Kartu statistik di atas grafik (Average/Best/Lowest/Selected) dihapus */
-    return `<div class="quarter-chart-medium">${chartSvg||''}</div>`;
-  }
-
-  const _qChartSvg = quarterContinuousSummarySVG(quarterSummarySeries);
-  const quarterContinuousChartHtml = (typeof quarterChartExcellenceHtml==='function')
-    ? quarterChartExcellenceHtml(quarterSummarySeries, _qChartSvg)
-    : _qChartSvg;
+  const quarterContinuousChartHtml = q3dQuarterChart(quarterSummarySeries);
   const QUARTER_LEGEND_PALETTE = ['#4A90D9','#FFC72C','#4CAF6D','#FF6B35','#A678FF','#00D9FF','#E5484D','#FF9FC8'];
   const quarterDonutLegend = quarterSummarySeries.map((b, idx)=>{
     const qNum = parseInt(String(b.label||'').replace(/\D/g,''), 10)
@@ -25984,7 +25892,7 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
         </div>
       </div>
     </div>
-    <div class="dash-mid-grid">
+    <div class="dash-mid-grid q-pair">
       <div class="dash-panel">
         ${dashTopbar('Triwulan', quarterSelectHtml)}
         <div class="chart-panel-title-row">
@@ -25996,7 +25904,6 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
             <span><span style="width:12px;height:4px;border-radius:2px;background:#4CAF6D;display:inline-block"></span>≥100% Achieved</span>
             <span><span style="width:12px;height:4px;border-radius:2px;background:#FFC72C;display:inline-block"></span>80–99% On Track</span>
             <span><span style="width:12px;height:4px;border-radius:2px;background:#E5484D;display:inline-block"></span>&lt;80% Below</span>
-            <span><span style="width:14px;height:2px;border-radius:1px;background:linear-gradient(90deg,#4A90D9,#FFC72C,#4CAF6D);display:inline-block"></span>Trend Line</span>
           </div>
         </div>
       </div>
@@ -26067,10 +25974,10 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
             <span style="font-size:9px;color:var(--green);text-transform:uppercase;letter-spacing:.5px;display:inline-flex;align-items:center;gap:4px"><span class="status-dot" style="margin-right:0"></span>Live</span>
           </div>
         </div>
-                <div style="margin-bottom:16px">${(typeof unitKpiPeriodChartSVG === 'function' && months[0]) ? unitKpiPeriodChartSVG(months[0]) : ''}</div>
-        <div class="dash-panel-title" style="margin-bottom:8px;font-size:12px">KPI Data per Unit</div>
-        ${tableHtml}
-        ${(typeof unitKpiAllMonthsSummaryHTML === 'function') ? unitKpiAllMonthsSummaryHTML() : ''}
+                <div class="uk-wrap">${(typeof unitKpiPeriodChartSVG === 'function' && months[0]) ? unitKpiPeriodChartSVG(months[0], {
+          data: '<div class="dash-panel-title" style="margin-bottom:8px;font-size:12px">KPI Data per Unit</div>' + tableHtml,
+          summary: (typeof unitKpiAllMonthsSummaryHTML === 'function') ? unitKpiAllMonthsSummaryHTML() : ''
+        }) : tableHtml}</div>
       </div>
     </div>`;
     })()}
@@ -26377,57 +26284,184 @@ function getQuarterRange(qVal){
  *  Tabel 1: per KPI x 3 bulan + nilai triwulan + achievement + status.
  *  Tabel 2: per unit (ranking) — MA/PA/MTBS/MTTR/PMR/SA triwulan + Avg Achievement per bulan & triwulan.
  *  Semua angka memakai fungsi yang sama dengan Monthly KPI / KPI Unit, jadi selalu sinkron. */
-/* Grafik batang 3D (Quarter). groups: [{label, note, noteColor, bars:[{v (persen|null), color, tip}]}] */
-function quarter3DChartHTML(title, groups, legend){
-  const has = groups.some(g=>g.bars.some(b=>Number.isFinite(b.v)));
-  if(!has) return '';
-  const uid = 'q3d' + Math.floor(Math.random()*1e6);
-  const n = groups.length, per = groups[0].bars.length;
-  const bw = per>1 ? 22 : 40, gap = 4, d = per>1 ? 8 : 12;
-  const groupW = Math.max(per*bw + (per-1)*gap + d + 34, 96);
-  const padL = 44, padR = 16, padT = 34, chartH = 190, padB = 46;
-  const W = Math.max(720, padL + padR + n*groupW), H = padT + chartH + padB;
-  const slot = (W-padL-padR)/n, base = padT + chartH;
-  const top = Math.max(110, ...groups.flatMap(g=>g.bars.map(b=>Number(b.v)||0)));
-  const yAt = v => base - chartH*Math.max(0,v)/top;
-  const FM = "'JetBrains Mono',monospace";
-  const grid = [0,25,50,75,100].map(t=>{ const y=yAt(t);
-    return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="${t===100?'rgba(255,199,44,.55)':'rgba(255,255,255,.07)'}" ${t===100?'stroke-dasharray="6 5"':''}/>`+
-      `<line x1="${padL}" y1="${y}" x2="${padL+d}" y2="${y-d*0.7}" stroke="rgba(255,255,255,.07)"/>`+
-      `<text x="${padL-8}" y="${y+3}" text-anchor="end" font-size="9" fill="#7b838c" font-family="${FM}">${t}</text>`;
-  }).join('');
-  const colors = Array.from(new Set(groups.flatMap(g=>g.bars.map(b=>b.color))));
-  const defs = colors.map((c,i)=>`<linearGradient id="${uid}-${i}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c}"/><stop offset=".35" stop-color="${c}" stop-opacity=".95"/><stop offset="1" stop-color="${c}" stop-opacity=".62"/></linearGradient>`).join('');
-  let seq = 0;
-  const body = groups.map((g,gi)=>{
-    const cx = padL + slot*gi + slot/2;
-    let x = cx - (per*bw + (per-1)*gap + d)/2;
-    const bars = g.bars.map(b=>{
-      const x0 = x; x += bw + gap;
-      if(!Number.isFinite(b.v)) return `<text x="${x0+bw/2}" y="${base-6}" text-anchor="middle" font-size="11" fill="#6B7178">–</text>`;
-      const h = Math.max(3, base-yAt(b.v)), y = base-h, c = b.color, i = colors.indexOf(c), delay = (seq++)*70;
-      return `<g class="q3d-bar" data-delay="${delay}"><title>${escUH(b.tip)}</title>`+
-        `<polygon points="${x0+bw},${y} ${x0+bw+d},${y-d*0.7} ${x0+bw+d},${base-d*0.7} ${x0+bw},${base}" fill="${c}" style="filter:brightness(.55)"/>`+
-        `<polygon points="${x0},${y} ${x0+d},${y-d*0.7} ${x0+bw+d},${y-d*0.7} ${x0+bw},${y}" fill="${c}" style="filter:brightness(1.35)"/>`+
-        `<rect x="${x0}" y="${y}" width="${bw}" height="${h}" fill="url(#${uid}-${i})"/>`+
-        `<rect x="${x0+3}" y="${y}" width="${Math.max(2,bw*0.14)}" height="${h}" fill="#fff" opacity=".22"/></g>`+
-        `<text class="q3d-val" data-delay="${delay+500}" x="${x0+bw/2+d/2}" y="${y-d*0.7-5}" text-anchor="middle" font-size="${per>1?9:12}" font-weight="700" fill="#EDEEF0" font-family="${FM}">${b.v.toFixed(0)}${per>1?'':'%'}</text>`;
-    }).join('');
-    return bars +
-      `<text x="${cx}" y="${base+18}" text-anchor="middle" font-size="12" font-weight="700" fill="#F0F3F7" font-family="'Oswald',sans-serif" letter-spacing=".6">${escUH(g.label)}</text>`+
-      (g.note ? `<text x="${cx}" y="${base+34}" text-anchor="middle" font-size="10" font-weight="700" fill="${g.noteColor||'#9AA0A8'}" font-family="${FM}">${escUH(g.note)}</text>` : '');
-  }).join('');
-  const legendHtml = (legend||[]).map(l=>`<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:2px;background:${l.color}"></i>${escUH(l.label)}</span>`).join('');
-  return `<div style="border:1px solid rgba(255,255,255,.08);border-radius:12px;background:radial-gradient(120% 140% at 15% 0%,rgba(56,189,248,.10),transparent 60%),rgba(255,255,255,.015);padding:12px 10px 8px;margin-bottom:10px">
-    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:600 10px ${FM};color:#AEB6C0;margin-bottom:4px"><span>${escUH(title)}</span><span style="display:flex;gap:10px;flex-wrap:wrap">${legendHtml}</span></div>
-    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
-      <svg class="q3d" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:560px;height:auto;display:block;overflow:visible">
-        <defs>${defs}</defs>
-        <polygon points="${padL},${base} ${padL+d},${base-d*0.7} ${W-padR+d},${base-d*0.7} ${W-padR},${base}" fill="rgba(255,255,255,.08)"/>
-        ${grid}${body}
-      </svg>
-    </div>
-  </div>`;
+/* ===== Grafik 3D tab Quarter Summary (SVG) ===== */
+let q3dUid = 0;
+const Q3D_FONT = "'JetBrains Mono',monospace";
+const q3dColor = v => v>=100 ? '#3FBF74' : v>=80 ? '#F5B81F' : '#E5484D';
+const q3dText = (x,y,t,size,fill,weight,anchor,extra) => `<text x="${x}" y="${y}" text-anchor="${anchor||'middle'}" font-size="${size}" font-weight="${weight||600}" fill="${fill}" font-family="${Q3D_FONT}" ${extra||''}>${t}</text>`;
+/* data-d3 = sudah 3D, jangan diolah lagi oleh lapisan 3D Dashboard */
+function q3dSvg(W,H,minW,label,body,id){
+  const grad = (name,x2,y2,stops) => `<linearGradient id="${id}${name}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(s=>`<stop offset="${s[0]}" stop-color="${s[1]}" stop-opacity="${s[2]}"/>`).join('')}</linearGradient>`;
+  return `<div class="q3d-wrap"><svg class="q3d" data-d3="1" role="group" aria-label="${label}" viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${minW}px;height:auto;display:block">
+    <defs>${grad('v',0,1,[[0,'#fff',.22],[.45,'#fff',0],[1,'#000',.45]])}
+    ${grad('c',1,0,[[0,'#000',.5],[.3,'#fff',.38],[.55,'#fff',0],[1,'#000',.55]])}
+    ${grad('t',0,1,[[0,'#000',.5],[.3,'#fff',.35],[.55,'#fff',0],[1,'#000',.55]])}</defs>${body}</svg></div>`;
+}
+/* dinding belakang, garis skala, lantai, dan garis target 100% */
+function q3dStage(x0,x1,base,ch,max,dx,dy){
+  let s = `<polygon points="${x0},${base} ${x0+dx},${base-dy} ${x1+dx},${base-dy} ${x1},${base}" fill="#252D39"/>`
+        + `<rect x="${x0}" y="${base}" width="${x1-x0}" height="7" fill="#151A22"/>`;
+  for(let v=0; v<=max; v+=25){
+    const y = base - v/max*ch, t = v===100;
+    s += `<path d="M${x0} ${y} l${dx} ${-dy} H${x1+dx}" fill="none" stroke="${t?'#FFFFFF':'rgba(255,255,255,.09)'}" stroke-width="${t?1.5:1}" ${t?'stroke-dasharray="6 5" opacity=".75"':''}/>`
+       + q3dText(x0-10, y+4, v+'%', 11, t?'#FFFFFF':'#7F8894', t?700:500, 'end');
+  }
+  return s;
+}
+/* silinder tegak */
+function q3dCylinder(cx,base,rx,h,color,id){
+  const ry = rx*.34, top = base-h;
+  const body = `M${cx-rx} ${top} V${base} A${rx} ${ry} 0 0 0 ${cx+rx} ${base} V${top} Z`;
+  return `<ellipse cx="${cx+rx*.45}" cy="${base+2}" rx="${rx*1.25}" ry="${ry}" fill="#000" opacity=".35"/>`
+    + `<path d="${body}" fill="${color}"/><path d="${body}" fill="url(#${id}c)"/>`
+    + `<ellipse cx="${cx}" cy="${top}" rx="${rx}" ry="${ry}" fill="${color}"/><ellipse cx="${cx}" cy="${top}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".32"/>`;
+}
+/* kartu ringkasan & bingkai panel chart */
+const q3dCard = (title,note,body) => `<section class="q3d-card"><header><h4>${title}</h4><span>${note}</span></header>${body}</section>`;
+/* Grafik Quarter: balok 3D per triwulan, bisa diklik */
+function q3dQuarterChart(list, compact){
+  if(!list.length) return '<div class="q-empty">Belum ada data GRAFIK QUARTER.</div>';
+  const id = 'q3d'+(++q3dUid)+'-';
+  const n = list.length, step = compact ? 96 : 210, x0 = compact ? 40 : 58, W = compact ? Math.max(420, x0+n*step+16) : Math.max(900, x0+n*step+50), H = 280, base = 188, ch = 135;
+  const max = Math.max(125, Math.ceil(Math.max(...list.map(b=>Number(b.pct)||0))/25)*25);
+  const bw = compact ? 42 : 78, dx = compact ? 14 : 26, dy = compact ? 10 : 17, x1 = W-(compact?18:40), gap = (x1-x0)/n;
+  const months = ['Jan–Mar','Apr–Jun','Jul–Sep','Okt–Des'];
+  let s = q3dStage(x0,x1,base,ch,max,dx,dy);
+  let labels = '';
+  const pts = [];
+  list.forEach((b,i)=>{
+    const pct = Number(b.pct)||0, h = Math.max(4, Math.max(0,pct)/max*ch), c = q3dColor(pct);
+    const qn = parseInt(String(b.qVal||'').split('-Q')[1],10)||i+1;
+    const cx = x0+gap*(i+.5), x = cx-bw/2-dx/4, y = base-h;
+    const diff = i>0 ? pct-(Number(list[i-1].pct)||0) : null;
+    const delta = diff===null ? 'Periode awal' : Math.abs(diff)<.05 ? 'Stabil' : (diff>0?'▲ +':'▼ −')+Math.abs(diff).toFixed(1)+' poin';
+    const dc = diff>.05 ? '#4CD48A' : diff<-.05 ? '#FF6B6F' : '#8D96A2';
+    const front = `x="${x}" y="${y}" width="${bw}" height="${h}"`;
+    const side = `${x+bw},${y} ${x+bw+dx},${y-dy} ${x+bw+dx},${base-dy} ${x+bw},${base}`;
+    const top = `${x},${y} ${x+dx},${y-dy} ${x+bw+dx},${y-dy} ${x+bw},${y}`;
+    const pick = `const s=document.querySelector('.dash-quarter-select');if(s){s.value='${b.qVal}';onKpiTrendQuarterChange(s);}`;
+    s += `<g class="q3d-col${b.isActive?' active':''}" role="button" tabindex="0" onclick="${pick}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${pick}}"><title>${b.fullLabel||b.label}: ${pct.toFixed(1)}%</title>`
+      + `<rect x="${cx-gap/2+8}" y="20" width="${gap-16}" height="${H-28}" rx="14" fill="${b.isActive?'rgba(255,199,44,.07)':'transparent'}" stroke="${b.isActive?'rgba(255,199,44,.45)':'none'}"/>`
+      + `<g class="q3a-up" data-i="${i}" style="transform-origin:0 ${base}px">`
+      + `<polygon points="${x+8},${base} ${x+dx+14},${base-dy} ${x+bw+dx+24},${base-dy} ${x+bw+14},${base}" fill="#000" opacity=".35"/>`
+      + `<polygon points="${side}" fill="${c}"/><polygon points="${side}" fill="#000" opacity=".42"/>`
+      + `<rect ${front} fill="${c}"/><rect ${front} fill="url(#${id}v)"/>`
+      + `<rect x="${x+7}" y="${y}" width="9" height="${h}" fill="#fff" opacity=".16"/>`
+      + `<polygon points="${top}" fill="${c}"/><polygon points="${top}" fill="#fff" opacity=".38"/></g>`
+      + q3dText(cx, base+30, (b.label||('Q'+qn))+' '+(b.year||''), 15, b.isActive?'#FFC72C':'#E6EAF0', 700)
+      + q3dText(cx, base+48, months[qn-1]||'', 11, c, 600)
+      + q3dText(cx, base+63, pct>=100?'ACHIEVED':pct>=80?'ON TRACK':'BELOW', 11, c, 600)
+      + q3dText(cx, base+80, compact ? delta.replace(' poin','').replace('Periode awal','Awal') : delta, 11, dc, 600)
+      + '</g>';
+    pts.push([cx, y-dy/2]);
+    labels += q3dText(cx, y-dy-18, pct.toFixed(0)+'%', 24, '#F4F6F8', 700, 'middle', `class="q3a-fade" data-i="${i+3}" stroke="#10141B" stroke-width="6" paint-order="stroke" pointer-events="none"`);
+  });
+  const vals = list.map(b=>Number(b.pct)||0), filled = vals.filter(v=>v>0);
+  const avg = filled.length ? filled.reduce((a,v)=>a+v,0)/filled.length : 0;
+  const ay = base-avg/max*ch;
+  s += `<g pointer-events="none"><line x1="${x0+dx}" y1="${ay-dy}" x2="${x1+dx}" y2="${ay-dy}" stroke="#A78BFA" stroke-width="2" stroke-dasharray="3 5"/>`
+    + `<polyline points="${pts.join(' ')}" fill="none" stroke="#000" class="q3a-draw" pathLength="100" stroke-opacity=".4" stroke-width="7" stroke-linejoin="round" transform="translate(2 5)"/>`
+    + `<polyline points="${pts.join(' ')}" class="q3a-draw" pathLength="100" fill="none" stroke="#5CC8FF" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`
+    + pts.map((pt,k)=>`<circle class="q3a-fade" data-i="${k+2}" cx="${pt[0]}" cy="${pt[1]}" r="6.5" fill="#10141B" stroke="#5CC8FF" stroke-width="3"/>`).join('')+'</g>' + labels;
+  const key = '<div class="q3d-key"><span><i style="background:#5CC8FF"></i>Garis tren</span><span><i style="background:#A78BFA"></i>Rata-rata</span><span><i style="background:#fff"></i>Target 100%</span></div>';
+  const svg = q3dSvg(W,H,0,'Grafik Quarter',s,id);
+  if(compact) return svg;
+  return '<div class="qg-wide">'+svg+'</div><div class="qg-compact">'+q3dQuarterChart(list, true)+'</div>' + key;
+}
+/* radar profil 6 KPI terhadap target 100% */
+function q3dRadar(items){
+  const W=420, H=340, cx=210, cy=172, R=125, MAX=120, n=items.length;
+  const at = (i,v) => { const a=-Math.PI/2+i*2*Math.PI/n, r=Math.max(0,Math.min(MAX,v))/MAX*R; return [+(cx+r*Math.cos(a)).toFixed(1), +(cy+r*Math.sin(a)).toFixed(1)]; };
+  const poly = v => items.map((it,i)=>at(i, typeof v==='function'?v(it):v)).join(' ');
+  const val = it => it.has===false ? 0 : Number(it.val)||0;
+  let s = [120,100,75,50,25].map(v=>`<polygon points="${poly(v)}" fill="${v===120?'#171E28':'none'}" stroke="${v===100?'#fff':'rgba(255,255,255,.12)'}" ${v===100?'stroke-dasharray="5 4" opacity=".8"':''}/>`).join('')
+    + items.map((it,i)=>`<line x1="${cx}" y1="${cy}" x2="${at(i,MAX)[0]}" y2="${at(i,MAX)[1]}" stroke="rgba(255,255,255,.1)"/>`).join('')
+    + `<g class="q3a-pop" style="transform-origin:${cx}px ${cy}px"><polygon points="${poly(val)}" fill="#000" opacity=".35" transform="translate(4 8)"/>`
+    + `<polygon points="${poly(val)}" fill="rgba(92,200,255,.28)" stroke="#5CC8FF" stroke-width="2.5" stroke-linejoin="round"/></g>`;
+  items.forEach((it,i)=>{
+    const p=at(i,val(it)), a=-Math.PI/2+i*2*Math.PI/n, lx=cx+(R+22)*Math.cos(a), ly=cy+(R+22)*Math.sin(a);
+    const anchor = Math.abs(Math.cos(a))<.3 ? 'middle' : Math.cos(a)>0 ? 'start' : 'end';
+    s += `<circle class="q3a-fade" data-i="${i+4}" cx="${p[0]}" cy="${p[1]}" r="5" fill="${it.color}" stroke="#10141B" stroke-width="2"/>`
+      + q3dText(lx.toFixed(1), (ly-1).toFixed(1), it.label, 13, it.color, 700, anchor)
+      + q3dText(lx.toFixed(1), (ly+13).toFixed(1), it.has===false?'–':val(it).toFixed(0)+'%', 11, '#C5CDD8', 600, anchor);
+  });
+  return q3dSvg(W,H,0,'Radar profil KPI',s,'q3d'+(++q3dUid)+'-');
+}
+/** Achievement per KPI: tabung 3D mendatar terhadap garis target 100%. */
+function qdBulletChart(items){
+  const id = 'q3d'+(++q3dUid)+'-';
+  const MAX = 120, W = 560, row = 32, top = 28, x0 = 70, len = 410, rx = 5, ry = 9;
+  const H = top+items.length*row+22;
+  const tx = x0+len*100/MAX;
+  const tube = (y,w,fill,shade) => {
+    const d = `M${x0} ${y-ry} H${x0+w} A${rx} ${ry} 0 0 1 ${x0+w} ${y+ry} H${x0} A${rx} ${ry} 0 0 1 ${x0} ${y-ry} Z`;
+    return `<path d="${d}" fill="${fill}"/><path d="${d}" fill="url(#${id}t)" opacity="${shade}"/>`;
+  };
+  let s = '';
+  items.forEach((it,i)=>{
+    const v = Number(it.val)||0, y = top+i*row+14, w = Math.max(0,Math.min(MAX,v))/MAX*len;
+    s += q3dText(x0-22, y+5, it.label, 14, '#EDEEF0', 700, 'end')
+      + tube(y, len, '#2A323F', .55)
+      + (it.has!==false && w>0 ? `<g class="q3a-right" data-i="${i}" style="transform-origin:${x0}px 0">`+tube(y, w, it.color, 1)+`<ellipse cx="${x0+w}" cy="${y}" rx="${rx}" ry="${ry}" fill="${it.color}"/><ellipse cx="${x0+w}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".3"/></g>` : '')
+      + q3dText(W-20, y+5, it.has===false?'–':v.toFixed(0)+'%', 15, it.has===false?'#7F8894':'#F4F6F8', 700, 'end');
+  });
+  s += `<line x1="${tx}" y1="${top-8}" x2="${tx}" y2="${H-20}" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity=".85"/>`
+    + q3dText(tx, 13, 'TARGET 100%', 11, '#fff', 700);
+  return '<div class="q3d-combo">'
+    + q3dCard('Profil KPI','radar · target 100%', q3dRadar(items))
+    + q3dCard('Capaian per KPI','% terhadap target', q3dSvg(W,H,0,'Achievement per KPI',s,id))
+    + '</div>';
+}
+/* donut 3D: jumlah unit per status, rata-rata armada di tengah */
+function q3dDonut(items, avg){
+  const have = items.filter(it=>it.has), v = it => Number(it.val)||0;
+  const seg = [
+    ['Achieved ≥100%', have.filter(it=>v(it)>=100).length, '#3FBF74'],
+    ['On Track 80–99%', have.filter(it=>v(it)>=80 && v(it)<100).length, '#F5B81F'],
+    ['Below <80%', have.filter(it=>v(it)<80).length, '#E5484D'],
+    ['Belum ada data', items.length-have.length, '#5C636B']
+  ];
+  const ring = (cy,color,off,len,extra) => `<ellipse class="q3a-ring" cx="150" cy="${cy}" rx="104" ry="76" fill="none" stroke="${color}" stroke-width="40" pathLength="100" stroke-dasharray="${len} ${100-len}" stroke-dashoffset="${-off}" ${extra||''}/>`;
+  let off = 0, side = '', top = '';
+  seg.forEach(g=>{
+    const len = +(g[1]/items.length*100).toFixed(3); if(!len) return;
+    for(let d=16; d>=1; d-=2) side += ring(106+d, g[2], off, len, 'style="filter:brightness(.5)"');
+    top += ring(106, g[2], off, len);
+    off += len;
+  });
+  const s = `<ellipse cx="154" cy="140" rx="128" ry="94" fill="#000" opacity=".25"/>` + side + top
+    + q3dText(150, 110, have.length?avg.toFixed(0)+'%':'–', 30, '#F4F6F8', 700)
+    + q3dText(150, 130, 'rata-rata', 11, '#8D96A2', 600);
+  return q3dSvg(300,238,0,'Donut status unit',s,'q3d'+(++q3dUid)+'-')
+    + '<ul class="q3d-legend">'+seg.map(g=>`<li><i style="background:${g[2]}"></i>${g[0]}<b>${g[1]}</b></li>`).join('')+'</ul>';
+}
+/** Achievement per unit (ranking): silinder 3D, warna sesuai status. */
+function qdLollipopChart(items){
+  if(!items.length) return '<div class="q-empty">Belum ada unit.</div>';
+  const id = 'q3d'+(++q3dUid)+'-';
+  const n = items.length, x0 = 52, gap = Math.max(58, Math.min(130, 590/n)), W = Math.max(680, x0+n*gap+40);
+  const x1 = W-30, step = (x1-x0)/n, rx = Math.min(24, step*.3), base = 205, ch = 160, MAX = 125, H = 270;
+  let s = q3dStage(x0,x1,base,ch,MAX,16,11), labels = '';
+  items.forEach((it,i)=>{
+    const v = Number(it.val)||0, c = q3dColor(v), cx = x0+step*(i+.5)+6;
+    const h = it.has ? Math.max(3, Math.min(MAX,v)/MAX*ch) : 3;
+    s += `<g class="q3a-up" data-i="${i}" style="transform-origin:0 ${base}px"><title>${escUH(it.label)}: ${it.has?v.toFixed(1)+'%':'belum ada data'}</title>`
+      + q3dCylinder(cx, base-4, rx, h, it.has?c:'#5C636B', id)
+      + '</g>';
+    labels += q3dText(cx, base-4-h-rx*.34-8, it.has?v.toFixed(0)+'%':'–', 12, '#F4F6F8', 700, 'middle', `class="q3a-fade" data-i="${i+4}" stroke="#10141B" stroke-width="4" paint-order="stroke" pointer-events="none"`);
+    s += q3dText(cx, base+32, escUH(it.label), 11, '#C5CDD8', 600, 'middle', step<72?`transform="rotate(-35 ${cx} ${base+32})"`:'');
+  });
+  const have = items.filter(it=>it.has);
+  const avg = have.length ? have.reduce((a,it)=>a+(Number(it.val)||0),0)/have.length : 0;
+  if(have.length){
+    const y = base-4-Math.min(MAX,avg)/MAX*ch;
+    s += `<line class="q3a-fade" data-i="12" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#5CC8FF" stroke-width="2.5" stroke-dasharray="9 5" pointer-events="none"/>`;
+  }
+  s += labels;
+  return '<div class="q3d-combo">'
+    + q3dCard('Status unit', items.length+' unit', q3dDonut(items, avg))
+    + q3dCard('Peringkat unit', have.length?'garis biru = rata-rata '+avg.toFixed(1)+'%':'belum ada data', q3dSvg(W,H,Math.max(520, n*40),'Achievement per unit',s,id))
+    + '</div>';
 }
 function quarterAchievementDetailHTML(qVal){
   if(!qVal || typeof getQuarterRange !== 'function'){
@@ -26503,7 +26537,7 @@ function quarterAchievementDetailHTML(qVal){
       ${td(qSt?`<span class="kpi-dash-status ${qSt.cls}">${qSt.text}</span>`:dash)}
     </tr>`;
   const table1 = `<div style="overflow-x:auto;border:1px solid rgba(255,255,255,0.08);border-radius:10px">
-    <table class="qd-kpi" style="width:100%;border-collapse:collapse;font-size:12px;min-width:760px">
+    <table class="qd-kpi" style="width:100%;border-collapse:collapse;font-size:12px">
       <thead style="background:rgba(255,255,255,.04)"><tr>
         <th style="text-align:left;padding:8px 10px">KPI</th>
         <th style="padding:8px">Target</th><th style="padding:8px">Weight</th>
@@ -26530,7 +26564,6 @@ function quarterAchievementDetailHTML(qVal){
     return `<tr style="border-top:1px solid rgba(255,255,255,.06)">
       ${td(`<span style="color:var(--text-faint)">${i+1}</span>`)}
       <td style="padding:7px 8px;font-family:${FONT_M};color:var(--yellow);font-weight:700;white-space:nowrap">${escUH(r.u.code)}</td>
-      <td style="padding:7px 8px;color:var(--text-dim);font-size:11px;white-space:nowrap">${escUH(r.u.type||'')}</td>
       ${KEYS.map(k=>uCell(k, r.q[k], ok, r.pq)).join('')}
       ${r.ms.map((m,i)=>aCell(m.avgAch, hasData(m), '', i>0?r.ms[i-1]:r.pm0, 'bulan sebelumnya')).join('')}
       ${aCell(r.q.avgAch, ok, 'border-left:1px solid rgba(255,199,44,.25);', r.pq, 'triwulan sebelumnya')}
@@ -26541,15 +26574,15 @@ function quarterAchievementDetailHTML(qVal){
   const prevActive = unitRows.filter(r=>hasData(r.pq));
   const fArrow = (key, cur, prevArr, basis) => prevArr.length ? kpiTrendArrow(key, cur, mean(prevArr), basis) : '';
   const foot2 = `<tr style="border-top:2px solid rgba(255,199,44,.35);background:rgba(255,199,44,.05)">
-      <td colspan="3" style="padding:7px 10px;font-weight:700;color:var(--yellow)">Fleet average</td>
+      <td colspan="2" style="padding:7px 10px;font-weight:700;color:var(--yellow)">Fleet average</td>
       ${KEYS.map(k=> active.length ? td(`<b style="font-family:${FONT_M}">${mean(active.map(r=>Number(r.q[k])||0)).toFixed(1)}</b>${fArrow(k, mean(active.map(r=>Number(r.q[k])||0)), prevActive.map(r=>Number(r.pq[k])||0), 'triwulan sebelumnya')}`) : td(dash)).join('')}
       ${months.map((mo,i)=>{ const a=unitRows.filter(r=>hasData(r.ms[i])).map(r=>r.ms[i].avgAch||0); const pa=unitRows.filter(r=>hasData(i>0?r.ms[i-1]:r.pm0)).map(r=>(i>0?r.ms[i-1]:r.pm0).avgAch||0); return a.length ? td(`<b style="font-family:${FONT_M};color:${cellColor(mean(a))}">${mean(a).toFixed(1)}%</b>${fArrow('up', mean(a), pa, 'bulan sebelumnya')}`) : td(dash); }).join('')}
       ${active.length ? td(`<b style="font-family:${FONT_M};color:${cellColor(mean(active.map(r=>r.q.avgAch||0)))}">${mean(active.map(r=>r.q.avgAch||0)).toFixed(1)}%</b>${fArrow('up', mean(active.map(r=>r.q.avgAch||0)), prevActive.map(r=>r.pq.avgAch||0), 'triwulan sebelumnya')}`,'border-left:1px solid rgba(255,199,44,.25);') : td(dash,'border-left:1px solid rgba(255,199,44,.25);')}
     </tr>`;
   const table2 = `<div style="overflow-x:auto;border:1px solid rgba(255,255,255,0.08);border-radius:10px">
-    <table class="qd-unit" style="width:100%;border-collapse:collapse;font-size:12px;min-width:860px">
+    <table class="qd-unit" style="width:100%;border-collapse:collapse;font-size:12px">
       <thead style="background:rgba(255,255,255,.04)"><tr>
-        <th style="padding:8px">#</th><th style="text-align:left;padding:8px">Unit</th><th style="text-align:left;padding:8px">Type</th>
+        <th style="padding:8px">#</th><th style="text-align:left;padding:8px">Unit</th>
         <th style="padding:8px" title="Mechanical Availability (%)">MA</th><th style="padding:8px" title="Physical Availability (%)">PA</th>
         <th style="padding:8px" title="Mean Time Between Stoppages (hrs)">MTBS</th><th style="padding:8px" title="Mean Time To Repair (hrs)">MTTR</th>
         <th style="padding:8px" title="Planned Maintenance Ratio (%)">PMR</th><th style="padding:8px" title="Service Accuracy (%)">SA</th>
@@ -26560,37 +26593,13 @@ function quarterAchievementDetailHTML(qVal){
     </table></div>`;
 
   const sub = `${fmtD(start)} – ${fmtD(getQuarterRange(qVal).end)} · follows the Quarter filter · “–” = no data yet`;
-
-  const MC = ['#38BDF8','#FFC72C','#4CAF6D'];
-  const chart1 = quarter3DChartHTML('SKOR CAPAIAN KPI PER BULAN (60 · 80 · 100) · garis putus = 100',
-    KEYS.map(key=>{
-      const qp = hasData(kQ) ? kpiAchievePct(key, kQ[key]||0) : null;
-      return { label: META[key].label,
-        note: qp==null ? '' : qLabel.split(' ')[0]+' '+qp.toFixed(0)+'%',
-        noteColor: qp==null ? '' : cellColor(qp),
-        bars: months.map((mo,i)=>{
-          const v = hasData(mo.kpis) ? kpiAchievePct(key, mo.kpis[key]||0) : null;
-          return { v, color: MC[i], tip: META[key].label+' '+mo.label+': '+(v==null?'–':fmt(key,mo.kpis[key])) };
-        }) };
-    }),
-    months.map((mo,i)=>({ label:mo.label, color:MC[i] })));
-  const chart2 = quarter3DChartHTML('ACHIEVEMENT PER UNIT '+qLabel+' · peringkat · ▲▼ vs triwulan sebelumnya',
-    unitRows.map(r=>{
-      const v = hasData(r.q) ? (Number(r.q.avgAch)||0) : null;
-      const diff = (v!=null && hasData(r.pq)) ? v-(Number(r.pq.avgAch)||0) : null;
-      return { label: r.u.code,
-        note: diff==null ? '' : (Math.abs(diff)<0.05 ? '▬ 0.0' : (diff>0?'▲ ':'▼ ')+Math.abs(diff).toFixed(1)),
-        noteColor: diff==null || Math.abs(diff)<0.05 ? '#9AA0A8' : (diff>0?'#2fd37a':'#ff4d52'),
-        bars: [{ v, color: v==null ? '#6B7178' : (v>=100?'#4CAF6D':v>=80?'#FFC72C':'#E5484D'), tip: r.u.code+': '+(v==null?'–':v.toFixed(1)+'%') }] };
-    }),
-    [{label:'≥100%',color:'#4CAF6D'},{label:'80–99%',color:'#FFC72C'},{label:'<80%',color:'#E5484D'}]);
   return `<div style="font-size:10px;color:var(--text-faint);font-family:JetBrains Mono,monospace;margin:-4px 0 12px">${sub}</div>
     <div style="font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Achievement by KPI · ${qLabel}</div>
-    ${chart1}
-    ${table1}
+    <div class="q-side">${qdBulletChart(KEYS.map(k=>({ label:META[k].label, color:META[k].color, has:hasData(kQ), val: hasData(kQ) ? kpiAchievePct(k, kQ[k]||0) : 0 })))}
+    ${table1}</div>
     <div style="font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 6px">Achievement by Unit · ${qLabel} (ranked)</div>
-    ${chart2}
-    ${table2}`;
+    <div class="q-side q-unit">${qdLollipopChart(unitRows.map(r=>({ label:r.u.code, has:hasData(r.q), val: hasData(r.q) ? r.q.avgAch : 0 })))}
+    ${table2}</div>`;
 }
 function computeKPIsForQuarter(qVal){
   if(!qVal) return computeKPIs();
@@ -32621,7 +32630,8 @@ function renderCbmBacklog(){
     topInner.style.width=Math.max(table.scrollWidth, tableWrap.clientWidth)+'px';
     if(!topScroll.dataset.bound){
       topScroll.dataset.bound='1';
-      linkScrollX(topScroll, tableWrap);
+      topScroll.addEventListener('scroll',()=>{ tableWrap.scrollLeft=topScroll.scrollLeft; });
+      tableWrap.addEventListener('scroll',()=>{ if(Math.abs(topScroll.scrollLeft-tableWrap.scrollLeft)>1) topScroll.scrollLeft=tableWrap.scrollLeft; });
     }
     topScroll.scrollLeft=tableWrap.scrollLeft;
   }
@@ -39409,51 +39419,24 @@ html:has(.app.launcher-mode:not([style*="display: none"]))::-webkit-scrollbar, b
 @media (max-width:1100px){ .ma-kpis{ grid-template-columns:repeat(2,minmax(0,1fr)); } .ma-grid{ grid-template-columns:1fr; } }
 @media (max-width:640px){ .ma-rrow{ grid-template-columns:24px 1fr 40px 54px; } .ma-rrow .ma-track{ grid-column:1 / -1; order:5; } .ma-kpi .v{ font-size:26px; } }
 
-/* ===== Fit layar desktop: semua panel + tabel terlihat tanpa scroll atas-bawah ===== */
-.ma-main{ display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:12px; align-items:stretch; }
-.ma-side{ display:flex; flex-direction:column; gap:12px; min-width:0; }
-.ma-side .ma-panel.grow{ flex:1 1 auto; display:flex; flex-direction:column; min-height:0; }
-.ma-row2{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
-.ma-row2 .ma-panel{ min-width:0; }
-.ma-tbl td.nm{ max-width:140px; overflow:hidden; text-overflow:ellipsis; }
-.ma-cat{ display:flex; align-items:center; justify-content:center; gap:14px; }
-.ma-cat svg{ width:104px; height:104px; flex:none; }
-.ma-cat > div{ min-width:130px !important; } .ma-cat > div > div{ margin-bottom:5px !important; font-size:11px !important; }
-.ma-tbl td .ma-track{ min-width:54px; height:9px; }
-.ma-tbl td.bar{ padding-left:6px; padding-right:6px; }
-@media (min-width:1101px){
-  .ma-wrap{ gap:10px; }
-  .ma-head{ padding:8px 14px; border-radius:12px; }
-  .ma-title{ font-size:14px; } .ma-sub{ margin-top:2px; font-size:10px; }
-  .ma-kpis{ gap:10px; }
-  .ma-kpi{ padding:8px 14px 7px; border-radius:12px; display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:8px; }
-  .ma-kpi .l{ grid-column:1 / -1; font-size:9.5px; }
-  .ma-kpi .v{ font-size:24px; margin-top:2px; } .ma-kpi .v small{ font-size:11px; } .ma-kpi .v .trend-ind{ font-size:12px; }
-  .ma-kpi .d{ margin-top:0; font-size:10px; text-align:right; max-width:130px; line-height:1.25; }
-  .ma-panel{ padding:10px 12px; border-radius:12px; }
-  .ma-ptitle{ margin-bottom:6px; font-size:10px; }
-  .ma-tbl{ min-width:0 !important; font-size:11.5px; }
-  .ma-tbl th{ padding:6px 3px; font-size:8.5px; letter-spacing:.2px; }
-  .ma-tbl td{ padding-left:3px !important; padding-right:3px !important; }
-  .ma-tbl td.nm{ max-width:120px; }
-  .ma-tbl td{ padding:2px 5px; }
-  .ma-tbl-wrap{ overflow:visible; }
-  .ma-tbl .ma-pill{ min-width:38px; padding:1px 6px; font-size:10px; }
-  .ma-main{ height:calc(100vh - 530px); min-height:330px; }
-  #dash-mechact{ margin-bottom:0 !important; }
-  .ma-main > .ma-panel{ display:flex; flex-direction:column; min-height:0; }
-  .ma-main > .ma-panel .ma-tbl-wrap{ flex:1 1 auto; min-height:0; }
-  .ma-main > .ma-panel .ma-tbl-wrap{ display:flex; flex-direction:column; }
-  .ma-main > .ma-panel .ma-tbl{ flex:1 1 auto; height:100%; }
-  .ma-tbl tbody td{ height:22px; }
-  .ma-tbl tfoot td{ height:30px; }
-  .ma-cat svg{ width:80px; height:80px; } .ma-cat{ gap:8px; } .ma-cat > div{ min-width:0 !important; }
-  .ma-trend{ height:auto; flex:1 1 auto; min-height:0; }
-  .ma-tcol .bar{ width:min(34px,60%); }
-  .ma-tcol{ gap:3px; }
-  .ma-tcol .val{ font-size:11px; }
-  .ma-srow .t{ margin-bottom:2px; } .ma-stat{ gap:6px; }
-}
+/* ===== Susunan: tabel selebar penuh, lalu 3 panel grafik di bawahnya ===== */
+.ma-main{ display:flex; flex-direction:column; gap:12px; min-width:0; }
+.ma-side{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr); gap:12px; min-width:0; }
+.ma-row2{ display:contents; }
+.ma-side .ma-panel{ min-width:0; display:flex; flex-direction:column; }
+.ma-cat{ flex:1; display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; }
+.ma-cat svg{ width:120px; height:120px; flex:none; }
+.ma-stat{ flex:1; justify-content:center; }
+.ma-trend{ flex:1 1 auto; min-height:160px; height:auto; }
+.ma-tbl-wrap{ overflow:visible; }
+.ma-tbl{ min-width:0; }
+.ma-tbl th{ white-space:normal; line-height:1.3; vertical-align:middle; padding:9px 6px; }
+.ma-tbl td{ padding:8px 6px; }
+.ma-tbl td.nm{ white-space:normal; }
+.ma-tbl td .ma-track{ min-width:60px; height:9px; }
+@media (max-width:1100px){ .ma-side{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .ma-side > .ma-panel.grow{ grid-column:1 / -1; } }
+@media (max-width:1000px){ .ma-tbl th:nth-child(3), .ma-tbl td:nth-child(3){ display:none; } .ma-tbl th{ font-size:8.5px; letter-spacing:0; padding:7px 2px; } .ma-tbl td{ padding:7px 2px; font-size:11px; } }
+@media (max-width:640px){ .ma-side{ grid-template-columns:minmax(0,1fr); } }
 </style>
 <script id="sen-mechact-js">
 (function(){
@@ -39538,7 +39521,7 @@ html:has(.app.launcher-mode:not([style*="display: none"]))::-webkit-scrollbar, b
       var aT = ps ? kpiTrendArrow('up', s.total, ps.total, 'bulan lalu') : '';
       var aP = pp!=null ? kpiTrendArrow('up', p, pp, 'bulan lalu') : '';
       var sg = function(v,c,t){ return v? '<s style="width:'+(v/maxT*100).toFixed(2)+'%;background:'+c+'" title="'+t+': '+v+'"></s>' : ''; };
-      return '<tr><td>'+(i+1)+'</td><td class="nm">'+esc(n)+'</td><td class="bar"><div class="ma-track">'+sg(s.bd,'#E5484D','Breakdown')+sg(s.daily,'#4A90D9','Daily Maintenance')+sg(s.per,'#FFC72C','Periodical')+'</div></td><td>'+s.total+aT+'</td><td>'+s.bd+'</td><td>'+s.daily+'</td><td>'+s.per+'</td><td>'+s.dur.toFixed(1)+'</td><td>'+(s.total?(s.dur/s.total):0).toFixed(1)+'</td><td>'+s.close+'</td><td><span class="ma-pill '+pctCls(p)+'">'+p.toFixed(0)+'%</span>'+aP+'</td></tr>';
+      return '<tr><td>'+(i+1)+'</td><td class="nm" title="'+esc(n)+'">'+esc(n)+'</td><td class="bar"><div class="ma-track">'+sg(s.bd,'#E5484D','Breakdown')+sg(s.daily,'#4A90D9','Daily Maintenance')+sg(s.per,'#FFC72C','Periodical')+'</div></td><td>'+s.total+aT+'</td><td>'+s.bd+'</td><td>'+s.daily+'</td><td>'+s.per+'</td><td>'+s.dur.toFixed(1)+'</td><td>'+(s.total?(s.dur/s.total):0).toFixed(1)+'</td><td>'+s.close+'</td><td><span class="ma-pill '+pctCls(p)+'">'+p.toFixed(0)+'%</span>'+aP+'</td></tr>';
     }).join('');
     var tbl = names.length ? '<div class="ma-tbl-wrap"><table class="ma-tbl"><thead><tr><th>#</th><th style="text-align:left">Mechanic</th><th>Komposisi</th><th>Total Jobs</th><th>Breakdown</th><th>Daily Maint.</th><th>Periodical</th><th>Duration (hrs)</th><th>Avg (hrs)</th><th>Job Close</th><th>% Completion</th></tr></thead><tbody>'+body
       + '</tbody><tfoot><tr><td></td><td class="nm">TOTAL</td><td></td><td>'+cur.jobs+'</td><td>'+cur.cat.Breakdown+'</td><td>'+cur.cat.Daily+'</td><td>'+cur.cat.Periodical+'</td><td>'+cur.dur.toFixed(1)+'</td><td>'+(cur.jobs?cur.dur/cur.jobs:0).toFixed(1)+'</td><td>'+cur.close+'</td><td>'+cur.pct.toFixed(0)+'%'+(hasPrev?kpiTrendArrow('up',cur.pct,prv.pct,'bulan lalu'):'')+'</td></tr></tfoot></table></div>'
@@ -39652,6 +39635,57 @@ body .ps-subtab[data-ps-tab="record"].active .ps-subtab-dot{ background:#9B7BE8 
 body .ps-subtab[data-ps-tab="livehm"].active .ps-subtab-dot{ background:#22C3B1 !important; }
 body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
   background:rgba(74,144,217,.10) !important; border-color:#4A90D9 !important; color:#8ec0f5 !important; box-shadow:0 0 0 1px rgba(74,144,217,.35) inset !important; }
+</style>
+<style id="hemc-fit-charts">
+/* Gauge per triwulan */
+.q-gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,45%),1fr));gap:12px;padding:6px 0}
+.q-gauge{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px;border-radius:12px;cursor:pointer;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);color:#EDEEF0;min-width:0}
+.q-gauge.active{border-color:#FFC72C;background:rgba(255,199,44,.07)}
+.q-gauge svg{width:100%;max-width:150px;height:auto;aspect-ratio:1}
+.q-gname{font:600 14px Oswald,sans-serif;letter-spacing:.6px}
+.q-gsub{font:500 11px 'JetBrains Mono',monospace;color:#9AA0A8}
+.q-gsub.up{color:#4CAF6D}.q-gsub.down{color:#E5484D}
+.q-empty{padding:28px;text-align:center;color:var(--text-faint);font-size:12px}
+/* Bullet per KPI */
+.q-bullet{display:flex;flex-direction:column;gap:10px;margin:4px 0 14px}
+.q-brow{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:10px;font:600 12px 'JetBrains Mono',monospace;color:#EDEEF0}
+.q-bval{text-align:right}
+.q-btrack{position:relative;height:18px;border-radius:4px;background:rgba(255,255,255,.07)}
+.q-btrack i{position:absolute;left:0;top:4px;bottom:4px;width:var(--w);background:var(--c);border-radius:0 4px 4px 0}
+.q-btrack u{position:absolute;left:83.333%;top:-2px;bottom:-2px;width:2px;background:#fff}
+.q-bnote{font:500 10px 'JetBrains Mono',monospace;color:#9AA0A8;text-align:right}
+/* Lollipop per unit */
+.q-lolli{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;margin:4px 0 14px}
+.q-lcol{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.q-lplot{position:relative;width:100%;height:170px;border-bottom:1px solid rgba(255,255,255,.18)}
+.q-lplot::before{content:'';position:absolute;left:0;right:0;bottom:83.333%;border-top:1px dashed rgba(255,255,255,.35)}
+.q-lstem{position:absolute;bottom:0;left:calc(50% - 1.5px);width:3px;height:var(--h);background:var(--c)}
+.q-lstem::after{content:'';position:absolute;top:-7px;left:-5.5px;width:14px;height:14px;border-radius:50%;background:var(--c)}
+.q-lstem b{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);font:700 11px 'JetBrains Mono',monospace;color:#EDEEF0;white-space:nowrap}
+.q-lname{font:600 10px 'JetBrains Mono',monospace;color:#C5CDD8;text-align:center;overflow-wrap:anywhere}
+/* Tabel detail Quarter: muat di lebar panel */
+.q-detail-panel table :is(th,td){white-space:normal!important;padding-left:4px!important;padding-right:4px!important}
+@media (max-width:1000px){
+  .q-detail-panel table :is(th,td), .q-detail-panel table :is(th,td) *{font-size:10px!important}
+  .q-detail-panel table :is(th,td){padding-left:2px!important;padding-right:2px!important;overflow-wrap:anywhere}
+  .q-lname{writing-mode:vertical-rl;transform:rotate(180deg)}
+}
+/* Tablet & laptop kecil: tabel Dashboard dipadatkan agar semua kolom tampak */
+@media (min-width:700px) and (max-width:1100px){
+  #view-dashboard #kpi-chart-dashboard table{min-width:0!important;width:100%!important}
+  #view-dashboard #kpi-chart-dashboard table :is(th,td){white-space:normal!important;padding-left:2px!important;padding-right:2px!important}
+  #view-dashboard #kpi-chart-dashboard table :is(th,td), #view-dashboard #kpi-chart-dashboard table :is(th,td) *{font-size:9.5px!important;letter-spacing:0!important}
+}
+/* HP */
+@media (max-width:699px){
+  #view-dashboard table.quarter-summary-table, #view-dashboard .q-detail-panel table{min-width:0!important;width:100%!important;table-layout:fixed!important}
+  #view-dashboard .quarter-summary-table col{width:auto!important}
+  #view-dashboard :is(.quarter-summary-table,.q-detail-panel table) :is(th,td){white-space:normal!important;overflow-wrap:anywhere;padding:5px 1px!important}
+  #view-dashboard :is(.quarter-summary-table,.q-detail-panel table) :is(th,td), #view-dashboard :is(.quarter-summary-table,.q-detail-panel table) :is(th,td) *{font-size:9px!important;letter-spacing:0!important}
+  /* kolom pelengkap disembunyikan di layar HP */
+  .q-detail-panel table.qd-kpi tr > :is(:nth-child(2),:nth-child(3)), .q-detail-panel table.qd-kpi tbody tr:last-child > :nth-child(1) ~ :is(:nth-child(2),:nth-child(3)){display:none}
+  .ma-tbl tr > :is(:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(9)){display:none}
+}
 </style>
 <style id="meeting-presentation-style">
 #view-meeting{font-family:Inter,system-ui,sans-serif}
@@ -41635,7 +41669,8 @@ body .dash-menu-tab.active, body #dash-menu-topbar .dash-menu-tab.active{
     <table><colgroup><col style="width:6%"><col style="width:28%"><col style="width:28%"><col style="width:13%"><col style="width:14%"><col></colgroup>${bar('7. HASIL COMMISSIONING')}<tr><td colspan="6">Status: ${STATUS.map(v=>(h.status===v?'☒ ':'☐ ')+v).join(' &nbsp; ')}</td></tr><tr><th>No</th>${FIND.map(f=>`<th>${f}</th>`).join('')}</tr>${[0,1,2,3,4,5].map(n=>`<tr style="height:16px"><td class="c">${n+1}</td>${FIND.map((f,j)=>{const v=r.find[n+'-'+j];return `<td>${e(j===3?date(v):v)}</td>`;}).join('')}</tr>`).join('')}</table>
     <table style="page-break-inside:avoid"><colgroup><col style="width:13%"><col><col><col><col><col></colgroup>${bar('8. PERSETUJUAN')}<tr><th>Pemeriksaan</th>${SIGN.map(s=>`<th>${s}</th>`).join('')}</tr><tr style="height:60px"><td><b>Tanda Tangan</b></td>${SIGN.map(()=>'<td></td>').join('')}</tr><tr style="height:18px"><td><b>Nama</b></td>${SIGN.map((s,n)=>`<td class="c">${e(r.sign[n])}</td>`).join('')}</tr><tr style="height:18px"><td><b>Tanggal</b></td>${SIGN.map((s,n)=>`<td class="c">${date(r.signDate[n])}</td>`).join('')}</tr></table>
     ${imgs.length?`<div style="page-break-before:always"><table>${bar('LAMPIRAN FOTO COMMISSIONING - '+e(h.unitCode)+' '+date(h.tanggal))}</table><div class="ph">${imgs.map(p=>`<figure><img src="${p.data}"><figcaption>${e(p.slot)}</figcaption></figure>`).join('')}</div></div>`:''}
-    </body></html>`;
+    
+</body></html>`;
     document.getElementById('cm-print')?.remove();
     const f=document.createElement('iframe'); f.id='cm-print';
     f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
@@ -42308,29 +42343,26 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
   function mod(v,n){ return ((v%n)+n)%n; }
   /* jarak ikon ke-i dari tengah, mengambil arah putar terdekat */
   function dist(i,n){ return mod(i-off+n/2, n)-n/2; }
-  var H=0, W=0, sel=null;
   function place(){
-    var t=tiles(), n=t.length;
-    if(!n || !H) return;
+    var t=tiles(), n=t.length, H=grid.clientHeight, W=grid.clientWidth;
     var a=Math.max(70, Math.min(140, W-14-38-9-150, H*0.42));
-    for(var i=0;i<n;i++){
-      var el=t[i], y=H/2+dist(i,n)*step, u=Math.max(-1, Math.min(1, y/H*2-1));
+    grid.style.setProperty('--h',H+'px');
+    grid.style.setProperty('--a',a+'px');
+    Array.prototype.forEach.call(t,function(el,i){
+      var y=H/2+dist(i,n)*step, u=Math.max(-1, Math.min(1, y/H*2-1));
       var x=14 + a*Math.sqrt(1-Math.pow(u*0.92,2));
-      var o=Math.max(0, Math.min(1, Math.min(y, H-y)/(step/2))).toFixed(2);   /* <1 = sedang keluar area */
-      /* transform saja (dikerjakan GPU) — tanpa left/top sehingga tidak ada hitung ulang layout */
-      var tf='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) translateY(-50%)';
-      if(el._tf!==tf){ el._tf=tf; el.style.setProperty('transform',tf,'important'); }
-      if(el._o!==o){ el._o=o; el.style.opacity=o; el.style.pointerEvents=o<0.5?'none':''; el.style.visibility=o==='0.00'?'hidden':''; }
-    }
+      var o=Math.max(0, Math.min(1, Math.min(y, H-y)/(step/2)));   /* <1 = sedang keluar area */
+      el.style.setProperty('--x',x.toFixed(1)+'px');
+      el.style.setProperty('--y',y.toFixed(1)+'px');
+      el.style.opacity=o.toFixed(2);
+      el.style.pointerEvents=o<0.5?'none':'';
+    });
     var c=t[mod(Math.round(off),n)];
-    if(c && (c!==sel || !c.classList.contains('sel'))) select(c);
+    if(c && !c.classList.contains('sel')) select(c);
   }
   function layout(){
-    var n=tiles().length;
-    H=grid.clientHeight; W=grid.clientWidth;
-    if(!n || !W || !H) return;
-    grid.style.setProperty('--h',H+'px');
-    grid.style.setProperty('--a',Math.max(70, Math.min(140, W-14-38-9-150, H*0.42))+'px');
+    var n=tiles().length, H=grid.clientHeight;
+    if(!n || !grid.clientWidth || !H) return;
     var small=window.matchMedia('(orientation:landscape) and (max-height:520px)').matches;
     vis=Math.max(3, Math.min(7, Math.floor(H/(small?40:58))));
     if(vis%2===0) vis--;                       /* ganjil: selalu ada satu ikon tepat di tengah */
@@ -42339,14 +42371,13 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
     place();
   }
   function set(v){ off=v; place(); }
-  function go(v, ms){
+  function go(v){
     cancelAnimationFrame(raf);
-    ms=ms||220;
     var from=off, to=Math.round(v), t0=null;
     if(window.matchMedia('(prefers-reduced-motion:reduce)').matches){ set(to); return; }
     raf=requestAnimationFrame(function frame(t){
       if(t0===null) t0=t;
-      var k=Math.min(1,(t-t0)/ms);
+      var k=Math.min(1,(t-t0)/220);
       set(from+(to-from)*(1-Math.pow(1-k,3)));
       if(k<1) raf=requestAnimationFrame(frame);
     });
@@ -42369,31 +42400,23 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
     timer=setTimeout(function(){ acc=0; },200);
   },{passive:false});
   /* geser dengan jari atau tahan-klik mouse */
-  var drag=null, dragged=false, next=0, queued=0;
+  var drag=null, dragged=false;
   grid.addEventListener('pointerdown',function(e){
     dragged=false;
     if(e.pointerType==='mouse' && e.button!==0) return;
     cancelAnimationFrame(raf);
-    drag={y:e.clientY, off:off, id:e.pointerId, ly:e.clientY, lt:e.timeStamp, v:0};
+    drag={y:e.clientY, off:off, id:e.pointerId};
   });
   window.addEventListener('pointermove',function(e){
     if(!drag || e.pointerId!==drag.id) return;
     var dy=e.clientY-drag.y;
     if(!dragged && Math.abs(dy)>6){ dragged=true; grid.classList.add('dragging'); }
-    if(!dragged) return;
-    var dt=e.timeStamp-drag.lt;
-    if(dt>0){ drag.v=drag.v*0.3 + 0.7*(drag.ly-e.clientY)/step/dt; drag.ly=e.clientY; drag.lt=e.timeStamp; }
-    next=drag.off-dy/step;
-    if(!queued) queued=requestAnimationFrame(function(){ queued=0; set(next); });
-  },{passive:true});
+    if(dragged) set(drag.off-dy/step);
+  });
   function end(e){
     if(!drag || e.pointerId!==drag.id) return;
-    if(queued){ cancelAnimationFrame(queued); queued=0; off=next; }
-    var d=off-drag.off, v=(e.timeStamp-drag.lt<80) ? drag.v : 0; drag=null; grid.classList.remove('dragging');
-    if(!dragged) return;
-    var glide=Math.max(-5, Math.min(5, v*160));
-    var target=Math.abs(glide)>=0.5 ? off+glide : off+(d>0?1:-1)*0.2;
-    go(target, Math.min(520, 220+Math.abs(target-off)*70));
+    var d=off-drag.off; drag=null; grid.classList.remove('dragging');
+    if(dragged) go(off + (d>0?1:-1)*0.2);
   }
   window.addEventListener('pointerup',end); window.addEventListener('pointercancel',end);
   /* setelah menggeser, jangan sampai menu ikut terbuka */
@@ -42409,14 +42432,12 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
     var c=tile ? tile.style.getPropertyValue('--c') : '255,199,44';
     grid.style.setProperty('--hc', c);
     var svg=tile && tile.querySelector('.mh-ico svg'), img='none';
-    if(svg && svg._hub) img=svg._hub;
-    else if(svg){
+    if(svg){
       var k=svg.cloneNode(true);
       k.setAttribute('xmlns','http://www.w3.org/2000/svg'); k.setAttribute('width','32'); k.setAttribute('height','32');
       k.setAttribute('fill','none'); k.setAttribute('stroke','rgb('+c+')'); k.setAttribute('stroke-width','2');
       k.setAttribute('stroke-linecap','round'); k.setAttribute('stroke-linejoin','round');
       img='url("data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(k))+'")';
-      svg._hub=img;
     }
     grid.style.setProperty('--hi', img);
     grid.classList.toggle('has-sel', !!tile);
@@ -42426,7 +42447,6 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
   if(window.ResizeObserver) new ResizeObserver(layout).observe(grid);
   window.addEventListener('resize',layout);
   function select(t){
-    sel=t;
     Array.prototype.forEach.call(tiles(),function(el){
       el.classList.toggle('sel',el===t); el.setAttribute('aria-disabled', el===t ? 'false' : 'true');
     });
@@ -42475,6 +42495,12 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
   function bars(svg){
     if(svg.querySelector('polygon')) return; // grafik ini sudah digambar 3D
     const vb = svg.viewBox.baseVal, W = vb && vb.width || svg.clientWidth, H = vb && vb.height || svg.clientHeight;
+    // grafik batang mendatar: biarkan rata & angka tetap di kolomnya
+    if(svg.hasAttribute('data-hbar')) return;
+    const rs = [...svg.querySelectorAll('rect')].filter(r=>num(r,'width')>0 && num(r,'height')>=6 && num(r,'height')<=30);
+    const beda = a => new Set(rs.map(r=>Math.round(num(r,a)))).size;
+    if(rs.length>1 && beda('width')>1 && beda('height')<=2 && rs.filter(r=>num(r,'width')>num(r,'height')*1.5).length>=rs.length*0.7) return;
+    const atap = [];
     svg.querySelectorAll('rect').forEach(r=>{
       if(r.closest('defs,clipPath,mask,pattern')) return;
       const x=num(r,'x'), y=num(r,'y'), w=num(r,'width'), h=num(r,'height');
@@ -42484,6 +42510,33 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
       top.setAttribute('points', [[x,y],[x+d,y-d],[x+w+d,y-d],[x+w,y]].join(' '));
       right.setAttribute('points', [[x+w,y],[x+w+d,y-d],[x+w+d,y+h-d],[x+w,y+h]].join(' '));
       r.after(right, top);
+      atap.push({x, y, w, d});
+    });
+    // angka tepat di atas batang: naikkan melewati sisi atas 3D dan gambar paling depan
+    svg.querySelectorAll('text').forEach(tx=>{
+      const px = num(tx,'x'), py = num(tx,'y');
+      const b = atap.find(a=> px>=a.x-2 && px<=a.x+a.w+a.d && py<=a.y+3 && py>=a.y-14);
+      if(!b) return;
+      tx.setAttribute('y', (b.y - b.d - 3).toFixed(1));
+      tx.style.pointerEvents = 'none';
+      tx.parentNode.appendChild(tx);
+    });
+  }
+  /* angka di atas batang diposisikan tepat di tengah sisi atas 3D */
+  function center(svg){
+    const atap = [...svg.querySelectorAll('polygon')].map(p=>p.getBBox()).filter(b=>b.width>=8 && b.width<=160 && b.height>0 && b.height<=14);
+    if(!atap.length) return;
+    svg.querySelectorAll('text').forEach(tx=>{
+      if(tx.hasAttribute('transform') || !/^[▲▼\s]*[\d.,]+\s*%?$/.test(tx.textContent.trim())) return;
+      const t = tx.getBBox(), mid = t.x + t.width/2, bawah = t.y + t.height;
+      let pilih = null, jarak = Infinity;
+      atap.forEach(b=>{
+        const dx = Math.abs(mid - (b.x+b.width/2)), dy = b.y - bawah;
+        if(dx<=b.width*0.6 && dy>=-9 && dy<=12 && dx<jarak){ pilih = b; jarak = dx; }
+      });
+      if(!pilih) return;
+      tx.setAttribute('text-anchor','middle');
+      tx.setAttribute('x', (pilih.x + pilih.width/2).toFixed(1));
     });
   }
   function rounds(svg){
@@ -42518,7 +42571,7 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
       if(box.width<60 || box.height<40) return; // ikon, atau tab belum tampil
       svg.setAttribute('data-d3','1');
       svg.style.overflow = 'visible';
-      try{ bars(svg); rounds(svg); lines(svg); }catch(e){ console.warn('3D chart', e); }
+      try{ bars(svg); center(svg); rounds(svg); lines(svg); }catch(e){ console.warn('3D chart', e); }
     });
   }
   /* batang mendatar dari div (termasuk batang bertumpuk) */
@@ -42544,126 +42597,80 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
 })();
 </script>
 <script id="hemc-dash-anim">
-/* Animasi grafik menu Dashboard. Diputar ulang SETIAP KALI Dashboard / tab Dashboard dibuka kembali. */
+/* Animasi grafik menu Dashboard. Main setiap kali tab dibuka atau datanya berubah. */
 (function(){
   const root = document.getElementById('view-dashboard');
   if(!root || !Element.prototype.animate || !window.IntersectionObserver) return;
-  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; // hormati setelan HP
-  const app = document.querySelector('.app');
-  const SEL = 'svg,.c3d-track,.kpi-col-bar,.kpi-hbar-fill,.pk-bar,.cbm-ring';
-  const DUR = 3600;
-  let played = new Map(), seen = new WeakSet(), running = [], batch = null, io = null, t = null;
-  const sig = el => (el.tagName+'|'+(el.getAttribute('class')||'')+'|'+el.textContent.replace(/\s+/g,' ').slice(0,300)+'|'+
-    (el.tagName==='svg' ? el.innerHTML : (el.getAttribute('style')||'')+el.innerHTML)).replace(/(mka|q3d)\d+/g,'$1');
-  const keep = a => { running.push(a); batch.push(a); return a; };
-  /* Monthly KPI Achievement: garis tergambar, area memudar masuk, titik & angka muncul berurutan */
-  function playMonthly(svg){
-    const go = (el, frames, ms, delay) => keep(el.animate(frames, {duration:ms, delay:delay||0, easing:'cubic-bezier(.45,.05,.25,1)', fill:'backwards'}));
-    svg.querySelectorAll('.mka-line').forEach(el=>go(el, [{strokeDasharray:'1 1', strokeDashoffset:1},{strokeDasharray:'1 1', strokeDashoffset:0}], 2600));
-    svg.querySelectorAll('.mka-area').forEach(el=>go(el, [{opacity:0},{opacity:1}], 1600, 1400));
-    const vals = [...svg.querySelectorAll('.mka-val')], n = Math.max(1, vals.length-1);
-    const xs = vals.map(v=>Number(v.getAttribute('x')));
-    vals.forEach((el,i)=>go(el, [{opacity:0, transform:'translateY(10px)'},{opacity:1, transform:'none'}], 600, 300+2200*i/n));
-    svg.querySelectorAll('circle.mka-pt').forEach(el=>{
-      const i = Math.max(0, xs.findIndex(x=>Math.abs(x-Number(el.getAttribute('cx')))<0.5));
-      el.style.transformBox = 'fill-box'; el.style.transformOrigin = 'center';
-      go(el, [{transform:'scale(0)'},{transform:'scale(1)'}], 500, 200+2200*i/n);
-    });
-  }
-  function play3D(svg){
-    const go = (el, frames, ms) => keep(el.animate(frames, {duration:ms, delay:Number(el.dataset.delay)||0, easing:'cubic-bezier(.3,1.25,.5,1)', fill:'backwards'}));
-    svg.querySelectorAll('.q3d-bar').forEach(el=>{
-      el.style.transformBox = 'fill-box'; el.style.transformOrigin = '50% 100%';
-      go(el, [{transform:'scaleY(0)', opacity:.2},{transform:'scaleY(1)', opacity:1}], 1200);
-    });
-    svg.querySelectorAll('.q3d-val').forEach(el=>go(el, [{opacity:0, transform:'translateY(12px)'},{opacity:1, transform:'none'}], 700));
-  }
+  const SEL = 'svg,.c3d-track,.kpi-col-bar,.kpi-hbar-fill,.pk-bar,.cbm-ring,.ma-track,.ma-bar,.ma-tcol .bar';
+  let played = new Set(), seen = new WeakSet();
+  const sig = el => el.tagName+'|'+(el.getAttribute('class')||'')+'|'+el.textContent.replace(/\s+/g,' ').slice(0,300)+'|'+
+    (el.tagName==='svg' ? el.innerHTML.length : (el.getAttribute('style')||'')+el.innerHTML.length)+'|'+
+    (el.closest('#dash-mechact tr,.ma-tcol,.ma-srow')||el).textContent;
   function play(el){
-    if(el.matches('svg.mka-chart')) return playMonthly(el);
-    if(el.matches('svg.q3d')) return play3D(el);
     const ease = 'cubic-bezier(.45,.05,.25,1)';
-    const run = (frames, ms, delay)=> keep(el.animate(frames, {duration:ms, delay:delay||0, easing:ease, fill:'backwards'}));
-    if(el.matches('.c3d-track,.kpi-hbar-fill')) return run([{clipPath:'inset(-10px 60% -12px 0)'},{clipPath:'inset(-10px -12px -12px 0)'}], 2500);
-    if(el.matches('.kpi-col-bar,.pk-bar')) return run([{clipPath:'inset(60% -10px -10px -10px)'},{clipPath:'inset(-10px -10px -10px -10px)'}], 2500);
+    const MS = 2800; // lama gerak grafik (ms); makin besar makin lambat
+    const run = (frames, ms, delay)=> el.animate(frames, {duration:ms, delay:delay||0, easing:ease, fill:'backwards'});
+    if(el.matches('.c3d-track,.kpi-hbar-fill,.ma-track,.ma-bar')) return run([{clipPath:'inset(-10px 60% -12px 0)'},{clipPath:'inset(-10px -12px -12px 0)'}], MS);
+    if(el.matches('.kpi-col-bar,.pk-bar,.ma-tcol .bar')) return run([{clipPath:'inset(60% -10px -10px -10px)'},{clipPath:'inset(-10px -10px -10px -10px)'}], MS);
     const ring = el.matches('.cbm-ring,.mka-donut') || [...el.querySelectorAll('circle')].some(c=>Number(c.getAttribute('r'))>=20) ||
       !!el.closest('.dash-contrib-wrap');
-    if(ring) return run([{clipPath:'circle(45% at 50% 50%)', transform:'scale(.92) rotate(-12deg)'},{clipPath:'circle(75% at 50% 50%)', transform:'none'}], 2800);
+    if(ring) return run([{clipPath:'circle(45% at 50% 50%)', transform:'scale(.92) rotate(-12deg)'},{clipPath:'circle(75% at 50% 50%)', transform:'none'}], MS);
     if(el.querySelector('.d3-line')){ // garis: tergambar dari kiri, titik menyusul
-      run([{clipPath:'inset(-10% 65% -10% -5%)'},{clipPath:'inset(-10% -10% -10% -5%)'}], 3400);
+      run([{clipPath:'inset(-10% 100% -10% -5%)'},{clipPath:'inset(-10% -10% -10% -5%)'}], MS);
       return;
     }
-    run([{clipPath:'inset(55% -5% -5% -5%)'},{clipPath:'inset(-15% -5% -5% -5%)'}], 2800); // batang: tumbuh dari bawah
+    run([{clipPath:'inset(55% -5% -5% -5%)'},{clipPath:'inset(-15% -5% -5% -5%)'}], MS); // batang: tumbuh dari bawah
   }
-  const shown = () => root.classList.contains('active') && !document.hidden &&
-    !(app && (app.classList.contains('launcher-mode') || app.style.display==='none'));
-  function onSee(list){
-    list.forEach(e=>{
-      const el = e.target;
-      if(!e.isIntersecting || !shown() || !el.isConnected) return;
-      io.unobserve(el);
-      const k = sig(el), now = performance.now(), prev = played.get(k);
-      // digambar ulang (mis. selesai sinkron) saat animasi masih jalan → lanjutkan dari posisi yang sama
-      if(prev!==undefined && now-prev > DUR) return;
-      if(prev===undefined) played.set(k, now);
-      batch = [];
-      play(el);
-      if(prev!==undefined) batch.forEach(a=>{ a.currentTime = now-prev; });
-    });
-  }
+  const io = new IntersectionObserver(list=>list.forEach(e=>{
+    if(!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const el = e.target, k = sig(el);
+    if(played.has(k)) return; // digambar ulang tanpa perubahan data → jangan berkedip
+    played.add(k); play(el);
+  }), {threshold:0.15});
   function scan(){
-    if(!shown()) return;
     root.querySelectorAll(SEL).forEach(el=>{
-      if(seen.has(el)) return;
+      if(seen.has(el) || el.matches('svg.q3d')) return;
       if(el.tagName==='svg'){ const b = el.getBoundingClientRect(); if(b.width<80 || b.height<50) return; }
       seen.add(el); io.observe(el);
     });
   }
+  let t = null;
   const kick = ()=>{ clearTimeout(t); t = setTimeout(scan, 220); }; // setelah lapisan 3D selesai (180 ms)
-  function reset(){
-    running.forEach(a=>a.cancel()); running = [];
-    if(io) io.disconnect();
-    io = new IntersectionObserver(onSee, {threshold:0.15});
-    played = new Map(); seen = new WeakSet();
-    if(shown()){ root.dispatchEvent(new CustomEvent('hemc:dash-replay')); kick(); }
-  }
-  let was = false;
-  function check(){ const v = shown(); if(v!==was){ was = v; reset(); } }
-  const state = new MutationObserver(check);
-  state.observe(root, {attributes:true, attributeFilter:['class']});
-  if(app) state.observe(app, {attributes:true, attributeFilter:['class','style']});
-  document.addEventListener('visibilitychange', check);
-  document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('.dash-menu-tab')) setTimeout(reset, 0); });
   new MutationObserver(kick).observe(root, {childList:true, subtree:true, attributes:true, attributeFilter:['style','class']});
-  reset(); was = shown();
+  root.addEventListener('click', e=>{
+    if(!e.target.closest('.dash-menu-tab')) return;
+    played = new Set(); seen = new WeakSet(); io.disconnect(); kick();
+  });
+  kick();
 })();
 </script>
 <style id="hemc-dash-ind">
 #view-dashboard .ai-arrow{display:inline-block;margin-right:3px}
-#view-dashboard :is(.ai-up,.trend-ind.up){display:inline-block;animation:ai-up 1.8s ease-in-out infinite}
-#view-dashboard :is(.ai-down,.trend-ind.down){display:inline-block;animation:ai-down 1.8s ease-in-out infinite}
+#view-dashboard :is(.ai-up,.trend-ind.up){display:inline-block;animation:ai-up 3s ease-in-out infinite}
+#view-dashboard :is(.ai-down,.trend-ind.down){display:inline-block;animation:ai-down 3s ease-in-out infinite}
 @keyframes ai-up{0%{transform:translateY(4px);opacity:.35}50%{opacity:1}100%{transform:translateY(-4px);opacity:.35}}
 @keyframes ai-down{0%{transform:translateY(-4px);opacity:.35}50%{opacity:1}100%{transform:translateY(4px);opacity:.35}}
-@media (prefers-reduced-motion:reduce){#view-dashboard :is(.ai-up,.ai-down,.trend-ind){animation:none !important}}
+/* tetap bergerak walau Windows/HP mematikan efek animasi (menimpa aturan global .01ms) */
+#view-dashboard :is(.ai-up,.ai-down,.trend-ind.up,.trend-ind.down){animation-duration:3s !important;animation-iteration-count:infinite !important}
 </style>
 <script id="hemc-dash-ind-js">
 /* Indikator naik/turun bergerak dan angka persentase berhitung naik. Nilai akhir sama persis dengan aslinya. */
 (function(){
   const root = document.getElementById('view-dashboard'); if(!root) return;
-  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const PCT = /^(\s*(?:[▲▼●]\s*)?[+−-]?)(\d+(?:\.\d+)?)(\s*%.*)$/;
   const seen = new WeakSet(), pending = new Map();
   let played = new Set();
-  const running = new Map(); // node -> {full, last}
   function count(node){
     const m = node.nodeValue.match(PCT); if(!m) return;
     const full = node.nodeValue, target = Number(m[2]), dec = (m[2].split('.')[1]||'').length;
     if(!target) return;
-    const t0 = performance.now(), MS = 2600; let last = null;
+    const t0 = performance.now(), MS = 2800; let last = null;
     (function step(now){
       if(last!==null && node.nodeValue!==last) return; // diubah aplikasi → jangan ditimpa
       const p = Math.min(1, Math.max(0, (now-t0)/MS)), e = 1-Math.pow(1-p, 3);
       node.nodeValue = last = p<1 ? m[1]+(target*e).toFixed(dec)+m[3] : full;
-      if(p<1){ running.set(node, {full, last}); requestAnimationFrame(step); } else running.delete(node);
+      if(p<1) requestAnimationFrame(step);
     })(t0);
   }
   const io = window.IntersectionObserver && new IntersectionObserver(list=>list.forEach(x=>{
@@ -42690,7 +42697,7 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
       if(seen.has(n)) return;
       n = arrow(n);
       const p = n.parentElement;
-      if(still || !io || !p || p.closest('option,select,button,style,script') || !PCT.test(n.nodeValue)) return;
+      if(!io || !p || p.closest('option,select,button,style,script') || !PCT.test(n.nodeValue)) return;
       const box = p.closest('svg') || p;
       if(!box.getBoundingClientRect().width) return; // tab belum tampil
       seen.add(n);
@@ -42702,28 +42709,712 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
   }
   let t = null;
   const kick = ()=>{ clearTimeout(t); t = setTimeout(scan, 260); };
-  root.addEventListener('hemc:dash-replay', ()=>{ // Dashboard dibuka kembali
-    running.forEach((v,n)=>{ if(n.nodeValue===v.last) n.nodeValue = v.full; });
-    running.clear(); played = new Set(); pending.clear();
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    while(w.nextNode()) seen.delete(w.currentNode);
+  new MutationObserver(kick).observe(root, {childList:true, subtree:true, attributes:true, attributeFilter:['style','class']});
+  root.addEventListener('click', e=>{
+    if(!e.target.closest('.dash-menu-tab')) return;
+    played = new Set();
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while(w.nextNode()) seen.delete(w.currentNode);
     kick();
   });
-  new MutationObserver(kick).observe(root, {childList:true, subtree:true, attributes:true, attributeFilter:['style','class']});
   kick();
 })();
 </script>
-<style id="hemc-scroll-smooth">
-/* roda menu: posisi ikon memakai transform */
-#menu-home .mh-grid .mh-tile{ left:0 !important; top:0 !important; transition:none !important; will-change:transform; }
-#menu-home .mh-grid.dragging, #menu-home .mh-grid.dragging *{ transition:none !important; }
-/* geser tabel */
-.table-wrap, .data-table-wrap, [id$="-table-wrap"], [id$="-scroll-top"], .ma-tbl-wrap{ -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; scroll-behavior:auto !important; }
-@media (pointer:coarse), (max-width:860px){
-  table tr, table td, table th{ transition:none !important; }
-  table td, table th, table td *, table th *{ filter:none !important; }
-  #menu-home .mh-grid::before{ box-shadow:none !important; }
+<style id="hemc-dash-font">
+/* tulisan tabel Dashboard diperbesar */
+#view-dashboard table :is(th,td), #view-dashboard table :is(th,td) *{font-size:12px !important;line-height:1.35}
+@media (max-width:700px){#view-dashboard table :is(th,td), #view-dashboard table :is(th,td) *{font-size:11px !important}}
+</style>
+<script id="hemc-dash-font-js">
+/* Tulisan kecil di bawah grafik (label sumbu & keterangan) diperbesar. */
+(function(){
+  const root = document.getElementById('view-dashboard'); if(!root) return;
+  function svgLabels(svg){
+    const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
+    if(!vb || !vb.height || r.width<200 || r.height<80) return;
+    const skala = Math.min(r.width/vb.width, r.height/vb.height), mau = (innerWidth<700 ? 9.5 : 11)/skala;
+    const bawah = [...svg.querySelectorAll('text')].filter(t=> !t.hasAttribute('transform') && Number(t.getAttribute('y'))>=vb.height-48);
+    bawah.forEach(t=>{
+      if(t.dataset.ukur===mau.toFixed(1)) return;
+      t.dataset.ukur = mau.toFixed(1);
+      t.style.fontSize = ''; // hitung dari ukuran asli
+      const x = Number(t.getAttribute('x'))||0, y = Number(t.getAttribute('y'))||0, kini = parseFloat(getComputedStyle(t).fontSize)||9;
+      // batas agar tidak menabrak label di sebelahnya
+      const jarak = Math.min(vb.width, ...bawah.filter(o=>o!==t && Math.abs(Number(o.getAttribute('y'))-y)<6).map(o=>Math.abs((Number(o.getAttribute('x'))||0)-x)));
+      const n = Math.max(1, ...(t.children.length ? [...t.childNodes].map(c=>c.textContent.trim().length) : [t.textContent.trim().length]));
+      const ukuran = Math.min(mau, (jarak-4)/(n*0.62));
+      if(!isFinite(ukuran) || ukuran<=0) return;
+      t.style.fontSize = ukuran.toFixed(1)+'px';
+      t.setAttribute('dy', ((ukuran-kini)*0.6).toFixed(1)); // turunkan agar tidak menimpa sumbu
+      t.querySelectorAll('tspan').forEach(c=>{ c.style.fontSize = (ukuran*0.85).toFixed(1)+'px'; if(c.hasAttribute('dy')) c.setAttribute('dy', (ukuran*1.05).toFixed(1)); });
+    });
+  }
+  /* angka sumbu kiri & tulisan TARGET kanan: jangan lebih besar dari label bawah */
+  function sumbu(svg){
+    const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
+    if(!vb || !vb.width || r.width<200 || r.height<80) return;
+    const maks = (innerWidth<700 ? 9.5 : 11)/Math.min(r.width/vb.width, r.height/vb.height);
+    svg.querySelectorAll('text').forEach(t=>{
+      const x = Number(t.getAttribute('x'))||0;
+      if(t.hasAttribute('transform') || (x>vb.width*0.1 && x<vb.width*0.9)) return;
+      if(parseFloat(getComputedStyle(t).fontSize)>maks+0.2) t.style.fontSize = maks.toFixed(1)+'px';
+    });
+  }
+  function apply(){
+    root.querySelectorAll('svg[viewBox]:not(.uk-rank)').forEach(s=>{ try{ sumbu(s); svgLabels(s); }catch(e){} });
+    root.querySelectorAll('.dash-panel div, .dash-panel span').forEach(el=>{
+      if(el.dataset.besar || el.closest('table,svg,button,select') || !el.offsetWidth) return;
+      if(![...el.childNodes].some(c=>c.nodeType===3 && c.nodeValue.trim())) return;
+      el.dataset.besar = '1';
+      if(parseFloat(getComputedStyle(el).fontSize)<10.5) el.style.setProperty('font-size','11px','important');
+    });
+  }
+  let t = null;
+  const kick = ()=>{ clearTimeout(t); t = setTimeout(apply, 320); };
+  new MutationObserver(kick).observe(root, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
+  root.addEventListener('click', e=>{ if(e.target.closest('.dash-menu-tab')) kick(); });
+  window.addEventListener('resize', kick);
+  kick();
+})();
+</script>
+
+<style id="hecm-responsive-chart-polish-v1">
+/* Responsive chart system: all chart containers stay inside their panels. */
+.chart-panel,.dash-panel,.quarter-chart-shell,.summary-chart-panel,.summary-chart-body,
+.summary-chart-body--trend,.chart-visual,.dash-panel-chart-fill,.sp-fuel-chart-card,
+.sp-fuel-chart-body,.cbm-backlog-chart-card,.cbm-backlog-chart,.ps-hm-chart-grid,
+.ps-hm-chart,.ps-ops-chart{min-width:0;max-width:100%;box-sizing:border-box}
+.chart-panel svg,.dash-panel svg,.quarter-chart-shell svg,.summary-chart-panel svg,
+#view-summary svg,.sp-fuel-chart-body svg,.cbm-backlog-chart svg,
+.ps-hm-chart svg,.ps-ops-chart svg{max-width:100%;height:auto;display:block}
+.chart-panel-inner,.chart-panel-title-row,#view-summary .panel-head,
+#view-summary .summary-chart-panel .panel-head{min-width:0;flex-wrap:wrap}
+#view-summary .panel-head{align-items:center;gap:10px}
+#view-summary .summary-month-wrap{max-width:100%;flex-wrap:wrap}
+#view-summary .summary-chart-panel{height:auto;min-height:0;overflow:hidden}
+#view-summary .summary-chart-body{width:100%;min-width:0;min-height:220px;overflow:hidden}
+#view-summary .summary-chart-body--donut{gap:clamp(10px,2vw,22px);padding:8px;}
+#view-summary .summary-chart-body--trend{min-height:220px;height:auto;overflow:hidden}
+#view-summary #summary-bar-chart>div{max-width:100%;min-width:0}
+#view-summary .summary-chart-body svg{max-width:100%;height:auto}
+#view-summary .summary-chart-panel--trend{margin-bottom:16px}
+#view-summary .summary-charts-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.quarter-chart-shell{overflow:hidden}
+.quarter-chart-medium{height:auto;min-height:0;padding:10px 12px;overflow:hidden}
+.quarter-chart-medium svg{width:100%;height:auto!important;max-width:900px;max-height:360px}
+.q-gauges{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:clamp(8px,1.4vw,14px);padding:12px;min-width:0}
+.q-gauge{min-width:0;overflow:hidden;transition:transform 1.8s cubic-bezier(.2,.7,.2,1),border-color .6s,background .6s;}
+.q-gauge svg{width:min(100%,140px);height:auto;overflow:visible}
+.q-gauge:nth-child(4n+1){background:linear-gradient(155deg,rgba(74,144,217,.12),rgba(255,255,255,.018))}
+.q-gauge:nth-child(4n+2){background:linear-gradient(155deg,rgba(255,199,44,.12),rgba(255,255,255,.018))}
+.q-gauge:nth-child(4n+3){background:linear-gradient(155deg,rgba(76,175,109,.12),rgba(255,255,255,.018))}
+.q-gauge:nth-child(4n){background:linear-gradient(155deg,rgba(166,120,255,.12),rgba(255,255,255,.018))}
+.q-gauge svg circle:nth-of-type(2){stroke-dashoffset:0;animation:qGaugeReveal 2.8s cubic-bezier(.16,.7,.18,1) both;transform-origin:60px 60px}
+@keyframes qGaugeReveal{from{stroke-dasharray:0 314.16;opacity:.25}to{opacity:1}}
+/* Slow, subtle entrance and draw effects; reduced-motion preference is respected. */
+#view-summary .summary-chart-body svg,.dash-panel svg,.chart-panel svg,.quarter-chart-shell svg,
+.sp-fuel-chart-body svg,.cbm-backlog-chart svg{animation:chartSoftReveal 2.2s ease-out both}
+@keyframes chartSoftReveal{from{opacity:.45;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+#view-summary .summary-chart-body rect[height],.dash-panel .chart-visual rect[height]{transform-box:fill-box;transform-origin:bottom;animation:chartBarRise 2.6s cubic-bezier(.16,.7,.18,1) both}
+@keyframes chartBarRise{from{transform:scaleY(.08);opacity:.35}to{transform:scaleY(1);opacity:1}}
+@media(max-width:900px){
+ #view-summary .summary-charts-row{grid-template-columns:1fr}
+ #view-summary .summary-chart-body{min-height:190px}
+ .chart-panel-inner{flex-direction:column}
+ .chart-stat-col{flex:1 1 auto;border-left:0;border-top:1px solid var(--line);padding:12px 0 0}
+ .quarter-chart-medium svg{max-height:300px}
+}
+@media(max-width:560px){
+ #view-summary .panel-head{align-items:flex-start}
+ #view-summary .summary-month-wrap{width:100%;justify-content:space-between}
+ #view-summary .summary-month-input{min-width:0;max-width:100%}
+ #view-summary .summary-chart-body{min-height:175px;padding:4px 0}
+ #view-summary .summary-chart-body--donut{flex-direction:column;gap:8px}
+ .quarter-chart-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quarter-chart-legend{gap:6px;padding-inline:8px}
+ .quarter-chart-legend .qleg-chip{padding:6px 9px;max-width:100%}
+ .q-gauges{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}
+ .q-gauge{padding:10px 5px}
+ .q-gauge svg{max-width:112px}
+}
+@media(prefers-reduced-motion:reduce){
+ #view-summary .summary-chart-body svg,.dash-panel svg,.chart-panel svg,.quarter-chart-shell svg,
+ .sp-fuel-chart-body svg,.cbm-backlog-chart svg,.q-gauge svg circle:nth-of-type(2),
+ #view-summary .summary-chart-body rect[height],.dash-panel .chart-visual rect[height]{animation:none!important;transition:none!important}
 }
 </style>
+<script id="hecm-chart-fit-v1">
+(function(){
+ 'use strict';
+ const roots=['#view-summary','.dash-panel','.chart-panel','.quarter-chart-shell','.sp-fuel-charts','.cbm-backlog-dashboard'];
+ let timer=0;
+ function fit(){
+  document.querySelectorAll(roots.join(',')).forEach(root=>{
+   root.querySelectorAll('svg').forEach(svg=>{
+    if(!svg.hasAttribute('viewBox')){
+     const w=parseFloat(svg.getAttribute('width'))||svg.clientWidth||900;
+     const h=parseFloat(svg.getAttribute('height'))||svg.clientHeight||320;
+     if(w>0&&h>0) svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    }
+    svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+    svg.style.maxWidth='100%';
+   });
+  });
+ }
+ function schedule(){clearTimeout(timer);timer=setTimeout(fit,220)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fit,{once:true});else fit();
+ window.addEventListener('resize',schedule,{passive:true});
+ const mo=new MutationObserver(schedule);mo.observe(document.body,{subtree:true,childList:true});
+})();
+</script>
+
+
+<style id="hemc-mechanic-quarter-refinement-v2">
+/* Mechanic Activity Report: desktop composition follows the supplied reference. */
+#view-summary .ma-wrap{gap:13px}
+#view-summary .ma-head{min-height:78px;padding:14px 20px;border-radius:16px;background:linear-gradient(105deg,rgba(255,199,44,.075),rgba(74,144,217,.055) 62%,rgba(255,255,255,.018));border-color:rgba(255,199,44,.2)}
+#view-summary .ma-title{font-size:18px;letter-spacing:.8px}
+#view-summary .ma-sub{font-size:11px}
+#view-summary .ma-tools{gap:12px}
+#view-summary .ma-kpis{gap:13px}
+#view-summary .ma-kpi{min-height:88px;padding:14px 18px 12px;border-radius:15px;background:linear-gradient(150deg,#151b24,#10151c 72%);box-shadow:0 8px 22px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.035)}
+#view-summary .ma-kpi .v{font-size:34px}
+#view-summary .ma-main{display:grid!important;grid-template-columns:minmax(0,1.72fr) minmax(360px,1fr);align-items:stretch;gap:14px;min-width:0}
+#view-summary .ma-main > .ma-panel{min-width:0;align-self:stretch;padding:16px 17px}
+#view-summary .ma-main > .ma-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(220px,1fr);gap:13px;min-width:0;align-content:stretch}
+#view-summary .ma-side .ma-panel{padding:15px;min-width:0;background:linear-gradient(155deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),#10151c}
+#view-summary .ma-side .ma-panel.grow{grid-column:1/-1;min-height:245px}
+#view-summary .ma-ptitle{font-size:11px;letter-spacing:1px;margin-bottom:13px}
+#view-summary .ma-tbl-wrap{overflow-x:auto;overflow-y:hidden;max-width:100%;scrollbar-width:thin;scrollbar-color:rgba(255,199,44,.3) transparent}
+#view-summary .ma-tbl{width:100%;min-width:760px;table-layout:auto}
+#view-summary .ma-tbl th{font-size:9px;letter-spacing:.35px;padding:10px 5px;white-space:nowrap}
+#view-summary .ma-tbl td{font-size:11.5px;padding:10px 5px}
+#view-summary .ma-tbl td.nm{max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-summary .ma-cat{gap:10px;flex-wrap:nowrap}
+#view-summary .ma-cat svg{width:clamp(88px,8vw,116px);height:auto}
+#view-summary .ma-stat{gap:11px}
+#view-summary .ma-trend{height:190px;min-height:170px;gap:clamp(5px,1vw,12px)}
+#view-summary .ma-tcol .bar{width:min(48px,72%)}
+#view-summary .ma-panel{box-shadow:0 7px 20px rgba(0,0,0,.12)}
+/* Quarter redesign: four visually distinct quarter tiles, not repeated donut gauges. */
+#view-dashboard .q-quarter-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:14px;padding:14px 2px 18px;align-items:stretch}
+#view-dashboard .q-quarter-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:17px;min-width:0;min-height:190px;padding:17px 16px 14px;text-align:left;border:1px solid color-mix(in srgb,var(--q-accent) 30%,transparent);border-radius:15px;overflow:hidden;background:linear-gradient(145deg,color-mix(in srgb,var(--q-accent) 13%,#111720),#10151d 72%);box-shadow:0 9px 24px rgba(0,0,0,.18);cursor:pointer;transition:transform 1.4s cubic-bezier(.16,.7,.18,1),border-color 1.4s,box-shadow 1.4s}
+#view-dashboard .q-quarter-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--q-accent);box-shadow:0 0 16px color-mix(in srgb,var(--q-accent) 55%,transparent)}
+#view-dashboard .q-quarter-card::after{content:'';position:absolute;width:130px;height:130px;right:-54px;top:-58px;border-radius:50%;border:1px solid color-mix(in srgb,var(--q-accent) 28%,transparent);box-shadow:0 0 0 13px color-mix(in srgb,var(--q-accent) 5%,transparent),0 0 0 27px color-mix(in srgb,var(--q-accent) 3%,transparent);pointer-events:none}
+#view-dashboard .q-quarter-card:hover,#view-dashboard .q-quarter-card.active{transform:translateY(-3px);border-color:var(--q-accent);box-shadow:0 12px 30px rgba(0,0,0,.28),0 0 18px color-mix(in srgb,var(--q-accent) 12%,transparent)}
+#view-dashboard .q-quarter-card-1{--q-accent:#4A90D9!important;background:linear-gradient(145deg,rgba(74,144,217,.17),#10151d 72%)}
+#view-dashboard .q-quarter-card-2{--q-accent:#FFC72C!important;background:linear-gradient(145deg,rgba(255,199,44,.15),#10151d 72%)}
+#view-dashboard .q-quarter-card-3{--q-accent:#4CAF6D!important;background:linear-gradient(145deg,rgba(76,175,109,.15),#10151d 72%)}
+#view-dashboard .q-quarter-card-4{--q-accent:#A678FF!important;background:linear-gradient(145deg,rgba(166,120,255,.15),#10151d 72%)}
+#view-dashboard .qq-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;position:relative;z-index:1}
+#view-dashboard .qq-code{font:700 19px 'Oswald',sans-serif;letter-spacing:1px;color:var(--q-accent)}
+#view-dashboard .qq-year{font:600 11px 'JetBrains Mono',monospace;color:#d6dce5}
+#view-dashboard .qq-state{margin-left:auto;padding:4px 7px;border-radius:5px;background:color-mix(in srgb,var(--q-accent) 12%,transparent);color:var(--q-accent);font:700 8px 'JetBrains Mono',monospace;letter-spacing:.5px}
+#view-dashboard .qq-main{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+#view-dashboard .qq-value{font:700 clamp(31px,3vw,42px)/1 'Oswald',sans-serif;color:#f4f6f8;letter-spacing:-.5px}
+#view-dashboard .qq-value small{font-size:17px;color:var(--q-accent);margin-left:2px}
+#view-dashboard .qq-meter{display:block;position:relative;width:48px;height:76px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);overflow:hidden;flex:none}
+#view-dashboard .qq-meter i{position:absolute;left:0;right:0;bottom:0;height:var(--q-progress);background:linear-gradient(0deg,color-mix(in srgb,var(--q-accent) 60%,#10151d),var(--q-accent));border-radius:7px;box-shadow:0 0 15px color-mix(in srgb,var(--q-accent) 30%,transparent);transform-origin:bottom;animation:hemcQuarterFill 7.5s cubic-bezier(.16,.7,.18,1) both}
+#view-dashboard .qq-bottom{display:flex;flex-direction:column;gap:5px;position:relative;z-index:1;font:500 9px 'JetBrains Mono',monospace;color:var(--text-dim)}
+#view-dashboard .qq-bottom b{font-size:9px;font-weight:600;color:#aeb7c2}
+#view-dashboard .qq-bottom b.up{color:#4cd48a}#view-dashboard .qq-bottom b.down{color:#ff6b6f}
+@keyframes hemcQuarterFill{from{height:0;opacity:.35}to{height:var(--q-progress);opacity:1}}
+/* Extra-slow, smooth motion across dashboard visualisations and mechanic bars. */
+#view-summary .ma-tcol .bar{transform:scaleY(0);transform-origin:bottom;animation:hemcSlowBar 8s cubic-bezier(.16,.7,.18,1) forwards;animation-delay:var(--hemc-delay,0s)}
+#view-summary .ma-track s,#view-summary .ma-bar s{transform:scaleX(0);transform-origin:left;animation:hemcSlowTrack 7s cubic-bezier(.16,.7,.18,1) forwards;animation-delay:var(--hemc-delay,0s)}
+#view-summary .ma-tcol:nth-child(2) .bar{--hemc-delay:.35s}#view-summary .ma-tcol:nth-child(3) .bar{--hemc-delay:.7s}#view-summary .ma-tcol:nth-child(4) .bar{--hemc-delay:1.05s}#view-summary .ma-tcol:nth-child(5) .bar{--hemc-delay:1.4s}#view-summary .ma-tcol:nth-child(6) .bar{--hemc-delay:1.75s}
+#view-summary .ma-rrow:nth-child(n) .ma-track s{animation-duration:7.5s}
+#view-summary .ma-side .ma-panel{animation:hemcPanelEase 5.5s cubic-bezier(.16,.7,.18,1) both}
+#view-summary .ma-side .ma-panel:nth-child(2){animation-delay:.5s}#view-summary .ma-side .ma-panel:nth-child(3){animation-delay:1s}
+#view-dashboard .dash-panel svg,#view-dashboard .quarter-chart-shell svg,#view-dashboard .dash-panel .chart-visual{animation-duration:6.5s!important;animation-timing-function:cubic-bezier(.16,.7,.18,1)!important}
+@keyframes hemcSlowBar{from{transform:scaleY(0);opacity:.35}to{transform:scaleY(1);opacity:1}}
+@keyframes hemcSlowTrack{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes hemcPanelEase{from{opacity:.5;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1180px){#view-summary .ma-main{grid-template-columns:minmax(0,1fr)!important}#view-summary .ma-main>.ma-side{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto}#view-summary .ma-side .ma-panel.grow{grid-column:1/-1}}
+@media(max-width:700px){#view-summary .ma-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#view-summary .ma-main>.ma-side{grid-template-columns:minmax(0,1fr)}#view-summary .ma-side .ma-panel.grow{grid-column:auto}#view-summary .ma-head{align-items:flex-start}#view-summary .ma-tools{width:100%;justify-content:flex-start}#view-summary .ma-tbl{min-width:730px}#view-dashboard .q-quarter-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:8px 0 12px}#view-dashboard .q-quarter-card{min-height:165px;padding:13px 11px;gap:13px}#view-dashboard .qq-state{font-size:7px}#view-dashboard .qq-value{font-size:30px}#view-dashboard .qq-meter{width:37px;height:62px}}
+@media(max-width:390px){#view-dashboard .q-quarter-cards{grid-template-columns:1fr}#view-dashboard .q-quarter-card{min-height:145px}}
+@media(prefers-reduced-motion:reduce){#view-summary .ma-tcol .bar,#view-summary .ma-track s,#view-summary .ma-bar s,#view-summary .ma-side .ma-panel,#view-dashboard .qq-meter i{animation:none!important;transform:none!important}}
+</style>
+
+<style id="hemc-mechact-dash-layout">
+/* Dashboard > Mechanic Activity Report: tabel di kiri, ringkasan grafik di kanan */
+#dash-mechact .ma-kpis{gap:14px}
+#dash-mechact .ma-kpi{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:14px;min-height:88px;padding:14px 20px;border-radius:15px}
+#dash-mechact .ma-kpi .l{grid-column:1/-1;font-size:11px}
+#dash-mechact .ma-kpi .v{font-size:36px}
+#dash-mechact .ma-kpi .d{align-self:center;justify-self:end;text-align:right;font-size:11.5px}
+#dash-mechact .ma-main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:stretch;gap:14px}
+#dash-mechact .ma-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(240px,1fr);gap:14px}
+#dash-mechact .ma-side .ma-panel.grow{grid-column:1/-1}
+#dash-mechact .ma-tbl-wrap{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+#dash-mechact .ma-tbl{width:100%;min-width:720px}
+#dash-mechact .ma-tbl th{white-space:nowrap;padding:11px 4px}
+#dash-mechact .ma-tbl td{padding:12px 4px}
+#dash-mechact .ma-tbl td.nm{max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dash-mechact .ma-tbl td .ma-track{min-width:56px;height:14px}
+#dash-mechact .ma-cat{flex-wrap:nowrap;gap:12px}
+#dash-mechact .ma-cat svg{width:clamp(90px,7vw,118px);height:auto}
+#dash-mechact .ma-cat svg + div{min-width:0!important;flex:1;max-width:150px}
+#dash-mechact .ma-trend{height:auto;min-height:190px}
+/* huruf tabel seukuran screenshot agar muat tanpa digeser */
+#view-dashboard #dash-mechact table.ma-tbl th{font-size:10px!important;letter-spacing:.2px}
+#view-dashboard #dash-mechact table.ma-tbl td, #view-dashboard #dash-mechact table.ma-tbl td *{font-size:12px!important}
+#view-dashboard #dash-mechact table.ma-tbl td .ma-pill{font-size:10.5px!important}
+#view-dashboard #dash-mechact table.ma-tbl td .trend-ind{font-size:10px!important}
+#view-dashboard #dash-mechact table.ma-tbl td.nm{font-size:12.5px!important}
+/* tetap bersebelahan di laptop (mulai lebar 1250 px) */
+@media(min-width:1250px) and (max-width:1450px){
+  #dash-mechact .ma-main{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:12px}
+  #dash-mechact .ma-main>.ma-panel{padding:14px 10px}
+  #dash-mechact .ma-side{gap:12px}
+  #dash-mechact .ma-side .ma-panel{padding:12px 10px}
+  #dash-mechact .ma-tbl{min-width:0}
+  #dash-mechact .ma-tbl th, #dash-mechact .ma-tbl td{padding-left:2px;padding-right:2px}
+  #dash-mechact .ma-tbl td.nm{max-width:126px}
+  #dash-mechact .ma-tbl td .ma-track{min-width:44px}
+  #dash-mechact .ma-cat{gap:8px}
+  #dash-mechact .ma-cat svg{width:84px}
+}
+@media(max-width:1249px){#dash-mechact .ma-main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){#dash-mechact .ma-kpi .d{grid-column:1/-1;justify-self:start;text-align:left}}
+@media(max-width:640px){#dash-mechact .ma-side{grid-template-columns:minmax(0,1fr);grid-template-rows:none}#dash-mechact .ma-kpi{padding:12px}#dash-mechact .ma-kpi .v{font-size:28px}}
+</style>
+<style id="hemc-quarter-3d">
+#view-dashboard .q3d-wrap{overflow-x:auto;overflow-y:hidden;margin:4px 0 14px;padding:8px 6px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:radial-gradient(120% 90% at 50% 0%,#1d2531,#10141b 75%);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 24px rgba(0,0,0,.3)}
+#view-dashboard .q3d-col{cursor:pointer;outline:none;transition:filter .5s ease}
+#view-dashboard .q3d-col:hover,#view-dashboard .q3d-col:focus-visible{filter:brightness(1.18)}
+#view-dashboard .q3d-col:focus-visible>rect:first-of-type{stroke:#FFC72C}
+#view-dashboard .q3d-key,#view-dashboard .q3d-legend{font:500 10.5px 'JetBrains Mono',monospace;color:#C5CDD8}
+#view-dashboard .q3d-key{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:-4px 0 12px}
+#view-dashboard .q3d-key i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:middle}
+#view-dashboard .q3d-combo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:12px;margin:4px 0 14px}
+#view-dashboard .q3d-card{display:flex;flex-direction:column;min-width:0;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(160deg,#171e29,#0f131a);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+#view-dashboard .q3d-card header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#view-dashboard .q3d-card h4{margin:0;font:600 13px 'Oswald',sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#F4F6F8}
+#view-dashboard .q3d-card header span{font:500 10px 'JetBrains Mono',monospace;color:#8D96A2}
+#view-dashboard .q3d-card .q3d-wrap{flex:1;display:flex;align-items:center;margin:0;padding:0;border:0;background:none;box-shadow:none}
+#view-dashboard .q3d-card .q3d{flex:none}
+#view-dashboard .q3d-legend{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+#view-dashboard .q3d-legend li{display:flex;align-items:center;gap:8px}
+#view-dashboard .q3d-legend i{width:10px;height:10px;border-radius:3px}
+#view-dashboard .q3d-legend b{margin-left:auto;color:#fff}
+@media(max-width:1000px){#view-dashboard .q3d-combo{grid-template-columns:minmax(0,1fr)}}
+/* batas ukuran supaya grafik tidak membesar berlebihan di layar lebar */
+#view-dashboard svg.q3d{max-height:300px!important}
+#view-dashboard svg.q3d[aria-label="Grafik Quarter"]{max-height:340px!important}
+#view-dashboard svg.q3d[aria-label="Radar profil KPI"]{max-height:240px!important}
+#view-dashboard svg.q3d[aria-label="Achievement per unit"]{max-height:270px!important}
+#view-dashboard svg.q3d[aria-label="Donut status unit"]{max-height:170px!important}
+/* Quarter Summary: grafik (kiri) sejajar dengan tabel (kanan) */
+#view-dashboard .dash-mid-grid.q-pair{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch}
+#view-dashboard .q-pair>.dash-panel{min-width:0}
+#view-dashboard .q-pair .quarter-summary-table{table-layout:auto!important;min-width:0!important}
+#view-dashboard .q-pair .quarter-summary-table col{width:auto!important}
+#view-dashboard .q-pair .quarter-summary-table th,#view-dashboard .q-pair .quarter-summary-table td{padding-left:6px!important;padding-right:6px!important;white-space:nowrap}
+#view-dashboard .q-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;align-items:stretch;margin-bottom:6px}
+#view-dashboard .q-side>*{min-width:0;margin:0}
+#view-dashboard .q-side .q3d-combo{grid-template-columns:minmax(0,1fr)}
+#view-dashboard .q-side.q-unit .q3d-combo{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}
+/* tinggi tabel mengikuti tinggi kolom grafik */
+#view-dashboard .q-side table,#view-dashboard .q-pair .quarter-summary-table{height:100%}
+#view-dashboard .q-side td,#view-dashboard .q-pair .quarter-summary-table td{vertical-align:middle}
+#view-dashboard .q-pair>.dash-panel{display:flex;flex-direction:column}
+#view-dashboard .q-pair>.dash-panel>div:has(>.quarter-summary-table){flex:1}
+#view-dashboard .q-side table th,#view-dashboard .q-side table td{padding-left:4px!important;padding-right:4px!important}
+@media(max-width:760px){#view-dashboard .dash-mid-grid.q-pair,#view-dashboard .q-side{grid-template-columns:minmax(0,1fr)!important}}
+/* Breakdown Category: grafik & tabel sejajar, sama tinggi (bulanan + rekap tahunan) */
+#view-dashboard .dash-mid-grid.q-pair.bcat-pair{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)!important}
+#view-dashboard .bcat-pair .bcat-chart-box{flex:1;display:flex;flex-direction:column;justify-content:center}
+#view-dashboard .bcat-pair .bcat-tablewrap{flex:1;overflow-x:auto}
+#view-dashboard .bcat-pair .bcat-tablewrap table{width:100%;height:100%;min-width:0!important}
+#view-dashboard .bcat-pair .bcat-tablewrap th,#view-dashboard .bcat-pair .bcat-tablewrap td{padding-left:3px!important;padding-right:3px!important;vertical-align:middle;min-width:0!important}
+@media(max-width:760px){#view-dashboard .dash-mid-grid.q-pair.bcat-pair{grid-template-columns:minmax(0,1fr)!important}}
+/* Rekap tahunan: kurva tren */
+#view-dashboard .bcat-pair .byr-trend{padding:12px 12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(155deg,#172a50 0%,#121f3f 55%,#0f1a36 100%)}
+#view-dashboard .byr-key{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:8px;font:500 10.5px 'JetBrains Mono',monospace;color:#C5CDD8}
+#view-dashboard .byr-key i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+/* layar sedang (laptop / skala 125-150%): tetap sejajar, isi dirapatkan; tabel lebar digeser ke samping */
+@media(max-width:1300px){
+  #view-dashboard .q-side.q-unit .q3d-combo{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-dashboard .q-side.q-unit .q3d-combo{grid-template-columns:minmax(0,1fr)}
+  #view-dashboard .bcat-pair .byr-trend{padding:8px}
+  #view-dashboard .q-side table,#view-dashboard .q-pair table{font-size:10.5px!important;min-width:0!important}
+  #view-dashboard .q-side th,#view-dashboard .q-side td{min-width:0!important}
+  #view-dashboard .q-side table th,#view-dashboard .q-pair table th{white-space:normal!important;font-size:9px!important;letter-spacing:0!important;padding-left:2px!important;padding-right:2px!important}
+  #view-dashboard .q-side .qd-kpi td div{display:none}
+  #view-dashboard .q-side .qd-kpi td,#view-dashboard .q-side .qd-unit td{padding-left:2px!important;padding-right:2px!important}
+}
+/* ukuran ringkas: grafik & tabel tidak terlalu tinggi */
+#view-dashboard .q-pair svg.q3d[aria-label="Grafik Quarter"]{max-height:300px!important}
+/* tanpa kartu ringkasan: area grafik mengisi tinggi panel, sejajar dengan tabel */
+#view-dashboard .q-pair>.dash-panel>.quarter-chart-shell{flex:1;display:flex;flex-direction:column;justify-content:center}
+#view-dashboard .q-pair .quarter-chart-shell{container-type:inline-size;min-width:0}
+#view-dashboard .quarter-chart-shell :is(.qg-wide,.qg-compact){flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
+#view-dashboard .quarter-chart-shell .q3d-wrap{margin:0 0 8px;padding-left:2px;padding-right:2px;overflow:hidden}
+#view-dashboard .quarter-chart-shell .qg-compact{display:none}
+@container (max-width:620px){#view-dashboard .quarter-chart-shell .qg-wide{display:none}#view-dashboard .quarter-chart-shell .qg-compact{display:flex}}
+#view-dashboard .q-side svg.q3d[aria-label="Radar profil KPI"]{max-height:190px!important}
+#view-dashboard .q-side .q3d-card{padding:10px}
+#view-dashboard .mka-hero svg.mka-donut{width:250px!important;height:200px!important;align-self:center}
+@media(min-width:1500px){#view-dashboard .q-side:not(.q-unit) .q3d-combo{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}}
+@media(min-width:761px) and (max-width:1499px){
+  #view-dashboard .q-side.q-unit svg.q3d[aria-label="Donut status unit"]{max-height:120px!important}
+  #view-dashboard .q-side.q-unit svg.q3d[aria-label="Achievement per unit"]{max-height:180px!important}
+  #view-dashboard .q-side.q-unit .q3d-legend{gap:2px;margin-top:4px}
+}
+/* indikator naik/turun selalu tepat di samping angka, gerak halus di tempat */
+#view-dashboard #kpi-chart-dashboard .q-pair table td,#view-dashboard #kpi-chart-dashboard .q-detail-panel table td,#view-dashboard #kpi-chart-dashboard .mka-tablewrap td{white-space:nowrap!important;overflow-wrap:normal!important}
+#view-dashboard #kpi-chart-dashboard table td :is(.trend-ind,.ai-arrow){display:inline-block;margin:0 0 0 3px;line-height:1;vertical-align:baseline;animation-name:ind-pulse!important}
+@keyframes ind-pulse{0%,100%{transform:translateY(1px);opacity:.65}50%{transform:translateY(-1px);opacity:1}}
+/* Monthly KPI Achievement: grafik kolom + donut berdampingan */
+#view-dashboard .mka-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;align-items:stretch}
+#view-dashboard .mka-hero{display:flex;flex-direction:column;gap:12px;min-width:0}
+#view-dashboard .mka-hero>div:last-child{flex:1}
+#view-dashboard .mka-side{display:flex;flex-direction:column;min-width:0}
+#view-dashboard .mka-tablewrap{flex:1}
+#view-dashboard .mka-tablewrap table{height:100%;min-width:0!important}
+#view-dashboard .mka-tablewrap th,#view-dashboard .mka-tablewrap td{min-width:0!important;padding-left:4px!important;padding-right:4px!important;vertical-align:middle}
+@media(max-width:760px){#view-dashboard .mka-split{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style id="hemc-quarter-anim-css">
+#view-dashboard svg.q3d{animation:none!important}
+</style>
+<script id="hemc-quarter-anim">
+/* Animasi gerak lambat grafik tab Quarter: main saat tab dibuka atau datanya berubah. */
+(function(){
+  const root = document.getElementById('view-dashboard');
+  if(!root || !Element.prototype.animate || !window.IntersectionObserver) return;
+  const MS = 2800, STEP = 180; // lama gerak & jeda antar batang (ms)
+  const FRAMES = {
+    'q3a-up':   [{transform:'scaleY(0)'},{transform:'scaleY(1)'}],
+    'q3a-right':[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+    'q3a-pop':  [{transform:'scale(0)'},{transform:'scale(1)'}],
+    'q3a-draw': [{strokeDasharray:'100 100',strokeDashoffset:100},{strokeDasharray:'100 100',strokeDashoffset:0}],
+    'q3a-fade': [{opacity:0},{opacity:1}],
+    'q3a-ring': [{strokeDasharray:'0 100'},{}]
+  };
+  let played = new Set(), seen = new WeakSet();
+  const sig = svg => svg.getAttribute('aria-label')+'|'+svg.innerHTML.replace(/q3d\d+-/g,'');
+  function play(svg){
+    Object.keys(FRAMES).forEach(cls=>svg.querySelectorAll('.'+cls).forEach(el=>{
+      const delay = Math.min(12, Number(el.dataset.i)||0)*STEP;
+      const frames = cls==='q3a-ring' ? [FRAMES[cls][0], {strokeDasharray:el.getAttribute('stroke-dasharray')}] : FRAMES[cls];
+      el.animate(frames, {duration:cls==='q3a-fade'?1200:MS, delay:delay, easing:'cubic-bezier(.45,.05,.25,1)', fill:'backwards'});
+    }));
+  }
+  const io = new IntersectionObserver(list=>list.forEach(e=>{
+    if(!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const k = sig(e.target);
+    if(played.has(k)) return; // digambar ulang tanpa perubahan data → jangan berkedip
+    played.add(k); play(e.target);
+  }), {threshold:0.15});
+  function scan(){ root.querySelectorAll('svg.q3d').forEach(svg=>{ if(!seen.has(svg)){ seen.add(svg); io.observe(svg); } }); }
+  new MutationObserver(scan).observe(root, {childList:true, subtree:true});
+  root.addEventListener('click', e=>{
+    if(!e.target.closest('.dash-menu-tab')) return;
+    played = new Set(); seen = new WeakSet(); io.disconnect(); setTimeout(scan, 0);
+  });
+  scan();
+})();
+</script>
+
+<style id="hemc-mechact-rapi-v1">
+/* ===== Mechanic Activity Report: tata letak tanpa tumpang tindih (HP & desktop) ===== */
+/* Tab menu: teks selalu di dalam tombol, turun baris bila tidak muat */
+html body #view-dashboard #dash-menu-topbar{flex-wrap:wrap!important}
+html body #view-dashboard #dash-menu-topbar .dash-menu-tab{flex:1 1 auto!important;min-width:max-content!important;white-space:nowrap}
+/* HP: header tab tidak menempel, supaya tidak menutupi isi laporan */
+@media (max-width:700px),(max-height:520px){
+  html body #view-dashboard:has(.dash-menu-tab[data-dashtab="mechact"].active) .dash-sticky-header{position:static!important}
+}
+html body #view-dashboard #dash-mechact{container:mechact / inline-size}
+#view-dashboard #dash-mechact :is(.ma-wrap,.ma-main,.ma-side,.ma-panel,.ma-kpi){min-width:0}
+#view-dashboard #dash-mechact .ma-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px}
+#view-dashboard #dash-mechact .ma-kpi{display:block;padding:12px 14px}
+#view-dashboard #dash-mechact .ma-kpi .v{font-size:clamp(24px,3.4cqw,36px);flex-wrap:wrap}
+#view-dashboard #dash-mechact .ma-kpi .d{text-align:left}
+#view-dashboard #dash-mechact .ma-main{display:grid!important;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)!important;gap:12px;align-items:start}
+#view-dashboard #dash-mechact .ma-side{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:none!important;gap:12px}
+#view-dashboard #dash-mechact .ma-side .ma-panel{padding:12px}
+#view-dashboard #dash-mechact .ma-side .ma-panel.grow{grid-column:1/-1!important;min-height:0}
+/* Donut + legenda: legenda pindah ke bawah bila sempit */
+#view-dashboard #dash-mechact .ma-cat{flex-wrap:wrap!important;gap:10px}
+#view-dashboard #dash-mechact .ma-cat svg{width:112px!important;height:112px!important}
+#view-dashboard #dash-mechact .ma-cat svg + div{min-width:0!important;flex:1 1 120px!important;max-width:180px!important}
+#view-dashboard #dash-mechact .ma-srow .t{flex-wrap:wrap;gap:2px 8px}
+#view-dashboard #dash-mechact .ma-trend{height:210px!important;min-height:0;gap:clamp(3px,1cqw,12px)}
+#view-dashboard #dash-mechact .ma-tcol .val{font-size:11px}
+/* Tabel: digeser ke samping bila perlu, kolom nomor & nama tetap terlihat */
+#view-dashboard #dash-mechact .ma-tbl-wrap{overflow-x:auto!important}
+#view-dashboard #dash-mechact table.ma-tbl{width:100%!important;min-width:max-content!important;border-collapse:separate;border-spacing:0}
+#view-dashboard #dash-mechact table.ma-tbl tr > *{display:table-cell!important;padding:10px 7px!important;white-space:nowrap}
+#view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(-n+2){position:sticky;z-index:2;background:#131a24}
+#view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(1){left:0;width:28px;min-width:28px;box-sizing:border-box}
+#view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(2){left:28px;max-width:150px!important;overflow:hidden;text-overflow:ellipsis;text-align:left}
+
+/* Lebar sedang (HP landscape / tablet): tabel kiri, grafik satu kolom di kanan */
+@container mechact (max-width:1199px){
+  #view-dashboard #dash-mechact .ma-main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important}
+  #view-dashboard #dash-mechact .ma-side{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* HP portrait: semua ditumpuk, tiap mekanik jadi satu kartu (tanpa geser samping) */
+@container mechact (max-width:699px){
+  #view-dashboard #dash-mechact .ma-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #view-dashboard #dash-mechact .ma-main{grid-template-columns:minmax(0,1fr)!important}
+  #view-dashboard #dash-mechact .ma-main > .ma-panel{padding:12px 10px}
+  #view-dashboard #dash-mechact .ma-tools{width:100%}
+  #view-dashboard #dash-mechact .ma-tbl-wrap{overflow:visible!important;border:0}
+  #view-dashboard #dash-mechact table.ma-tbl{display:block;min-width:0!important}
+  #view-dashboard #dash-mechact table.ma-tbl thead{display:none}
+  #view-dashboard #dash-mechact table.ma-tbl :is(tbody,tfoot){display:block}
+  #view-dashboard #dash-mechact table.ma-tbl tr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px 4px;padding:10px;margin-bottom:8px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#131a24}
+  #view-dashboard #dash-mechact table.ma-tbl tfoot tr{border-color:rgba(255,199,44,.45)}
+  #view-dashboard #dash-mechact table.ma-tbl tr > *{display:block!important;position:static;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;width:auto;min-width:0;max-width:none!important;text-align:center}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(1){grid-area:1/1/2/2;text-align:left;align-self:center}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(2){grid-area:1/2/2/9;text-align:left;white-space:normal;overflow-wrap:anywhere;align-self:center}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(11){grid-area:1/9/2/13;text-align:right;align-self:center}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(3){grid-area:2/1/3/13}
+  #view-dashboard #dash-mechact table.ma-tbl tfoot tr > :nth-child(3){display:none!important}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(4){grid-area:3/1/4/4}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(5){grid-area:3/4/4/7}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(6){grid-area:3/7/4/10}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(7){grid-area:3/10/4/13}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(8){grid-area:4/1/5/5}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(9){grid-area:4/5/5/9}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(10){grid-area:4/9/5/13}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(n+4):nth-child(-n+10)::before{display:block;font:600 9px 'JetBrains Mono',monospace;color:#8d96a2;text-transform:uppercase;margin-bottom:2px}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(4)::before{content:"Total"}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(5)::before{content:"Breakd."}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(6)::before{content:"Daily"}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(7)::before{content:"Periodik"}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(8)::before{content:"Durasi (jam)"}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(9)::before{content:"Rata2 (jam)"}
+  #view-dashboard #dash-mechact table.ma-tbl tr > :nth-child(10)::before{content:"Job Close"}
+}
+@container mechact (max-width:459px){
+  #view-dashboard #dash-mechact .ma-side{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* Tinggi panel tabel & kolom grafik sejajar (atas dan bawah rata) */
+@container mechact (min-width:700px){
+  #view-dashboard #dash-mechact .ma-main{align-items:stretch!important}
+  #view-dashboard #dash-mechact .ma-main > .ma-panel{display:flex;flex-direction:column;align-self:stretch}
+  #view-dashboard #dash-mechact .ma-tbl-wrap{flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch}
+  #view-dashboard #dash-mechact table.ma-tbl{flex:1 0 auto;height:100%}
+  #view-dashboard #dash-mechact .ma-side{grid-template-rows:auto minmax(260px,1fr)!important;align-self:stretch;align-content:stretch}
+  #view-dashboard #dash-mechact .ma-side .ma-panel.grow{display:flex;flex-direction:column}
+  #view-dashboard #dash-mechact .ma-trend{flex:1 1 auto;height:auto!important;min-height:200px!important}
+}
+@container mechact (min-width:700px) and (max-width:1199px){
+  #view-dashboard #dash-mechact .ma-side{grid-template-rows:auto auto minmax(240px,1fr)!important}
+}
+</style>
+<style id="hemc-kpiunit-sejajar-v1">
+/* KPI Unit: tabel dan grafik berdampingan, tinggi rata */
+#view-dashboard div.dash-panel.kpi-unit-exec{container:kpiunit / inline-size}
+#view-dashboard .uk-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
+#view-dashboard .uk-tblcard{display:flex;flex-direction:column;min-width:0}
+#view-dashboard .uk-tblcard div[style*="overflow-x:auto"]{flex:1 1 auto;display:flex;flex-direction:column}
+#view-dashboard .uk-tblcard div[style*="margin-bottom:1"]{flex:1 1 auto;display:flex;flex-direction:column;margin-bottom:0!important}
+#view-dashboard .uk-tblcard div[style*="margin-bottom:8px;padding"],#view-dashboard .uk-tblcard div[style*="space-between"],#view-dashboard .uk-tblcard .dash-panel-title{flex:0 0 auto!important;flex-direction:row}
+#view-dashboard .uk-tblcard div[style*="space-between"]{display:flex;margin-bottom:8px!important}
+#view-dashboard .uk-tblcard table{flex:1 0 auto;width:100%!important;height:100%;min-width:max-content!important}
+#view-dashboard .uk-tblcard table :is(th,td){padding-left:4px!important;padding-right:4px!important;vertical-align:middle;min-width:0!important}
+#view-dashboard .uk-tblcard table th{font-size:9.5px!important;letter-spacing:0!important}
+#view-dashboard .uk-tblcard table :is(td){font-size:11px!important}
+@container kpiunit (min-width:760px){ #view-dashboard .uk-pair{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)} }
+</style>
+<style id="hemc-kpimaint-ringkas-v1">
+/* KPI Maintenance: kartu & tabel summary diringkas agar muat satu layar */
+html body #view-dashboard:has(.dash-menu-tab[data-dashtab="kpi"].active){
+  & .dash-sticky-header .dash-hero-sub{display:none}
+  & .dash-sticky-header .dash-hero-row{padding-top:4px!important;padding-bottom:4px!important;margin-bottom:4px!important;min-height:0}
+  & .dash-sticky-header .dash-hero-title{font-size:19px!important;margin:0}
+  & #dash-menu-topbar{padding:6px!important;gap:6px!important;margin-bottom:6px!important}
+  & #dash-menu-topbar .dash-menu-tab{padding-top:8px!important;padding-bottom:8px!important}
+  & .dash-sticky-header{margin-bottom:8px!important;padding-bottom:4px!important}
+  /* sumber data MA/PA dipindah ke bawah tabel */
+  & #kpi-chart-dashboard{display:flex;flex-direction:column;gap:8px}
+  & #kpi-chart-dashboard > .dash-panel{margin:0!important;padding:10px 12px!important}
+  & #mapa-source-block{order:9;margin:8px 0 0!important}
+  & .dash-panel:has(.kpi-dash-grid){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  & .dash-panel:has(.kpi-dash-grid) > *{margin:0!important}
+  & .dash-panel:has(.kpi-dash-grid) > .dash-panel-topbar{order:2;margin-left:auto!important;padding:0;border:0;gap:10px}
+  & .kpi-maint-groupbar{order:1;padding:0!important;border:0}
+  & .kpi-dash-grid{order:3;flex:1 0 100%;gap:8px!important}
+  & .kpi-dash-card{padding:8px 10px!important;min-height:0!important;gap:3px}
+  & .kpi-dash-card .kpi-dash-head{margin:0!important;gap:7px}
+  & .kpi-dash-card .kpi-dash-ico{width:24px!important;height:24px!important;min-width:24px}
+  & .kpi-dash-card .kpi-dash-ico svg{width:15px;height:15px}
+  & .kpi-dash-card .kpi-dash-sub{display:none}
+  & .kpi-dash-card .kpi-dash-body{margin:0!important;padding:0!important;min-height:0}
+  & .kpi-dash-card .kpi-dash-val-col{display:flex;flex-direction:row;align-items:baseline;gap:5px;margin:0}
+  & .kpi-dash-card .kpi-dash-val{font-size:22px!important;line-height:1.1;margin:0}
+  & .kpi-dash-card .kpi-dash-foot{margin:0!important;padding:0!important;gap:0 8px;flex-wrap:wrap;border:0}
+  & .kpi-dash-card :is(.kpi-dash-target,.kpi-dash-delta,.kpi-dash-status){font-size:9.5px!important;margin:0!important;line-height:1.4}
+  & .dash-panel-title{margin-bottom:6px!important}
+  & table.dash-sum-table :is(th,td){padding:4px 8px!important;line-height:1.25!important}
+  & table.dash-sum-table .kpi-dash-status + div{display:none}
+  & .kpi-dash-card :is(.kpi-dash-target,.kpi-dash-delta,.kpi-dash-status){white-space:normal!important;overflow-wrap:anywhere}
+  & table.dash-sum-table .kpi-dash-status{padding-top:1px;padding-bottom:1px;line-height:1.25!important}
+}
+/* HP: header tidak menempel, tab satu baris (geser), tabel pas selebar layar */
+@media (max-width:700px),(max-height:520px){
+  html body #view-dashboard:has(.dash-menu-tab[data-dashtab="kpi"].active){
+    & .dash-sticky-header{position:static!important;padding-top:4px!important}
+    & .dash-sticky-header .dash-hero-row{display:none!important}
+    & #dash-menu-topbar{flex-wrap:nowrap!important;overflow-x:auto}
+    & #dash-menu-topbar .dash-menu-tab{flex:0 0 auto!important}
+  }
+}
+@media (max-width:700px){
+  html body #view-dashboard:has(.dash-menu-tab[data-dashtab="kpi"].active){
+    & .kpi-maint-groupnote{display:none}
+    & .dash-panel-topbar-label{display:none}
+    & .dash-panel:has(.kpi-dash-grid) > .dash-panel-topbar select{width:150px!important}
+    & .kpi-dash-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+    & .kpi-dash-card{padding:6px!important}
+    & .kpi-dash-card .kpi-dash-ico{display:none!important}
+    & .kpi-dash-card .kpi-dash-val{font-size:19px!important}
+    & table.dash-sum-table{min-width:0!important;width:100%!important;table-layout:auto!important}
+    & table.dash-sum-table :is(th,td,td *){font-size:9.5px!important;letter-spacing:0!important}
+    & table.dash-sum-table :is(th,td){padding:3px 2px!important;white-space:normal!important;min-width:0!important}
+  }
+}
+/* HP landscape: kartu di kiri, tabel summary di kanan */
+@media (min-width:701px) and (max-height:520px){
+  html body #view-dashboard:has(.dash-menu-tab[data-dashtab="kpi"].active){
+    & #kpi-chart-dashboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:stretch}
+    & #mapa-source-block{grid-column:1/-1}
+    & .kpi-dash-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+    & .kpi-dash-card{padding:6px!important}
+    & .kpi-dash-card .kpi-dash-ico{display:none!important}
+    & .kpi-dash-card .kpi-dash-val{font-size:19px!important}
+    & .kpi-maint-groupnote,& .dash-panel-topbar-label{display:none}
+    & .dash-panel:has(.kpi-dash-grid){align-content:flex-start}
+    & .dash-panel:has(.kpi-dash-grid) > .dash-panel-topbar select{width:140px!important}
+    & table.dash-sum-table{min-width:0!important;width:100%!important;table-layout:auto!important}
+    & table.dash-sum-table :is(th,td,td *){font-size:10px!important}
+    & table.dash-sum-table :is(th,td){padding:4px 3px!important;white-space:normal!important;min-width:0!important}
+  }
+}
+</style>
+<script id="hemc-dash-cepat-v1">
+/* Dashboard lebih cepat: (1) hasil hitung KPI dipakai ulang selama satu kali gambar,
+   (2) setelah sinkron, Dashboard digambar ulang hanya bila datanya berubah. */
+(function(){
+  if(typeof renderDashboard!=='function') return;
+  var cache = null;
+  function memo(fn, tag){
+    return function(){
+      if(!cache) return fn.apply(this, arguments);
+      var key = tag+'|'+kpiScope+'|'+JSON.stringify(Array.prototype.slice.call(arguments));
+      var v = cache.get(key);
+      if(v === undefined){ v = fn.apply(this, arguments); cache.set(key, v); }
+      return Object.assign({}, v);
+    };
+  }
+  computeUnitKPIsForRange = memo(computeUnitKPIsForRange, 'unit');
+  computeKPIsForRange = memo(computeKPIsForRange, 'all');
+  var gambar = renderDashboard;
+  renderDashboard = function(){
+    var luar = !cache; if(luar) cache = new Map();
+    try{ return gambar.apply(this, arguments); }
+    finally{ if(luar) cache = null; }
+  };
+  function sidik(){
+    try{ return JSON.stringify([mapaData && mapaData.rows, hmRecords, dailyRecords, planRecords]); }
+    catch(e){ return String(Math.random()); }
+  }
+  var segarkan = autoSyncPerformanceAndRefresh;
+  autoSyncPerformanceAndRefresh = async function(which){
+    if(which !== 'dashboard') return segarkan.apply(this, arguments);
+    var lama = sidik();
+    try{ await ensurePerformanceSynced({ force:false }); }catch(e){ console.warn('auto sync performance', e); }
+    if(sidik() !== lama){ try{ renderDashboard(); }catch(e){} }
+  };
+})();
+</script>
+<style id="hemc-kpimaint-sejajar-v2">
+/* Sumber data MA/PA + filter periode di atas; kartu KPI & tabel summary sejajar setinggi sama */
+html body #view-dashboard:has(.dash-menu-tab[data-dashtab="kpi"].active){
+  & #mapa-source-block{order:0!important;margin:0!important;position:static}
+  & #mapa-source-block > .section-title{display:none}
+  & #mapa-source-block > .panel{margin:0!important;padding:8px 12px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+  & #mapa-source-block .panel-head{margin:0!important;padding:0!important;border:0!important;flex:1 1 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  & #mapa-source-block .panel-head h2{font-size:14px!important;margin:0}
+  & #mapa-upload-status{order:5;flex:1 0 100%;margin:0!important;font-size:10.5px}
+  & #mapa-source-block .dash-panel-topbar{margin:0 0 0 auto!important;padding:0!important;border:0!important;gap:10px;flex:0 0 auto;display:flex;align-items:center}
+  & #mapa-source-block .dash-panel-topbar select{width:170px!important}
+}
+@media (min-width:701px){
+  html body #view-dashboard:has(.dash-menu-tab[data-dashtab="kpi"].active){
+    & #kpi-chart-dashboard{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px;align-items:stretch}
+    & #kpi-chart-dashboard > *{grid-column:1/-1}
+    & #kpi-chart-dashboard > .dash-panel:has(.kpi-dash-grid){grid-column:1;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+    & #kpi-chart-dashboard > .dash-panel:has(table.dash-sum-table):not(:has(.kpi-dash-grid)){grid-column:2;display:flex;flex-direction:column}
+    & .kpi-maint-groupnote{display:none}
+    & .kpi-dash-grid{flex:1 1 auto!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:1fr}
+    & .kpi-dash-card{display:flex;flex-direction:column;justify-content:center}
+    & div:has(> table.dash-sum-table){flex:1 1 auto}
+    & table.dash-sum-table{height:100%;min-width:0!important;width:100%!important}
+    & table.dash-sum-table td{vertical-align:middle}
+  }
+}
+@media (min-width:701px) and (max-width:1100px){
+  html body #view-dashboard:has(.dash-menu-tab[data-dashtab="kpi"].active){
+    & .kpi-dash-card .kpi-dash-ico{display:none!important}
+    & .kpi-dash-card{padding:5px 6px!important}
+    & .kpi-dash-card .kpi-dash-val{font-size:18px!important}
+    & table.dash-sum-table{table-layout:auto!important}
+    & table.dash-sum-table :is(th,td,td *){font-size:10px!important}
+    & table.dash-sum-table :is(th,td){padding:3px!important;white-space:normal!important;min-width:0!important}
+  }
+}
+/* layar pendek / HP: keterangan panjang disembunyikan */
+@media (max-width:700px),(max-height:520px){
+  html body #view-dashboard:has(.dash-menu-tab[data-dashtab="kpi"].active){
+    & #mapa-upload-status{display:none}
+    & #mapa-source-block > .panel{padding:6px 10px!important}
+    & #mapa-source-block .panel-head h2{font-size:12px!important}
+  }
+}
+@media (min-width:701px) and (max-height:520px){
+  html body #view-dashboard:has(.dash-menu-tab[data-dashtab="kpi"].active){
+    & #kpi-chart-dashboard{gap:6px}
+    & #kpi-chart-dashboard > .dash-panel{padding:6px 8px!important;gap:5px}
+    & .kpi-maint-groupbar .kpi-unit-groups{padding:2px}
+    & .kpi-maint-groupbar .kpi-unit-group-btn{padding:3px 12px!important}
+    & .kpi-dash-grid{gap:5px!important}
+    & .kpi-dash-card{padding:3px 6px!important;gap:0}
+    & .kpi-dash-card .kpi-dash-name{font-size:11px!important;line-height:1.2}
+    & .kpi-dash-card .kpi-dash-val{font-size:15px!important;line-height:1.15}
+    & .kpi-dash-card :is(.kpi-dash-target,.kpi-dash-delta,.kpi-dash-status){font-size:8.5px!important;line-height:1.25}
+    & .dash-panel-title{margin-bottom:3px!important}
+    & table.dash-sum-table :is(th,td){padding:2px 3px!important}
+    & #mapa-source-block > .panel{padding:4px 10px!important}
+    & #mapa-source-block :is(.btn,select){padding-top:2px!important;padding-bottom:2px!important;min-height:0!important;height:auto}
+  }
+}
+</style>
+<script id="hemc-kpimaint-filter-v2">
+/* Filter periode KPI Maintenance dipindah ke panel MA & PA Data Source (diulang tiap kali digambar ulang). */
+(function(){
+  var chart = document.getElementById('kpi-chart-dashboard'); if(!chart) return;
+  function pindah(){
+    var block = document.getElementById('mapa-source-block'); if(!block) return;
+    var grid = chart.querySelector('.kpi-dash-grid'); if(!grid) return;
+    var bar = grid.parentNode.querySelector(':scope > .dash-panel-topbar'); if(!bar) return;
+    var host = block.querySelector(':scope > .panel'); if(!host) return;
+    host.querySelectorAll(':scope > .dash-panel-topbar').forEach(function(x){ x.remove(); });
+    host.appendChild(bar);
+    var tabs = document.getElementById('dash-menu-topbar'), aktif = tabs && tabs.querySelector('.dash-menu-tab.active');
+    if(aktif && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft += aktif.getBoundingClientRect().left - tabs.getBoundingClientRect().left - 8;
+  }
+  new MutationObserver(pindah).observe(chart, {childList:true, subtree:true});
+  pindah();
+})();
+</script>
 </body>
 </html>
