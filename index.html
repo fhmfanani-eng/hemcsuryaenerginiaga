@@ -4847,7 +4847,7 @@ html.sen-lite *, html.sen-lite *::before, html.sen-lite *::after{ animation:none
           <div class="perf-tbl-wrap"><table class="perf-tbl" id="unit-perf-table"><tbody></tbody></table></div>
         </div>
 
-        <div class="grid grid-2" id="unit-cards"></div>
+        <div id="unit-kpi-period"></div>
 
 
       </section>
@@ -13656,6 +13656,54 @@ function exportUnitPerfTable(){
 document.getElementById('unit-perf-table-export')?.addEventListener('click', exportUnitPerfTable);
 
 
+/* ---- Menu Performance: tabel KPI per unit, bulanan (Jan–Des) & tahunan ---- */
+let ukpYear = 0, ukpMetric = 'avgAch';
+const UKP_METRICS = [['avgAch','Achievement'],['ma','MA'],['pa','PA'],['mtbs','MTBS'],['mttr','MTTR'],['pmr','PMR'],['sa','SA']];
+function renderUnitKpiPeriodTables(){
+  const host = document.getElementById('unit-kpi-period');
+  if(!host) return;
+  const now = new Date(), thisYear = now.getFullYear();
+  const years = [...new Set([thisYear].concat((dailyRecords||[]).map(r=>Number(String(r.tanggal||'').slice(0,4))).filter(y=>y>2000 && y<=thisYear)))].sort((a,b)=>b-a);
+  if(years.indexOf(ukpYear)<0) ukpYear = years[0];
+  const units = (UNITS||[]).filter(u=>kpiScopeOk(u.code));
+  const pad = n=>String(n).padStart(2,'0');
+  const lastDay = m => new Date(ukpYear, m, 0).getDate();
+  /* null = tidak ada data pada rentang tsb (ditampilkan "–", bukan 0%) */
+  const calc = (code, start, end) => {
+    const ada = (dailyRecords||[]).some(r=>r.unitCode===code && r.approvalStatus==='Approved' && r.tanggal>=start && r.tanggal<=end);
+    const wh = getUnitWorkingHours(code, start, end);
+    if(!ada && !(wh && Number(wh.t)>0)) return null;
+    return computeUnitMonthlyAchievement(code, {start, end});
+  };
+  const fmt = (key,v) => (key==='mtbs'||key==='mttr') ? (Math.round(v*10)/10).toFixed(1) : (Math.round(v*10)/10).toFixed(1)+'%';
+  const cls = (key,v) => { const p = key==='avgAch' ? v : kpiAchievePct(key, v); return p>=100||(key==='avgAch'&&p>=90) ? 'g' : p>=75 ? 'y' : 'r'; };
+  const cell = (key,k,label) => k ? `<td class="${cls(key,Number(k[key])||0)}" data-l="${label}">${fmt(key,Number(k[key])||0)}</td>` : `<td class="dim" data-l="${label}">–</td>`;
+  const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const tahun = units.map(u=>({ u, k: calc(u.code, ukpYear+'-01-01', ukpYear+'-12-31'),
+    bln: BLN.map((_,i)=> calc(u.code, ukpYear+'-'+pad(i+1)+'-01', ukpYear+'-'+pad(i+1)+'-'+pad(lastDay(i+1)))) }));
+  const unitCell = u => `<th class="u">${escUH(u.code)}</th>`;
+  const mLabel = UKP_METRICS.find(m=>m[0]===ukpMetric)[1];
+  const unit = ukpMetric==='mtbs'||ukpMetric==='mttr' ? ' (jam)' : ' (%)';
+  host.innerHTML = `
+  <div class="panel ukp-panel">
+    <div class="ukp-head"><h2>KPI Bulanan per Unit · ${mLabel}${unit}</h2>
+      <div class="ukp-tools">
+        <label>KPI <select id="ukp-metric">${UKP_METRICS.map(m=>`<option value="${m[0]}"${m[0]===ukpMetric?' selected':''}>${m[1]}</option>`).join('')}</select></label>
+        <label>Tahun <select id="ukp-year">${years.map(y=>`<option${y===ukpYear?' selected':''}>${y}</option>`).join('')}</select></label>
+      </div></div>
+    <div class="ukp-wrap"><table class="ukp ukp-month"><thead><tr><th class="u">Unit</th>${BLN.map(b=>`<th>${b}</th>`).join('')}<th class="yr">${ukpYear}</th></tr></thead>
+      <tbody>${tahun.map(r=>`<tr>${unitCell(r.u)}${r.bln.map((k,i)=>cell(ukpMetric,k,BLN[i])).join('')}${cell(ukpMetric,r.k,'Tahun '+ukpYear).replace('<td class="','<td class="yr ')}</tr>`).join('')}</tbody></table></div>
+  </div>
+  <div class="panel ukp-panel">
+    <div class="ukp-head"><h2>KPI Tahunan per Unit · ${ukpYear}</h2></div>
+    <div class="ukp-wrap"><table class="ukp ukp-year"><thead><tr><th class="u">Unit</th>${['ma','pa','mtbs','mttr','pmr','sa','avgAch'].map(k=>`<th>${k==='avgAch'?'Achv.':k.toUpperCase()}</th>`).join('')}</tr></thead>
+      <tbody>${tahun.map(r=>`<tr>${unitCell(r.u)}${['ma','pa','mtbs','mttr','pmr','sa','avgAch'].map(k=>cell(k,r.k,k==='avgAch'?'Achv.':k.toUpperCase())).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="hint">MTBS & MTTR dalam jam · “–” = belum ada data pada periode tersebut.</div>
+  </div>`;
+  host.querySelector('#ukp-metric').onchange = e=>{ ukpMetric = e.target.value; renderUnitKpiPeriodTables(); };
+  host.querySelector('#ukp-year').onchange = e=>{ ukpYear = Number(e.target.value); renderUnitKpiPeriodTables(); };
+}
+
 function renderUnitCards(){
   populateUnitWeekPeriodSelect();
   const startEl = document.getElementById('unit-period-start');
@@ -13669,45 +13717,8 @@ function renderUnitCards(){
   const rangeStart = weekPeriod ? startVal : null;
   const rangeEnd = weekPeriod ? endVal : null;
   const wrap = document.getElementById('unit-cards');
-  wrap.innerHTML = UNITS.map(u=>{
-    let jobs = dailyRecords.filter(r=>r.unitCode===u.code);
-    if(weekPeriod){
-      jobs = jobs.filter(r=>r.tanggal && r.tanggal>=rangeStart && r.tanggal<=rangeEnd);
-    }
-    const wh = getUnitWorkingHours(u.code, rangeStart, rangeEnd);
-    const k = computeUnitKPIsFor(u.code, weekPeriod);
-    // Average Achievement — weighted (Σ Score ÷ Σ Bobot × 100), ikut filter periode
-    const unitKpiKeys = ['mtbs','mttr','pmr','sa','ma','pa'];
-    const totalW = unitKpiKeys.reduce((s,key)=> s + (KPI_WEIGHT[key]||0), 0);
-    const sumSc = unitKpiKeys.reduce((s,key)=> s + kpiWeightedScore(key, k[key]||0), 0);
-    const avgAch = totalW > 0 ? (sumSc / totalW * 100) : 0;
-    const avgCol = avgAch>=90 ? 'var(--green)' : avgAch>=75 ? 'var(--yellow)' : 'var(--red)';
-    const srcLabel = wh.source==='performance' ? 'sheet performance' : (wh.source==='hm' ? 'Monitoring HM' : '—');
-    return `<div class="unit-card">
-      <div class="cat-label">${u.category}</div>
-      <div class="code">${u.code}</div>
-      <div class="type">${u.type}</div>
-      <div class="stats">
-        <div onclick="openUnitHistory('${u.code}','all','${weekPeriod}','${escUH(weekPeriodLabel)}')" title="Klik untuk lihat histori job">Total Job<b>${jobs.length}</b></div>
-        <div class="stat-wh" title="Waktu Operasi dari ${srcLabel}">Waktu Operasi<b>${fmtHours(wh.w)}</b></div>
-        <div class="stat-standby" title="Standby dari ${srcLabel}">Standby<b>${fmtHours(wh.s)}</b></div>
-        <div class="stat-bd" title="Breakdown (jam) dari ${srcLabel} — klik untuk histori record" onclick="openUnitHistory('${u.code}','breakdown','${weekPeriod}','${escUH(weekPeriodLabel)}')">Breakdown<b>${fmtHours(wh.r)}</b></div>
-        <div class="stat-twh" title="Total Jam Kerja dari ${srcLabel}">Total Jam Kerja<b>${fmtHours(wh.t)}</b></div>
-      </div>
-      <div style="margin:10px 0 4px; padding:8px 10px; background:rgba(255,199,44,0.08); border:1px solid rgba(255,199,44,0.25); border-radius:6px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <span style="font-size:10px; font-weight:700; letter-spacing:0.5px; color:var(--text-dim); text-transform:uppercase; font-family:'JetBrains Mono',monospace;">Average Achievement</span>
-        <span style="font-family:'Oswald',sans-serif; font-size:18px; font-weight:700; color:${avgCol}; line-height:1;">${avgAch.toFixed(1)}%</span>
-      </div>
-      <div class="kpi-mini">
-        ${kpiMiniItem('MTBS', k.mtbs, ' jam', KPI_TARGET.mtbs, 'mtbs')}
-        ${kpiMiniItem('MTTR', k.mttr, ' jam', KPI_TARGET.mttr, 'mttr')}
-        ${kpiMiniItem('PMR', k.pmr, '%', KPI_TARGET.pmr, 'pmr')}
-        ${kpiMiniItem('SA', k.sa, '%', KPI_TARGET.sa, 'sa')}
-        ${kpiMiniItem('MA', k.ma, '%', KPI_TARGET.ma, 'ma')}
-        ${kpiMiniItem('PA', k.pa, '%', KPI_TARGET.pa, 'pa')}
-      </div>
-    </div>`;
-  }).join('');
+  if(wrap) wrap.remove();
+  try{ renderUnitKpiPeriodTables(); }catch(e){ console.warn('renderUnitKpiPeriodTables', e); }
   try{ renderUnitPerfTable(weekPeriod, rangeStart, rangeEnd, weekPeriodLabel); }catch(e){ console.warn('renderUnitPerfTable', e); }
   renderUnitMonthlySummary();
 }
@@ -26413,6 +26424,77 @@ function qdBulletChart(items){
     + '</div>';
 }
 /* donut 3D: jumlah unit per status, rata-rata armada di tengah */
+  function mkaDonutSVG(opt){
+    const totalW = opt ? (opt.total || opt.segs.length) : (monthlyKpiDefs.reduce((s,d)=>s+(KPI_WEIGHT[d.key]||0),0)||1);
+    const segs = opt ? opt.segs : monthlyKpiDefs.map(d=>({
+      label:d.label, color:d.color,
+      weight: KPI_WEIGHT[d.key]||0,
+      pct: KPI_WEIGHT[d.key]||0   // tampilkan bobot resmi (15 / 10), bukan proporsi 21/14
+    })).filter(s=>s.pct>0);
+    const teks1 = opt ? opt.t1 : 'TOTAL', teks2 = opt ? opt.t2 : 'KONTRIBUSI';
+    function shade(hex, f){
+      const c = String(hex||'#888').replace('#','');
+      if(c.length!==6) return hex;
+      const r=Math.min(255,Math.max(0,Math.round(parseInt(c.slice(0,2),16)*f)));
+      const g=Math.min(255,Math.max(0,Math.round(parseInt(c.slice(2,4),16)*f)));
+      const b=Math.min(255,Math.max(0,Math.round(parseInt(c.slice(4,6),16)*f)));
+      return `rgb(${r},${g},${b})`;
+    }
+    const W=360, H=300, cx=180, cy=135;
+    const rx=140, ry=76, depth=24;
+    const rxIn=rx*0.48, ryIn=ry*0.48;
+    function pt(angle, rox, roy, cy0){
+      const a = angle - Math.PI/2;
+      return { x: cx + rox*Math.cos(a), y: cy0 + roy*Math.sin(a) };
+    }
+    function slicePath(a0, a1, cy0){
+      const large = (a1-a0) > Math.PI ? 1 : 0;
+      const p0o = pt(a0, rx, ry, cy0), p1o = pt(a1, rx, ry, cy0);
+      const p1i = pt(a1, rxIn, ryIn, cy0), p0i = pt(a0, rxIn, ryIn, cy0);
+      return `M ${p0o.x.toFixed(2)} ${p0o.y.toFixed(2)} A ${rx} ${ry} 0 ${large} 1 ${p1o.x.toFixed(2)} ${p1o.y.toFixed(2)} L ${p1i.x.toFixed(2)} ${p1i.y.toFixed(2)} A ${rxIn} ${ryIn} 0 ${large} 0 ${p0i.x.toFixed(2)} ${p0i.y.toFixed(2)} Z`;
+    }
+    let ang=0;
+    const slices = segs.map(s=>{
+      // sudut berdasarkan proporsi weight terhadap total 6 KPI (bukan label pct absolut)
+      const span=((s.weight||s.pct)/totalW)*Math.PI*2;
+      const a0=ang, a1=ang+span; ang=a1;
+      return {...s, a0, a1, mid:(a0+a1)/2};
+    });
+    const sideParts=[];
+    slices.forEach(s=>{
+      const steps=Math.max(4, Math.ceil((s.a1-s.a0)/(Math.PI/20)));
+      for(let k=0;k<steps;k++){
+        const t0=s.a0+(s.a1-s.a0)*(k/steps), t1=s.a0+(s.a1-s.a0)*((k+1)/steps);
+        const top0=pt(t0,rx,ry,cy), top1=pt(t1,rx,ry,cy);
+        if(top0.y < cy-4 && top1.y < cy-4) continue;
+        const bot0={x:top0.x,y:top0.y+depth}, bot1={x:top1.x,y:top1.y+depth};
+        const face=Math.max(top0.y,top1.y);
+        const faceF=0.32+0.38*Math.min(1,Math.max(0,(face-(cy-ry))/(2*ry)));
+        sideParts.push({y:face, path:`M ${top0.x.toFixed(2)} ${top0.y.toFixed(2)} L ${top1.x.toFixed(2)} ${top1.y.toFixed(2)} L ${bot1.x.toFixed(2)} ${bot1.y.toFixed(2)} L ${bot0.x.toFixed(2)} ${bot0.y.toFixed(2)} Z`, color:shade(s.color, faceF)});
+      }
+    });
+    sideParts.sort((a,b)=>a.y-b.y);
+    const uid='d3'+(typeof kpiChartInstanceSeq!=='undefined' ? (kpiChartInstanceSeq++) : Math.floor(Math.random()*1e6));
+    const sideHtml=sideParts.map(p=>`<path d="${p.path}" fill="${p.color}" stroke="${p.color}" stroke-width="0.3"/>`).join('');
+    const topHtml=slices.map((s,i)=>{
+      return `<path d="${slicePath(s.a0,s.a1,cy)}" fill="url(#${uid}t${i})" stroke="rgba(0,0,0,0.3)" stroke-width="0.7"/>
+        <defs><linearGradient id="${uid}t${i}" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="${shade(s.color,1.28)}"/><stop offset="50%" stop-color="${s.color}"/><stop offset="100%" stop-color="${shade(s.color,0.7)}"/>
+        </linearGradient></defs>`;
+    }).join('');
+    // Angka % ditempel di permukaan chart (mid-angle tiap segmen)
+    const labels=slices.map(s=>{
+      const p=pt(s.mid,(rx+rxIn)/2,(ry+ryIn)/2,cy);
+      return `<text x="${p.x.toFixed(1)}" y="${(p.y+4).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="JetBrains Mono, monospace" style="text-shadow:0 1px 3px rgba(0,0,0,.8)">${s.pct.toFixed(0)}%</text>`;
+    }).join('');
+    const shadow=`<ellipse cx="${cx}" cy="${cy+depth+10}" rx="${rx*0.9}" ry="${ry*0.5}" fill="rgba(0,0,0,0.4)" filter="url(#${uid}blur)"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}"${opt?' class="mka-donut"':''} style="width:340px;height:285px;max-width:100%;overflow:visible">
+      <defs><filter id="${uid}blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+      ${shadow}${sideHtml}${topHtml}${labels}
+      <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="16" font-weight="700" fill="#EDEEF0" font-family="Oswald,sans-serif">${teks1}</text>
+      <text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="12" fill="#9AA0A8" font-family="JetBrains Mono,monospace">${teks2}</text>
+    </svg>`;
+  }
 function q3dDonut(items, avg){
   const have = items.filter(it=>it.has), v = it => Number(it.val)||0;
   const seg = [
@@ -26421,21 +26503,29 @@ function q3dDonut(items, avg){
     ['Below <80%', have.filter(it=>v(it)<80).length, '#E5484D'],
     ['Belum ada data', items.length-have.length, '#5C636B']
   ];
-  const ring = (cy,color,off,len,extra) => `<ellipse class="q3a-ring" cx="150" cy="${cy}" rx="104" ry="76" fill="none" stroke="${color}" stroke-width="40" pathLength="100" stroke-dasharray="${len} ${100-len}" stroke-dashoffset="${-off}" ${extra||''}/>`;
-  let off = 0, side = '', top = '';
-  seg.forEach(g=>{
-    const len = +(g[1]/items.length*100).toFixed(3); if(!len) return;
-    for(let d=16; d>=1; d-=2) side += ring(106+d, g[2], off, len, 'style="filter:brightness(.5)"');
-    top += ring(106, g[2], off, len);
-    off += len;
-  });
-  const s = `<ellipse cx="154" cy="140" rx="128" ry="94" fill="#000" opacity=".25"/>` + side + top
-    + q3dText(150, 110, have.length?avg.toFixed(0)+'%':'–', 30, '#F4F6F8', 700)
-    + q3dText(150, 130, 'rata-rata', 11, '#8D96A2', 600);
-  return q3dSvg(300,238,0,'Donut status unit',s,'q3d'+(++q3dUid)+'-')
+  /* desain sama dengan donut Monthly KPI Achievement; 1 segmen penuh ditahan sedikit di bawah 360° agar tetap tergambar */
+  const isi = seg.filter(g=>g[1]>0);
+  const segs = isi.map(g=>({ label:g[0], color:g[2], weight: isi.length===1 ? items.length*0.9999 : g[1], pct: g[1]/items.length*100 }));
+  return mkaDonutSVG({ t1: have.length?avg.toFixed(1)+'%':'–', t2: 'RATA-RATA', total: items.length, segs })
     + '<ul class="q3d-legend">'+seg.map(g=>`<li><i style="background:${g[2]}"></i>${g[0]}<b>${g[1]}</b></li>`).join('')+'</ul>';
 }
 /** Achievement per unit (ranking): silinder 3D, warna sesuai status. */
+function qRankBoard(items, avg){
+  const MAX = 120, num = it => Number(it.val)||0;
+  const urut = items.slice().sort((a,b)=>(b.has?num(b):-1)-(a.has?num(a):-1));
+  return '<ol class="rk-list">' + urut.map((it,i)=>{
+    const v = num(it), c = it.has ? q3dColor(v) : '#5C636B';
+    const status = !it.has ? 'Belum ada data' : v>=100 ? 'Achieved' : v>=80 ? 'On Track' : 'Below';
+    const beda = it.has ? v-avg : 0;
+    const selisih = !it.has ? '' : Math.abs(beda)<.05 ? '= rata-rata' : (beda>0?'▲ ':'▼ ')+Math.abs(beda).toFixed(1);
+    return `<li class="${it.has && i<3 ? 'top top'+(i+1) : ''}" style="--c:${c}">
+      <span class="rk-no">${i+1}</span>
+      <span class="rk-unit"><b>${escUH(it.label)}</b><small>${status}</small></span>
+      <span class="rk-track"><span class="rk-fill" style="width:${it.has?Math.max(1.5,Math.min(MAX,v)/MAX*100):0}%"></span><span class="rk-target"></span></span>
+      <span class="rk-val"><b>${it.has?v.toFixed(1)+'%':'–'}</b><small class="${beda>0?'up':beda<0?'dn':''}">${selisih}</small></span>
+    </li>`;
+  }).join('') + '</ol><div class="rk-foot"><span><i class="t"></i>Target 100%</span><span>▲▼ selisih terhadap rata-rata (poin)</span></div>';
+}
 function qdLollipopChart(items){
   if(!items.length) return '<div class="q-empty">Belum ada unit.</div>';
   const id = 'q3d'+(++q3dUid)+'-';
@@ -26460,7 +26550,7 @@ function qdLollipopChart(items){
   s += labels;
   return '<div class="q3d-combo">'
     + q3dCard('Status unit', items.length+' unit', q3dDonut(items, avg))
-    + q3dCard('Peringkat unit', have.length?'garis biru = rata-rata '+avg.toFixed(1)+'%':'belum ada data', q3dSvg(W,H,Math.max(520, n*40),'Achievement per unit',s,id))
+    + q3dCard('Peringkat unit', have.length?'rata-rata '+avg.toFixed(1)+'% · target 100%':'belum ada data', qRankBoard(items, avg))
     + '</div>';
 }
 function quarterAchievementDetailHTML(qVal){
@@ -42577,7 +42667,7 @@ html body #sp-oil-rekap-table thead th{font-size:9px!important;letter-spacing:0!
   /* batang mendatar dari div (termasuk batang bertumpuk) */
   function htmlBars(){
     root.querySelectorAll('div[style*="background"]:empty,span[style*="background"]:empty,i[style*="background"]:empty').forEach(el=>{
-      if(el.classList.contains('c3d-bar')) return;
+      if(el.classList.contains('c3d-bar')) return; if(el.closest('.rk-list')) return;
       const r = el.getBoundingClientRect(), p = el.parentElement, pr = p.getBoundingClientRect();
       if(r.height<5 || r.height>30 || r.width<3 || pr.height>34 || pr.width<60) return;
       if(r.width<=14 && r.height<=14) return; // kotak legenda
@@ -43416,5 +43506,66 @@ html body #view-dashboard:has(.dash-menu-tab[data-dashtab="kpi"].active){
   pindah();
 })();
 </script>
+<style id="hemc-perf-kpi-rank-v1">
+/* Quarter Summary: peringkat unit selalu selebar kolomnya */
+#view-dashboard .q3d-card:has(.rk-list){container:rank / inline-size;background:radial-gradient(ellipse at 50% 0,rgba(255,199,44,.07),transparent 60%),linear-gradient(165deg,#19212d,#0e1219)}
+#view-dashboard .rk-list{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column}
+#view-dashboard .rk-list li{flex:1;display:grid;grid-template-columns:24px 76px minmax(0,1fr) 58px;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
+#view-dashboard .rk-list li:last-child{border-bottom:0}
+#view-dashboard .rk-no{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 10px 'JetBrains Mono',monospace;color:#8D96A2;border:1px solid rgba(255,255,255,.14)}
+#view-dashboard .rk-list li.top .rk-no{color:#14171c;border:0}
+#view-dashboard .rk-list li.top1 .rk-no{background:linear-gradient(145deg,#ffe08a,#c99a10)}
+#view-dashboard .rk-list li.top2 .rk-no{background:linear-gradient(145deg,#eef1f5,#9aa4b2)}
+#view-dashboard .rk-list li.top3 .rk-no{background:linear-gradient(145deg,#eab58a,#a4673a)}
+#view-dashboard :is(.rk-unit,.rk-val){display:flex;flex-direction:column;min-width:0;line-height:1.25}
+#view-dashboard .rk-unit b{font:600 13px 'Oswald',sans-serif;letter-spacing:.6px;color:#F4F6F8;white-space:nowrap}
+#view-dashboard .rk-unit small{font:600 8.5px 'JetBrains Mono',monospace;letter-spacing:.5px;text-transform:uppercase;color:var(--c);white-space:nowrap}
+#view-dashboard .rk-track{position:relative;display:block;height:7px;border-radius:99px;background:rgba(255,255,255,.07)}
+#view-dashboard .rk-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,transparent),var(--c));box-shadow:0 0 10px color-mix(in srgb,var(--c) 45%,transparent)}
+#view-dashboard .rk-target{position:absolute;left:83.33%;top:-4px;bottom:-4px;width:2px;background:rgba(255,255,255,.7);border-radius:2px}
+#view-dashboard .rk-val{align-items:flex-end}
+#view-dashboard .rk-val b{font:700 13px 'JetBrains Mono',monospace;color:#fff}
+#view-dashboard .rk-val small{font:600 8.5px 'JetBrains Mono',monospace;color:#8D96A2;white-space:nowrap}
+#view-dashboard .rk-val small.up{color:#4cd48a} #view-dashboard .rk-val small.dn{color:#ff6b6f}
+#view-dashboard .rk-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:8px;font:500 9px 'JetBrains Mono',monospace;color:#8D96A2}
+#view-dashboard .rk-foot i.t{display:inline-block;width:2px;height:10px;background:#fff;margin-right:6px;vertical-align:-1px}
+@container rank (max-width:300px){ #view-dashboard .rk-list li{grid-template-columns:22px minmax(0,1fr) 54px;row-gap:4px} #view-dashboard .rk-track{grid-column:2/-1;grid-row:2} }
+/* donut status unit: sama dengan donut Monthly KPI Achievement */
+#view-dashboard .q3d-card:has(svg.mka-donut){align-items:stretch;background:radial-gradient(ellipse at 50% 30%,rgba(255,199,44,.08),transparent 70%),linear-gradient(165deg,#19212d,#0e1219)}
+#view-dashboard .q3d-card svg.mka-donut{width:100%!important;max-width:270px!important;height:auto!important;aspect-ratio:360/300;display:block;margin:auto}
+/* Performance: tabel KPI bulanan & tahunan */
+#view-database #unit-kpi-period{container:ukp / inline-size}
+#view-database .ukp-panel{margin-top:14px;padding:14px!important;min-width:0}
+#view-database .ukp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+#view-database .ukp-head h2{margin:0;font:600 15px 'Oswald',sans-serif;letter-spacing:.6px;text-transform:uppercase}
+#view-database .ukp-tools{display:flex;gap:10px;flex-wrap:wrap;font:600 10.5px 'JetBrains Mono',monospace;color:#8D96A2}
+#view-database .ukp-tools select{width:auto!important;margin-left:4px}
+#view-database .ukp-wrap{overflow-x:auto}
+#view-database table.ukp{width:100%;min-width:0!important;border-collapse:collapse;table-layout:fixed}
+#view-database table.ukp :is(th,td){padding:8px 2px!important;text-align:center;border-bottom:1px solid rgba(255,255,255,.07);font:600 11px 'JetBrains Mono',monospace!important;min-width:0!important;white-space:nowrap}
+#view-database table.ukp thead th{color:#aab3c0;font-size:9.5px!important;text-transform:uppercase}
+#view-database table.ukp th.u{width:74px;text-align:left;color:#FFC72C;padding-left:6px!important}
+#view-database table.ukp .yr{background:rgba(255,199,44,.09)}
+#view-database table.ukp td.g{color:#4cd48a} #view-database table.ukp td.y{color:#ffc72c} #view-database table.ukp td.r{color:#ff6b6f} #view-database table.ukp td.dim{color:#5c6672}
+/* layar sempit: tiap unit jadi kartu, tanpa geser samping */
+@container ukp (max-width:819px){
+  #view-database table.ukp, #view-database table.ukp tbody{display:block}
+  #view-database table.ukp thead{display:none}
+  #view-database table.ukp tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:8px;padding:8px;border:1px solid rgba(255,255,255,.09);border-radius:10px}
+  #view-database table.ukp tr > *{display:block!important;border:0!important;padding:4px 0!important;width:auto!important;position:static!important;background-color:transparent}
+  #view-database table.ukp tr > th.u{grid-column:1/-1}
+  #view-database table.ukp td::before{content:attr(data-l);display:block;font-size:8.5px;color:#8D96A2;text-transform:uppercase}
+  #view-database table.ukp td.yr{background:rgba(255,199,44,.09)!important;border-radius:6px}
+  #view-database table.ukp-month td.yr{grid-column:1/-1}
+}
+@container ukp (min-width:520px) and (max-width:819px){
+  #view-database table.ukp tr{grid-template-columns:repeat(7,minmax(0,1fr))}
+}
+@media (max-width:700px){ #view-dashboard table.qd-unit{min-width:640px!important;table-layout:auto!important} #view-dashboard div:has(> table.qd-unit){overflow-x:auto!important} }
+/* angka di donut dibesarkan agar terbaca di kolom sempit */
+#view-dashboard .q3d-card svg.mka-donut text[font-size="16"]{font-size:28px}
+#view-dashboard .q3d-card svg.mka-donut text[font-size="12"]{font-size:17px;transform:translateY(5px)}
+#view-dashboard .q3d-card svg.mka-donut text[font-size="15"]{font-size:24px}
+</style>
 </body>
 </html>
