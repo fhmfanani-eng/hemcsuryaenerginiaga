@@ -24122,6 +24122,29 @@ function onKpiUnitMonthChange(selectEl){
 window.onKpiUnitMonthChange = onKpiUnitMonthChange;
 let kpiInspectionMonthValue = ''; // '' = bulan berjalan — filter chart Pre Inspection
 
+/* Filter periode dashboard: Bulan + Tahun. Bulan '' = semua bulan di tahun terpilih. */
+let kpiFilterYear = '', kpiFilterMonth = '';
+function kpiFilterYears(){ return Array.from(new Set(getKPIPeriodOptions().map(p=>p.slice(0,4)))).sort().reverse(); }
+function kpiPeriodSync(){
+  const years = kpiFilterYears();
+  if(!years.includes(kpiFilterYear)){
+    // default: tahun terbaru yang sudah punya data
+    const last = (dailyRecords||[]).reduce((m,r)=>(r.tanggal && r.tanggal.slice(0,4)>m) ? r.tanggal.slice(0,4) : m, '');
+    kpiMonthlyChartPeriodValue = (years.includes(last) ? last : years[0]) + (kpiFilterMonth ? '-'+kpiFilterMonth : '');
+    return kpiMonthlyChartPeriodValue; // tidak dikunci, agar ikut data yang baru tersinkron
+  }
+  kpiMonthlyChartPeriodValue = kpiFilterYear + (kpiFilterMonth ? '-'+kpiFilterMonth : '');
+  return kpiMonthlyChartPeriodValue;
+}
+function onKpiPeriodPartChange(part, value){
+  const cur = kpiPeriodSync();
+  if(part==='year') kpiFilterYear = value;
+  else { kpiFilterMonth = value; kpiFilterYear = kpiFilterYear || cur.slice(0,4); }
+  kpiPeriodSync();
+  renderDashboard(); // gambar ulang langsung; sinkron di bawah hanya menggambar bila data berubah
+  autoSyncPerformanceAndRefresh('dashboard');
+}
+window.onKpiPeriodPartChange = onKpiPeriodPartChange;
 function onKpiMonthlyChartPeriodChange(selectEl){
   kpiMonthlyChartPeriodValue = selectEl.value;
   // Auto-sync live dari sheet performance, lalu render KPI Report (tanpa klik tombol)
@@ -24187,7 +24210,8 @@ function onKpiTrendQuarterChange(selectEl){
  * Sumber: planRecords (semua unit, semua bulan)
  */
 /* ---- Filter tahun untuk Dashboard Service & Service Achievement ---- */
-let kpiServiceYearValue = ''; // '' = Semua Tahun (default)
+let kpiServiceYearValue = ''; // '' = tahun berjalan (default)
+let kpiServiceMonthValue = ''; // '' = semua bulan
 
 function getServiceYearOptions(){
   const years = new Set();
@@ -24201,6 +24225,10 @@ function getServiceYearOptions(){
   return Array.from(years).sort((a,b)=>Number(b)-Number(a));
 }
 
+function onKpiServiceMonthChange(selectEl){
+  kpiServiceMonthValue = selectEl.value || '';
+  renderDashboard();
+}
 function onKpiServiceYearChange(selectEl){
   kpiServiceYearValue = selectEl.value || '';
   renderDashboard();
@@ -24216,7 +24244,7 @@ function collectService4DStats(yearFilter){
   (planRecords||[]).forEach(r=>{
     if(!r) return;
     const planDate = String(r.planDate||'');
-    if(year && planDate.slice(0,4) !== year) return;
+    if(year && planDate.indexOf(year) !== 0) return;
     total++;
     const code = String(r.unitCode||'—').trim() || '—';
     const mk = planDate.slice(0,7) || 'unknown';
@@ -24309,7 +24337,11 @@ function buildServiceAchievementTableHTML(stats){
     return `<tr><td colspan="7" style="text-align:center;color:var(--text-faint);padding:18px">Belum ada data Plan Service.</td></tr>`;
   }
   // Matrix unit × bulan
-  const months = stats.monthRows.map(m=>m.month).filter(m=>m && m!=='unknown');
+  const period = String((stats && stats.year) || '');
+  // Bulan terpilih saja, atau Januari–Desember tahun terpilih
+  const months = period.length===7 ? [period]
+    : period.length===4 ? Array.from({length:12},(_,i)=>period+'-'+String(i+1).padStart(2,'0'))
+    : stats.monthRows.map(m=>m.month).filter(m=>m && m!=='unknown');
   const today = new Date().toISOString().slice(0,10);
   // Precompute closed/total per unit-month
   const year = String((stats && stats.year) || kpiServiceYearValue || '');
@@ -24317,7 +24349,7 @@ function buildServiceAchievementTableHTML(stats){
   (planRecords||[]).forEach(r=>{
     if(!r) return;
     const planDate = String(r.planDate||'');
-    if(year && planDate.slice(0,4) !== year) return;
+    if(year && planDate.indexOf(year) !== 0) return;
     const u = String(r.unitCode||'—').trim()||'—';
     const mk = planDate.slice(0,7);
     if(!mk) return;
@@ -24328,7 +24360,7 @@ function buildServiceAchievementTableHTML(stats){
   });
   const monthHeaders = months.map(m=>{
     const [y,mm] = m.split('-');
-    const label = (BULAN_NAMA && BULAN_NAMA[Number(mm)]) ? BULAN_NAMA[Number(mm)].slice(0,3)+' '+y : m;
+    const label = (BULAN_NAMA && BULAN_NAMA[Number(mm)]) ? BULAN_NAMA[Number(mm)].slice(0,3)+(period?'':' '+y) : m;
     return `<th style="text-align:center;white-space:nowrap">${label}</th>`;
   }).join('');
   const body = stats.unitRows.map(u=>{
@@ -24336,18 +24368,19 @@ function buildServiceAchievementTableHTML(stats){
     const col = overallPct>=80?'#4CAF6D':overallPct>=50?'#FFC72C':'#E5484D';
     const monthCells = months.map((m,mi)=>{
       const c = cell[u.unit+'|'+m];
-      if(!c || !c.total) return `<td style="text-align:center;color:var(--text-faint)">—</td>`;
+      const lbl = ((BULAN_NAMA && BULAN_NAMA[Number(m.slice(5,7))]) || m).slice(0,3);
+      if(!c || !c.total) return `<td data-l="${lbl}" style="text-align:center;color:var(--text-faint)">—</td>`;
       const p = Math.round(c.closed/c.total*100);
       const pc = p>=80?'#4CAF6D':p>=50?'#FFC72C':'#E5484D';
-      return `<td style="text-align:center;font-family:JetBrains Mono,monospace;font-size:11px;color:${pc}">${c.closed}/${c.total}<div style="font-size:9px;opacity:.85">${p}%${(()=>{ const pc0 = mi>0 ? cell[u.unit+'|'+months[mi-1]] : null; return (pc0 && pc0.total) ? kpiTrendArrow('up', p, Math.round(pc0.closed/pc0.total*100), 'bulan sebelumnya') : ''; })()}</div></td>`;
+      return `<td data-l="${lbl}" style="text-align:center;font-family:JetBrains Mono,monospace;font-size:11px;color:${pc}">${c.closed}/${c.total}<div style="font-size:9px;opacity:.85">${p}%${(()=>{ const pc0 = mi>0 ? cell[u.unit+'|'+months[mi-1]] : null; return (pc0 && pc0.total) ? kpiTrendArrow('up', p, Math.round(pc0.closed/pc0.total*100), 'bulan sebelumnya') : ''; })()}</div></td>`;
     }).join('');
     return `<tr>
       <td style="font-family:JetBrains Mono,monospace;color:var(--yellow);font-weight:600">${escUH(u.unit)}</td>
-      <td style="text-align:center">${u.total}</td>
-      <td style="text-align:center;color:#4CAF6D">${u.closed}</td>
-      <td style="text-align:center;color:#4A90D9">${u.open}</td>
-      <td style="text-align:center;color:#E5484D">${u.overdue}</td>
-      <td style="text-align:center;font-weight:700;color:${col};font-family:JetBrains Mono,monospace">${overallPct}%</td>
+      <td data-l="Total" style="text-align:center">${u.total}</td>
+      <td data-l="Close" style="text-align:center;color:#4CAF6D">${u.closed}</td>
+      <td data-l="Open" style="text-align:center;color:#4A90D9">${u.open}</td>
+      <td data-l="Overdue" style="text-align:center;color:#E5484D">${u.overdue}</td>
+      <td data-l="% Ach" style="text-align:center;font-weight:700;color:${col};font-family:JetBrains Mono,monospace">${overallPct}%</td>
       ${monthCells}
     </tr>`;
   }).join('');
@@ -24480,17 +24513,15 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
   const wrap = (_opts && _opts.wrap) || document.getElementById('kpi-chart-dashboard');
   if(!wrap) return;
 
-  const monthlyChartOptions = getKPIPeriodOptions();
-  const activeMonthlyChartPeriod = (kpiMonthlyChartPeriodValue && monthlyChartOptions.includes(kpiMonthlyChartPeriodValue)) ? kpiMonthlyChartPeriodValue : '';
+  const activeMonthlyChartPeriod = kpiPeriodSync();
+  const filterYear = activeMonthlyChartPeriod.slice(0,4), filterMonth = activeMonthlyChartPeriod.slice(5,7);
   const kMonthly = computeKPIsFor(activeMonthlyChartPeriod);
-  const monthlyChartSelectHtml = `<select class="trend-quarter-select" style="width:200px;" onchange="onKpiMonthlyChartPeriodChange(this)">
-    <option value="" ${activeMonthlyChartPeriod===''?'selected':''}>All Periods</option>
-    ${monthlyChartOptions.map(p=>{
-      const [y,m] = p.split('-').map(Number);
-      const label = new Date(y, m-1, 1).toLocaleDateString('en-US', { month:'long', year:'numeric' });
-      return `<option value="${p}" ${p===activeMonthlyChartPeriod?'selected':''}>${label}</option>`;
-    }).join('')}
-  </select>`;
+  const bulanNama = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const monthlyChartSelectHtml = `<span class="kpi-period-filter"><select class="trend-quarter-select" aria-label="Filter bulan" onchange="onKpiPeriodPartChange('month',this.value)">
+    <option value="">Semua Bulan</option>${bulanNama.map((n,i)=>`<option value="${pad2(i+1)}" ${pad2(i+1)===filterMonth?'selected':''}>${n}</option>`).join('')}
+  </select><select class="trend-quarter-select" aria-label="Filter tahun" onchange="onKpiPeriodPartChange('year',this.value)">
+    ${kpiFilterYears().map(y=>`<option value="${y}" ${y===filterYear?'selected':''}>${y}</option>`).join('')}
+  </select></span>`;
 
   // Urutan kartu: MA, PA, MTBS, MTTR, PMR, SA (sesuai referensi KPI OPERATIONAL)
   // Target mengikuti tabel KEY PERFORMANCE INDICATOR resmi:
@@ -24621,17 +24652,17 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
   if(!_quiet){ window.__trendMonthsForSync = trendMonthsAll;
   window.__monthlyKpiDefsForSync = monthlyKpiDefs; }
 
-  // --- Top bar "Rentang Trend" — filter tampilan (chart + tabel) untuk panel TREND KPI
-  //     MAINTENANCE, MTBS Trend, MTTR Trend & tabel Monthly KPI Achievement. Data sinkronisasi
-  //     ke sheet (di atas) tetap memakai trendMonthsAll (lengkap), hanya tampilan yang difilter. */
-  const trendRangeOptions = [
-    { value:'',   label:'Semua Bulan' },
-    { value:'3',  label:'3 Bulan Terakhir' },
-    { value:'6',  label:'6 Bulan Terakhir' },
-    { value:'12', label:'12 Bulan Terakhir' }
-  ];
-  const activeTrendRange = (typeof cbmDashTrendRangeValue!=='undefined' && trendRangeOptions.some(o=>o.value===cbmDashTrendRangeValue)) ? cbmDashTrendRangeValue : '';
-  const trendMonths = activeTrendRange ? trendMonthsAll.slice(-Number(activeTrendRange)) : trendMonthsAll;
+  // --- Filter Bulan + Tahun untuk chart & tabel trend. Tahun saja = Januari–Desember tahun itu.
+  // Data sinkron ke sheet (di atas) tetap memakai trendMonthsAll (lengkap).
+  const trendMonths = (filterMonth ? [filterMonth] : Array.from({length:12},(_,i)=>pad2(i+1))).map(mm=>{
+    const key = filterYear+'-'+mm, d = new Date(Number(filterYear), Number(mm)-1, 1);
+    const found = trendMonthsAll.find(m=>m.key===key);
+    if(found && (found.ma||found.pa||found.mtbs||found.mttr||found.pmr||found.sa)) return found;
+    const nol = () => ({ mtbs:0, mttr:0, pmr:0, sa:0, ma:0, pa:0 });
+    return { key, label:d.toLocaleDateString('en-US',{month:'short',year:'2-digit'}), short:d.toLocaleDateString('en-US',{month:'short'}),
+      empty:true, ...nol(), pct:nol(), rawPct:nol() };
+  });
+  const dataMonths = trendMonths.filter(m=>!m.empty);
 
   // --- Tab "KPI Maintenance": perhitungan dipisah per grup unit (SEN / DTJ). Panel lain tetap semua unit. ---
   const kpiGrp = (kpiMaintGroup==='DTJ') ? 'DTJ' : 'SEN';
@@ -24645,8 +24676,9 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
       pct:{ mtbs:kpiAchievePct('mtbs',kk.mtbs||0), mttr:kpiAchievePct('mttr',kk.mttr||0), pmr:kpiAchievePct('pmr',kk.pmr||0),
             sa:kpiAchievePct('sa',kk.sa||0), ma:kpiAchievePct('ma',kk.ma||0), pa:kpiAchievePct('pa',kk.pa||0) } };
   });
-  const trendMonthsG = activeTrendRange ? trendMonthsAllG.slice(-Number(activeTrendRange)) : trendMonthsAllG;
-  const trendRangeSelectHtml = `<select class="dash-topbar-select" onchange="onCbmDashTrendRangeChange(this)">${trendRangeOptions.map(o=>`<option value="${o.value}" ${o.value===activeTrendRange?'selected':''}>${o.label}</option>`).join('')}</select>`;
+  // kartu: riwayat sampai periode terpilih (untuk sparkline & selisih bulan sebelumnya)
+  const trendMonthsG = trendMonthsAllG.filter(m=>m.key <= filterYear+'-'+(filterMonth||'12'));
+  const trendRangeSelectHtml = monthlyChartSelectHtml;
 
   function sparklineSVG(values, color){
     const W=120, H=22, pad=2;
@@ -25003,7 +25035,7 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
 
     /* ===== Layout 1 style: Executive Monthly KPI Achievement ===== */
     // Hitung average achievement keseluruhan (rata-rata % capaian semua bulan × semua KPI)
-    const allAvgPts = trendMonths.map(m=>{
+    const allAvgPts = dataMonths.map(m=>{
       const vals = monthlyKpiDefs.map(d => (m.pct && m.pct[d.key] != null) ? m.pct[d.key] : 0);
       return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
     });
@@ -25067,11 +25099,11 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
         const hArrow = (mi>0 && pct>0 && _pp>0) ? kpiTrendArrow('up', pct, _pp, 'bulan sebelumnya') : '';
         return `<td style="text-align:center;font-family:JetBrains Mono,monospace;font-weight:700;font-size:12px;color:${heatFg(pct)};background:transparent;border:1px solid rgba(255,255,255,0.04);white-space:nowrap">${Math.round(pct)}${hArrow}</td>`;
       }).join('');
-      const rowAvg = trendMonths.length
-        ? trendMonths.reduce((s,m)=>{
+      const rowAvg = dataMonths.length
+        ? dataMonths.reduce((s,m)=>{
             const src = useRaw ? m.rawPct : m.pct;
             return s + ((src && src[d.key] != null) ? Number(src[d.key]) : 0);
-          }, 0) / trendMonths.length
+          }, 0) / dataMonths.length
         : 0;
       return `<tr>
         <td style="white-space:nowrap;padding:8px 10px;background:transparent"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${d.color};margin-right:8px"></span><b style="color:${d.color}">${d.label}</b></td>
@@ -25117,7 +25149,7 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 8px;background:radial-gradient(ellipse at 50% 30%,rgba(255,199,44,0.08),transparent 70%),linear-gradient(165deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.08);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04)">
             ${contribDonutSVG({ t1: overallAvg.toFixed(1)+'%', t2: 'AVG ACHIEVEMENT', segs: monthlyKpiDefs.map(d=>({
               label:d.label, color:d.color, weight:1,
-              pct: trendMonths.length ? trendMonths.reduce((a,m)=>a+((m.pct && m.pct[d.key]!=null) ? Number(m.pct[d.key]) : 0),0)/trendMonths.length : 0
+              pct: dataMonths.length ? dataMonths.reduce((a,m)=>a+((m.pct && m.pct[d.key]!=null) ? Number(m.pct[d.key]) : 0),0)/dataMonths.length : 0
             })) })}
             <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;font:600 11px 'JetBrains Mono',monospace;color:#D2D8E0">${monthlyKpiDefs.map(d=>`<span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${d.color};margin-right:5px"></i>${d.label}</span>`).join('')}</div>
             <div style="margin-top:8px;font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700;color:${overallDeltaColor}">
@@ -25166,6 +25198,50 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
 
   // --- Comparison bars vs target (% capaian) ---
   const barItems = monthlyKpiDefs.map(d=>({ label:d.label, pct:kpiAchievePct(d.key,d.value), color:d.color, value:d.value }));
+
+  /* Tabel rata-rata di bawah tiap grafik tab Trend & Comparison (seri sama dengan grafiknya). */
+  function trendAvgTables(){
+    const months = dataMonths; // bulan kosong tidak ikut dirata-rata
+    const n = months.length;
+    const avg = a => a.length ? a.reduce((s,v)=>s+v,0)/a.length : null;
+    const num = v => v==null ? '–' : (Math.round(v*10)/10).toString();
+    const pct = v => v==null ? '–' : num(v)+'%';
+    const status = ok => ok==null ? '<span class="tavg-st">–</span>' : `<span class="tavg-st ${ok?'ok':'no'}">${ok?'Tercapai':'Belum'}</span>`;
+    const name = d => `<td class="tavg-name"><i style="background:${d.color}"></i>${d.label}</td>`;
+    const table = (cap, head, body, foot) => `<div class="tavg-wrap"><div class="tavg-cap">${cap}</div>
+      <table class="tavg"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody>${foot?`<tfoot>${foot}</tfoot>`:''}</table></div>`;
+    const periodNote = n ? `${n} bulan (${months[0].label}${n>1?' – '+months[n-1].label:''})` : 'belum ada data';
+
+    const rows = monthlyKpiDefs.map(d=>{
+      const v = months.map(m=>m.pct[d.key]||0);
+      return { d, avg:avg(v), min:n?Math.min(...v):null, max:n?Math.max(...v):null };
+    });
+    const allAvg = n ? avg(rows.map(r=>r.avg)) : null;
+    const trend = table(`Rata-rata capaian · ${periodNote}`, ['KPI','Rata-rata','Terendah','Tertinggi','Status'],
+      rows.map(r=>`<tr>${name(r.d)}<td class="tavg-main">${pct(r.avg)}</td><td>${pct(r.min)}</td><td>${pct(r.max)}</td><td>${status(r.avg==null?null:r.avg>=99.95)}</td></tr>`).join(''),
+      `<tr><td>Semua</td><td class="tavg-main">${pct(allAvg)}</td><td></td><td></td><td></td></tr>`);
+
+    const comparison = table('Aktual vs target · periode terpilih', ['KPI','Aktual','Target','Capaian','Status'],
+      monthlyKpiDefs.map((d,i)=>`<tr>${name(d)}<td>${num(Number(d.value)||0)}${d.unit==='%'?'%':' jam'}</td><td>${d.key==='mttr'?'≤':'≥'}${d.target}${d.unit==='%'?'%':' jam'}</td><td class="tavg-main">${pct(barItems[i].pct)}</td><td>${status(barItems[i].pct>=100)}</td></tr>`).join(''),
+      `<tr><td>Rata-rata</td><td></td><td></td><td class="tavg-main">${pct(avg(barItems.map(b=>b.pct)))}</td><td></td></tr>`);
+
+    const hours = (key, lowerBetter) => {
+      const v = months.map(m=>Number(m[key])||0);
+      const a = avg(v), t = KPI_TARGET[key];
+      const pick = f => { if(!n) return '–'; const x = f(...v); return `${num(x)}<small>${months[v.indexOf(x)].label}</small>`; };
+      return table(`Rata-rata bulanan (jam) · ${periodNote}`, ['Rata-rata','Terendah','Tertinggi','Target','Status'],
+        `<tr><td class="tavg-main">${num(a)}</td><td>${pick(Math.min)}</td><td>${pick(Math.max)}</td><td>${lowerBetter?'≤':'≥'}${t}</td><td>${status(a==null?null:(lowerBetter?a<=t:a>=t))}</td></tr>`);
+    };
+
+    const totalW = rows.reduce((s,r)=>s+(KPI_WEIGHT[r.d.key]||0),0);
+    const points = rows.map(r=>n ? (KPI_WEIGHT[r.d.key]||0)*r.avg/100 : null);
+    const sum = n ? points.reduce((s,v)=>s+v,0) : null;
+    const contrib = table(`Kontribusi rata-rata · ${periodNote}`, ['KPI','Bobot','Rata-rata','Kontribusi'],
+      rows.map((r,i)=>`<tr>${name(r.d)}<td>${KPI_WEIGHT[r.d.key]||0}%</td><td>${pct(r.avg)}</td><td class="tavg-main">${pct(points[i])}</td></tr>`).join(''),
+      `<tr><td>Total</td><td>${totalW}%</td><td>${pct(allAvg)}</td><td class="tavg-main">${pct(sum)}</td></tr>`);
+
+    return { trend, comparison, mtbs:hours('mtbs',false), mttr:hours('mttr',true), contrib };
+  }
 
   function comparisonBarsSVG(){
     const W=380, H=210, padL=28, padR=20, padT=32, padB=34, cap=130;
@@ -25419,7 +25495,7 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
         else if(hours <= t * 1.25) pct = 80;
         else pct = 60;
       }
-      const pctTxt = Math.round(pct) + '%';
+      const pctTxt = m.empty ? '–' : Math.round(pct) + '%';
       const pctColor = pct >= 100 ? '#4CAF6D' : (pct >= 80 ? '#FFC72C' : '#E5484D');
       return `<text x="${xAt(i).toFixed(1)}" y="${H - 26}" text-anchor="middle" font-size="12" fill="#8B9199" font-family="Inter, system-ui, sans-serif">${m.short}</text>
         <text x="${xAt(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10" font-weight="700" fill="${pctColor}" font-family="JetBrains Mono, monospace">${pctTxt}</text>`;
@@ -25685,7 +25761,9 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
       def = { ...def, value: _kk[def.key]||0 };
     }
     let startStr=null, endStr=null, periodLabel='All Periods';
-    if(activeMonthlyChartPeriod){
+    if(activeMonthlyChartPeriod.length===4){
+      startStr=activeMonthlyChartPeriod+'-01-01'; endStr=activeMonthlyChartPeriod+'-12-31'; periodLabel='Tahun '+activeMonthlyChartPeriod;
+    } else if(activeMonthlyChartPeriod){
       const [y,m]=activeMonthlyChartPeriod.split('-').map(Number);
       startStr=toDateStr(new Date(y,m-1,1)); endStr=toDateStr(new Date(y,m,0));
       periodLabel=new Date(y,m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
@@ -25738,17 +25816,21 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
     ${buildSummaryCategoryDashboardSectionHTML()}
     ${(() => {
       const yearOpts = getServiceYearOptions();
+      const thisYear = String(new Date().getFullYear());
       if(kpiServiceYearValue && !yearOpts.includes(kpiServiceYearValue)) kpiServiceYearValue = '';
-      const activeServiceYear = kpiServiceYearValue || '';
-      const serviceYearSelectHtml = `<select class="trend-quarter-select" onchange="onKpiServiceYearChange(this)" title="Filter tahun Plan Service">
-            <option value="" ${!activeServiceYear?'selected':''}>Semua Tahun</option>
-            ${yearOpts.map(y=>`<option value="${y}" ${y===activeServiceYear?'selected':''}>${y}</option>`).join('')}
-          </select>`;
+      const svcYear = kpiServiceYearValue || thisYear;
+      const svcMonth = kpiServiceMonthValue;
+      const activeServiceYear = svcYear + (svcMonth ? '-'+svcMonth : '');
+      const serviceYearSelectHtml = `<span class="kpi-period-filter"><select class="trend-quarter-select" aria-label="Filter bulan" onchange="onKpiServiceMonthChange(this)">
+            <option value="">Semua Bulan</option>${bulanNama.map((n,i)=>`<option value="${pad2(i+1)}" ${pad2(i+1)===svcMonth?'selected':''}>${n}</option>`).join('')}
+          </select><select class="trend-quarter-select" aria-label="Filter tahun" onchange="onKpiServiceYearChange(this)">
+            ${yearOpts.map(y=>`<option value="${y}" ${y===svcYear?'selected':''}>${y}</option>`).join('')}
+          </select></span>`;
       const svc = collectService4DStats(activeServiceYear);
       const ach = buildServiceAchievementTableHTML(svc);
       const achPct = svc.total ? Math.round(svc.closed/svc.total*100) : 0;
       const typeChart = serviceTypeMiniBarsSVG(svc);
-      const periodLabel = activeServiceYear ? ('Tahun '+activeServiceYear) : 'Semua Tahun';
+      const periodLabel = svcMonth ? (bulanNama[Number(svcMonth)-1]+' '+svcYear) : ('Tahun '+svcYear);
       return `
     <div class="dash-mid-grid">
       <div class="dash-panel">
@@ -25756,7 +25838,7 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
           <div class="dash-panel-title" style="margin-bottom:0">DASHBOARD SERVICE</div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <span style="font-size:9px;color:var(--green);text-transform:uppercase;letter-spacing:.5px;display:inline-flex;align-items:center;gap:4px"><span class="status-dot" style="margin-right:0"></span>Live Sync</span>
-            <span style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px">Year period</span>
+            <span style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px">Periode</span>
             ${serviceYearSelectHtml}
           </div>
         </div>
@@ -25791,10 +25873,11 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <span style="font-size:9px;color:var(--green);text-transform:uppercase;letter-spacing:.5px;display:inline-flex;align-items:center;gap:4px"><span class="status-dot" style="margin-right:0"></span>Live Sync</span>
             <span style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700;color:var(--yellow)">${periodLabel}</span>
+            ${serviceYearSelectHtml}
           </div>
         </div>
         <div style="overflow-x:auto">
-          <table class="dash-sum-table" style="min-width:640px">
+          <table class="dash-sum-table svc-ach" style="min-width:640px">
             <thead>
               <tr>
                 <th>Unit</th>
@@ -25815,7 +25898,7 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
     </div>`;
     })()}
     <div class="dash-panel" style="margin-bottom:14px">
-      ${dashTopbar('Live Sync · Period', monthlyChartSelectHtml)}
+      ${dashTopbar('Live Sync · Periode', monthlyChartSelectHtml)}
       <div class="kpi-maint-groupbar">
         <div class="kpi-unit-groups" role="tablist" aria-label="Grup unit">
           ${['SEN','DTJ'].map(g=>{
@@ -25836,27 +25919,31 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
           </table>
         </div>
       </div>
-    ${(() => { const _trend = multiTrendSVG(); return `
+    ${(() => { const _trend = multiTrendSVG(), _avg = trendAvgTables(); return `
     <div class="dash-quad-grid">
       <div class="dash-panel">
-        ${dashTopbar('Rentang Trend', trendRangeSelectHtml)}
+        ${dashTopbar('Periode', trendRangeSelectHtml)}
         <div class="dash-panel-title">TREND KPI MAINTENANCE <span>(% Achievement)</span></div>
         <div class="dash-panel-chart-fill">${_trend.chartSvg}</div>
+        ${_avg.trend}
       </div>
       <div class="dash-panel">
-        ${dashTopbar('Period', monthlyChartSelectHtml)}
+        ${dashTopbar('Periode', monthlyChartSelectHtml)}
         <div class="dash-panel-title">Comparison vs Target</div>
         <div class="dash-panel-chart-fill">${comparisonBarsSVG()}</div>
+        ${_avg.comparison}
       </div>
       <div class="dash-panel">
-        ${dashTopbar('Rentang Trend', trendRangeSelectHtml)}
+        ${dashTopbar('Periode', trendRangeSelectHtml)}
         <div class="dash-panel-title">MTBS <span>Trend (Hours)</span></div>
         <div class="dash-panel-chart-fill">${mtbsTrendSVG()}</div>
+        ${_avg.mtbs}
       </div>
       <div class="dash-panel">
-        ${dashTopbar('Rentang Trend', trendRangeSelectHtml)}
+        ${dashTopbar('Periode', trendRangeSelectHtml)}
         <div class="dash-panel-title">MTTR <span>Trend (Hours)</span></div>
         <div class="dash-panel-chart-fill">${mttrTrendSVG()}</div>
+        ${_avg.mttr}
       </div>
     </div>
     <div class="dash-mid-grid">
@@ -25866,6 +25953,7 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
           ${contribDonutSVG()}
           <div class="dash-contrib-legend">${contribLegend}</div>
         </div>
+        ${_avg.contrib}
       </div>
     </div>
     <div class="dash-mid-grid">
@@ -25884,7 +25972,7 @@ function renderKPIChartDashboardImpl(k, globalStats, _opts){
     </div>
     <div class="dash-mid-grid">
       <div class="dash-panel">
-        ${dashTopbar('Rentang Trend', trendRangeSelectHtml)}
+        ${dashTopbar('Periode', trendRangeSelectHtml)}
         ${_trend.tableHtml}
       </div>
     </div>
@@ -26270,6 +26358,7 @@ function computeKPIsFor(periodValue){
   if(!periodValue){
     return computeKPIs();
   }
+  if(/^\d{4}$/.test(periodValue)) return computeKPIsForRange(periodValue+'-01-01', periodValue+'-12-31');
   const [y,m] = periodValue.split('-').map(Number);
   if(!y || !m) return computeKPIs();
   const start = new Date(y, m-1, 1);
@@ -26824,8 +26913,7 @@ function parkMapaSourceBlock(){
 function renderDashboard(){
   // Sumber filter periode bulan sekarang hanya dari dropdown di panel "KPI Report Monthly"
   // (panel filter global "Periode KPI" di atas sudah dihapus).
-  const monthlyOptions = getKPIPeriodOptions();
-  if(kpiMonthlyChartPeriodValue && !monthlyOptions.includes(kpiMonthlyChartPeriodValue)) kpiMonthlyChartPeriodValue = '';
+  kpiPeriodSync();
   const k = computeKPIsFor(kpiMonthlyChartPeriodValue);
   const globalStats = computeKPIs(); // overdue plan & pending approval selalu snapshot terkini, tidak tergantung filter periode
   renderKPIChartDashboard(k, globalStats);
@@ -26845,6 +26933,8 @@ function renderDashboard(){
       if(y && m){
         filterStart = toDateStr(new Date(y, m-1, 1));
         filterEnd = toDateStr(new Date(y, m, 0));
+      } else if(y){
+        filterStart = y+'-01-01'; filterEnd = y+'-12-31';
       }
     }
     // MA/PA KPI selalu dari Monitoring HM — tidak pernah dari filter periode sheet.
@@ -43566,6 +43656,53 @@ html body #view-dashboard:has(.dash-menu-tab[data-dashtab="kpi"].active){
 #view-dashboard .q3d-card svg.mka-donut text[font-size="16"]{font-size:28px}
 #view-dashboard .q3d-card svg.mka-donut text[font-size="12"]{font-size:17px;transform:translateY(5px)}
 #view-dashboard .q3d-card svg.mka-donut text[font-size="15"]{font-size:24px}
+</style>
+<style id="hemc-trend-avg-v1">
+html body #view-dashboard .tavg-wrap{margin-top:auto;padding-top:12px;width:100%;min-width:0;}
+html body #view-dashboard .tavg-cap{font-size:11px;color:#8fa3c7;margin:0 2px 6px;}
+html body #view-dashboard table.tavg{width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12px;border:1px solid rgba(96,165,250,.22);border-radius:10px;overflow:hidden;background:rgba(6,12,30,.45);}
+html body #view-dashboard table.tavg th,html body #view-dashboard table.tavg td{padding:6px 4px;text-align:center;border:0;border-bottom:1px solid rgba(148,163,184,.12);color:#dbe4f5;background:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;vertical-align:middle;}
+html body #view-dashboard table.tavg th{font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:#93b4e8;background:rgba(59,130,246,.14);font-weight:700;position:static;}
+html body #view-dashboard table.tavg th{white-space:normal;}
+html body #view-dashboard table.tavg tr>*:first-child{text-align:left;padding-left:10px;}
+html body #view-dashboard table.tavg tbody tr:nth-child(even) td{background:rgba(148,163,184,.05);}
+html body #view-dashboard table.tavg tfoot td{font-weight:700;background:rgba(59,130,246,.10);border-bottom:0;}
+html body #view-dashboard table.tavg tbody:last-child tr:last-child td{border-bottom:0;}
+html body #view-dashboard table.tavg td.tavg-main{font-weight:800;color:#fff;font-size:13px;}
+html body #view-dashboard table.tavg td.tavg-name{font-weight:700;}
+html body #view-dashboard .tavg-name i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;}
+html body #view-dashboard table.tavg small{display:block;font-size:9px;color:#8fa3c7;font-weight:400;}
+html body #view-dashboard .tavg-st{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;}
+html body #view-dashboard .tavg-st.ok{color:#4ade80;background:rgba(34,197,94,.15);}
+html body #view-dashboard .tavg-st.no{color:#fb7185;background:rgba(244,63,94,.15);}
+html body #view-dashboard .dash-quad-grid>.dash-panel{display:flex;flex-direction:column;min-width:0;}
+@media (max-width:420px){
+  html body #view-dashboard table.tavg{font-size:11px;}
+  html body #view-dashboard table.tavg th{font-size:8.5px;letter-spacing:0;}
+  html body #view-dashboard table.tavg th,html body #view-dashboard table.tavg td{padding-left:2px;padding-right:2px;}
+  html body #view-dashboard table.tavg tr>*:first-child{padding-left:6px;}
+  html body #view-dashboard .tavg-st{padding:2px 4px;font-size:9px;}
+}
+</style>
+<style id="hemc-periode-filter-v1">
+html body #view-dashboard .kpi-period-filter{display:flex;gap:8px;min-width:0;max-width:100%;margin-left:auto;}
+html body #view-dashboard .kpi-period-filter select{width:auto!important;min-width:0!important;flex:0 1 auto;margin:0;}
+html body #view-dashboard .kpi-period-filter select:first-child{width:140px!important;}
+html body #view-dashboard .kpi-period-filter select:last-child{width:90px!important;}
+</style>
+<style id="hemc-svc-ach-v1">
+html body #view-dashboard table.svc-ach th,html body #view-dashboard table.svc-ach td{padding-left:5px!important;padding-right:5px!important;}
+@media (max-width:700px){
+  html body #view-dashboard table.svc-ach{display:block;min-width:0!important;width:100%!important;}
+  html body #view-dashboard table.svc-ach thead{display:none;}
+  html body #view-dashboard table.svc-ach tbody{display:block;}
+  html body #view-dashboard table.svc-ach tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px 0;border-bottom:1px solid rgba(148,163,184,.18);}
+  html body #view-dashboard table.svc-ach td{display:block;min-width:0!important;width:auto!important;padding:3px 0!important;border:0!important;text-align:center;white-space:nowrap;background:rgba(148,163,184,.07)!important;border-radius:6px;font-size:11px;}
+  html body #view-dashboard table.svc-ach td::before{content:attr(data-l);display:block;font:600 8.5px 'JetBrains Mono',monospace;color:#8D96A2;text-transform:uppercase;}
+  html body #view-dashboard table.svc-ach td:first-child{align-self:center;background:none!important;text-align:left;}
+  html body #view-dashboard table.svc-ach td[colspan]{grid-column:1/-1;white-space:normal;}
+  html body #view-dashboard table.svc-ach td:first-child::before,html body #view-dashboard table.svc-ach td[colspan]::before{display:none;}
+}
 </style>
 </body>
 </html>
